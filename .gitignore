@@ -1,0 +1,23 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+# heavy / regenerable artefacts
+data/raw/
+data/parsed/
+data/chunks/
+data/index/
+data/cache/
+data/traces/
+models/
+.DS_Store

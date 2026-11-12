@@ -1,0 +1,16 @@
+# ASSUMPTIONS
+
+Choices made without asking, newest last. Each has a date and a reason.
+Architecture-level trade-offs get a fuller write-up in `docs/DECISIONS.md`.
+
+| # | Date | Assumption | Why |
+|---|------|------------|-----|
+| 1 | 2026-11-12 | All work happens on branch `build`, created from `main`; the auto-generated session branch is not used. | Standing rules say so explicitly. |
+| 2 | 2026-11-12 | Python ≥ 3.11, `src/` layout, `pyproject.toml` + pip (no Poetry). | Lowest-friction for Docker and HF Spaces. |
+| 3 | 2026-11-12 | 16 milestones instead of exactly 15 (the brief said "~15"). | Final review deserves its own session. |
+| 4 | 2026-11-12 | Corpus target is ~30–40 PDFs (RBI master directions/circulars/FAQs, SEBI circulars/master circulars, ≥5 Hindi documents), not a full crawl. | Enough for a meaningful 100-question golden set while keeping CPU-only indexing and a free HF Space feasible. |
+| 5 | 2026-11-12 | PDFs are not committed; only a manifest (URL, title, date, sha256) is. A script re-downloads them. | Repo size; documents are public and re-fetchable; checksums make drift detectable. |
+| 6 | 2026-11-12 | Models: multilingual bge family (embedder `BAAI/bge-m3`, reranker `BAAI/bge-reranker-v2-m3`) as the default candidates, to be confirmed by measurement in M6/M8; a smaller fallback is kept configurable for the free CPU Space. | Corpus has Hindi; English-only bge models would fail on Devanagari. |
+| 7 | 2026-11-12 | Vector store is FAISS (in-process, flat index). | Corpus is tens of thousands of chunks at most; exact search is fast and removes a service dependency. Scaling path is documented rather than built. |
+| 8 | 2026-11-12 | RAGAS-style metrics are implemented in-repo with Gemini as the judge rather than importing the `ragas` package. | Full control over caching and rate limits on the free tier; also easier to explain in an interview. |
+| 9 | 2026-11-12 | Tests never need the network or `LLM_API_KEY`; model/network tests are marked `slow` and skipped in CI. | CI must be deterministic and free. |

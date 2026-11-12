@@ -1,0 +1,87 @@
+"""Typed, environment-driven settings.
+
+Everything tunable lives here so that experiments (eval ablations) and
+deployments (Docker / HF Spaces) change behaviour through env vars, not code.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import AliasChoices, Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="INDIC_RAG_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # --- paths -----------------------------------------------------------
+    data_dir: Path = Path("data")
+
+    # --- LLM -------------------------------------------------------------
+    # SecretStr so the key never shows up in repr(), logs or tracebacks.
+    llm_api_key: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("LLM_API_KEY", "INDIC_RAG_LLM_API_KEY"),
+    )
+    llm_model: str = "gemini-2.5-flash"
+    llm_max_retries: int = 6
+    llm_requests_per_minute: int = 8  # stay under the free-tier RPM limit
+
+    # --- models (local, open source) --------------------------------------
+    embedding_model: str = "BAAI/bge-m3"
+    reranker_model: str = "BAAI/bge-reranker-v2-m3"
+
+    # --- retrieval ---------------------------------------------------------
+    bm25_top_k: int = 30
+    dense_top_k: int = 30
+    rrf_k: int = 60
+    rerank_top_n: int = 6
+
+    # --- logging -----------------------------------------------------------
+    log_level: str = "INFO"
+    log_json: bool = False
+
+    # --- derived paths -----------------------------------------------------
+    @property
+    def manifest_path(self) -> Path:
+        return self.data_dir / "manifest.json"
+
+    @property
+    def raw_dir(self) -> Path:
+        return self.data_dir / "raw"
+
+    @property
+    def parsed_dir(self) -> Path:
+        return self.data_dir / "parsed"
+
+    @property
+    def chunks_dir(self) -> Path:
+        return self.data_dir / "chunks"
+
+    @property
+    def index_dir(self) -> Path:
+        return self.data_dir / "index"
+
+    @property
+    def cache_dir(self) -> Path:
+        return self.data_dir / "cache"
+
+    @property
+    def traces_dir(self) -> Path:
+        return self.data_dir / "traces"
+
+    @property
+    def has_llm_key(self) -> bool:
+        return bool(self.llm_api_key and self.llm_api_key.get_secret_value().strip())
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()
