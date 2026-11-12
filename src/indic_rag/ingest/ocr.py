@@ -156,13 +156,19 @@ def merge_words(layer: list[Word], ocr: list[Word], min_conf: float = 20.0) -> l
 
     rescued: list[Word] = []
     for lw in untrusted:
-        if _covered_share(lw, kept) >= 0.5:
+        share = _covered_share(lw, kept)
+        if share >= 0.5:
             continue
         fallback = [w for w in low if _overlap(w, lw) > 0.5 * (w.x1 - w.x0)]
         if fallback:
-            rescued.extend(fallback)
+            # one low-confidence OCR word can overlap several layer words (the
+            # layer splits glyph clusters differently); emit it only once
+            rescued.extend(w for w in fallback if not any(w is r for r in rescued))
         elif corruption_score(lw.text) == 0 and DEVANAGARI.search(lw.text):
-            rescued.append(lw)
+            # a clean layer word that merely sits a little off its OCR twin is a
+            # duplicate, not a rescue ("रह" + "रहा" -> "रह रह रहा")
+            if share < 0.15:
+                rescued.append(lw)
         else:
             digits = " ".join(_DIGIT_RUN.findall(lw.text))
             if digits:

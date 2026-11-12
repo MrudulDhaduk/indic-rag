@@ -31,7 +31,7 @@ from indic_rag.logging_utils import get_logger
 
 log = get_logger(__name__)
 
-PARSER_VERSION = 3  # bump to invalidate cached parses when logic changes
+PARSER_VERSION = 4  # bump to invalidate cached parses when logic changes
 MIN_DEVANAGARI_CHARS = 10
 CORRUPTION_THRESHOLD = 0.05
 SCANNED_MAX_CHARS = 40

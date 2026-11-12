@@ -64,3 +64,10 @@ def test_words_to_text_lines_and_paragraph_breaks():
              W(10, 30, "d", y=128), W(10, 30, "e", y=170)]
     assert words_to_text(words) == "a b\nc\nd\n\ne"
     assert words_to_text([]) == ""
+
+
+def test_clean_layer_word_shifted_against_its_ocr_twin_is_not_duplicated():
+    # layer "रह" (275-291) vs OCR "रह" (283-291) + "रहा" (292-310): only the OCR words survive
+    layer = [W(275, 291, "रह"), W(292, 310, "रहा")]
+    ocr = [W(283, 291, "रह"), W(292, 310, "रहा")]
+    assert words_to_text(merge_words(layer, ocr)) == "रह रहा"
