@@ -7,9 +7,17 @@ from indic_rag.retrieval.embedder import (
     SentenceTransformerEmbedder,
     embed_texts,
 )
+from indic_rag.retrieval.reranker import (
+    CrossEncoderReranker,
+    OverlapReranker,
+    RerankedRetriever,
+    Reranker,
+    ScoreCache,
+)
 from indic_rag.retrieval.tokenize import tokenize
 from indic_rag.retrieval.types import ChunkFilter, Hit
 
-__all__ = ["BM25Index", "ChunkFilter", "DenseIndex", "Embedder", "EmbeddingCache",
-           "HashingEmbedder", "Hit", "SentenceTransformerEmbedder", "StaleDenseIndexError",
+__all__ = ["BM25Index", "ChunkFilter", "CrossEncoderReranker", "DenseIndex", "Embedder",
+           "EmbeddingCache", "HashingEmbedder", "Hit", "OverlapReranker", "RerankedRetriever",
+           "Reranker", "ScoreCache", "SentenceTransformerEmbedder", "StaleDenseIndexError",
            "StaleIndexError", "embed_texts", "tokenize"]

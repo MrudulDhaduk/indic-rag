@@ -77,3 +77,13 @@ read the code right after the idea. Sections are added as milestones land.
 | A benchmark with no labelling | Six RBI FAQs exist in English and Hindi with identical question order → 392 cross-lingual cases (EN question → Hindi twin and vice-versa) with exact gold, no manual work or LLM. The query's own source doc is excluded so the identical-text chunk can't win. | `scripts/make_xl_pairs.py`, `eval/retrieval_xl_pairs.jsonl` |
 | Reading a benchmark critically | Hybrid scores *below* dense here, but its wrong top-1s are real, relevant English chunks (KYC directions, ombudsman scheme…) that the benchmark doesn't count. Always inspect failures before believing a metric. | `docs/DECISIONS.md` D13 |
 | Negative filters | `exclude_doc_ids` lets an evaluation hide a document per query; same pre-filter machinery in BM25 and FAISS. | `ChunkFilter` |
+
+## 7. Reranking and the first refusal signal (M8)
+| Concept | What to understand | File |
+|---|---|---|
+| Bi-encoder vs cross-encoder | Dense retrieval embeds query and passage separately (fast, approximate). A cross-encoder reads them together and outputs one relevance score (slow, precise): one forward pass *per pair*, so it can only see a short window. | `src/indic_rag/retrieval/reranker.py` |
+| Retrieve-then-rerank latency budget | bge-reranker-v2-m3 costs ≈0.5 s/pair on 4 CPU cores → a 10-candidate window ≈ 5 s cold. Window size is the quality/latency dial (`INDIC_RAG_RERANK_CANDIDATES`). Pair scores are cached on disk, so repeated queries and evaluations are free. | `RerankedRetriever`, `ScoreCache` |
+| Build the window for recall, not precision | The reranker re-orders the window anyway, so the window should *contain* the answer. Round-robin interleaving of BM25 and dense lists gives each a guaranteed share; RRF let a noisy list push good hits out (window recall 0.82 → 0.98). | `interleave_fuse` in `retrieval/hybrid.py` |
+| Reranker probabilities are usable scores | sigmoid(logit) separates clearly: median 0.994 for answerable queries vs 0.009 for unanswerable. Unlike cosine or BM25, the number means something across queries — the basis of a retrieval-confidence gate. | `scripts/calibrate_refusal.py` |
+| Threshold = a precision/recall trade-off, measured | At 0.5: 92% of unanswerable queries are refused, 5.3% of (hard, cross-lingual) answerable ones are wrongly refused. Near-topic questions ("current Governor?", "repo rate?") still score 0.5–0.8 → need the second, model-abstention stage. | `eval/refusal_calibration_dev.json` |
+| Why two-stage refusal | Stage 1 (score gate) is cheap and catches off-topic queries before spending an LLM call; stage 2 (the LLM may answer "not in the sources") catches plausible-but-unsupported questions. Neither alone is enough. | M10 |

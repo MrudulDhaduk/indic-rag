@@ -182,3 +182,30 @@ def test_excluded_docs_are_hidden_from_the_search_and_filter_semantics():
     f = ChunkFilter.of(exclude_doc_ids=["d1"])
     assert not f.matches(chunks[0]) and f.matches(chunks[1]) and not f.is_empty
     assert f.allowed([("RBI", "d1", "en", "t"), ("RBI", "d2", "en", "t")]) == {1}
+
+
+# ------------------------------------------------------------------ interleave
+
+
+def test_interleave_is_a_deduped_round_robin_with_slots_for_every_list():
+    from indic_rag.retrieval.hybrid import interleave_fuse
+
+    dense = [H("d1", 1, "dense"), H("d2", 2, "dense"), H("shared", 3, "dense")]
+    sparse = [H("s1", 1, "bm25"), H("shared", 2, "bm25"), H("s3", 3, "bm25")]
+    out = interleave_fuse([dense, sparse], top_n=5)
+    assert [h.chunk_id for h in out] == ["d1", "s1", "d2", "shared", "s3"]
+    assert [h.rank for h in out] == [1, 2, 3, 4, 5] and out[0].source == "hybrid"
+    assert out[3].ranks == {"dense": 3, "bm25": 2}
+    # a noisy list cannot push the other list's hits out of a short window
+    noisy = [H(f"n{i}", i, "bm25") for i in range(1, 6)]
+    good = [H(f"g{i}", i, "dense") for i in range(1, 6)]
+    assert {h.chunk_id for h in interleave_fuse([good, noisy], top_n=4)} == {"g1", "n1", "g2", "n2"}
+    assert interleave_fuse([]) == [] and interleave_fuse([[], []]) == []
+
+
+def test_hybrid_fusion_modes_and_validation():
+    sparse, dense = Fixed(["s1", "s2"], "bm25"), Fixed(["d1", "d2"], "dense")
+    ids = [h.chunk_id for h in HybridRetriever(sparse, dense, fusion="interleave").search("q", k=4)]
+    assert ids == ["d1", "s1", "d2", "s2"]
+    with pytest.raises(ValueError):
+        HybridRetriever(sparse, dense, fusion="magic")

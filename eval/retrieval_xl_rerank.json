@@ -1,0 +1,194 @@
+{
+  "cases_file": "eval/retrieval_xl_pairs.jsonl",
+  "stride": 3,
+  "n_cases": 131,
+  "chunks": 2417,
+  "retrievers": {
+    "dense": {
+      "n": 131,
+      "overall": {
+        "mrr": 0.9241,
+        "hit@1": 0.8855,
+        "recall@1": 0.8855,
+        "hit@3": 0.9542,
+        "recall@3": 0.9542,
+        "hit@5": 0.9695,
+        "recall@5": 0.9695,
+        "hit@10": 0.9847,
+        "recall@10": 0.9847
+      },
+      "by_category": {
+        "xl_en_to_hi": {
+          "n": 66,
+          "mrr": 0.8856,
+          "hit@1": 0.8182,
+          "recall@1": 0.8182,
+          "hit@3": 0.9394,
+          "recall@3": 0.9394,
+          "hit@5": 0.9697,
+          "recall@5": 0.9697,
+          "hit@10": 0.9848,
+          "recall@10": 0.9848
+        },
+        "xl_hi_to_en": {
+          "n": 65,
+          "mrr": 0.9632,
+          "hit@1": 0.9538,
+          "recall@1": 0.9538,
+          "hit@3": 0.9692,
+          "recall@3": 0.9692,
+          "hit@5": 0.9692,
+          "recall@5": 0.9692,
+          "hit@10": 0.9846,
+          "recall@10": 0.9846
+        }
+      },
+      "latency_ms": {
+        "p50": 144.8,
+        "p95": 211.8
+      },
+      "missed_at_kmax": [
+        "xl_en_to_hi-atm-22",
+        "xl_hi_to_en-indian-currency-50"
+      ]
+    },
+    "hybrid": {
+      "n": 131,
+      "overall": {
+        "mrr": 0.4496,
+        "hit@1": 0.2748,
+        "recall@1": 0.2748,
+        "hit@3": 0.5878,
+        "recall@3": 0.5878,
+        "hit@5": 0.7176,
+        "recall@5": 0.7176,
+        "hit@10": 0.8244,
+        "recall@10": 0.8244
+      },
+      "by_category": {
+        "xl_en_to_hi": {
+          "n": 66,
+          "mrr": 0.24,
+          "hit@1": 0.0909,
+          "recall@1": 0.0909,
+          "hit@3": 0.303,
+          "recall@3": 0.303,
+          "hit@5": 0.5,
+          "recall@5": 0.5,
+          "hit@10": 0.6818,
+          "recall@10": 0.6818
+        },
+        "xl_hi_to_en": {
+          "n": 65,
+          "mrr": 0.6625,
+          "hit@1": 0.4615,
+          "recall@1": 0.4615,
+          "hit@3": 0.8769,
+          "recall@3": 0.8769,
+          "hit@5": 0.9385,
+          "recall@5": 0.9385,
+          "hit@10": 0.9692,
+          "recall@10": 0.9692
+        }
+      },
+      "latency_ms": {
+        "p50": 150.4,
+        "p95": 216.0
+      },
+      "missed_at_kmax": [
+        "xl_en_to_hi-atm-13",
+        "xl_en_to_hi-atm-16",
+        "xl_en_to_hi-atm-19",
+        "xl_en_to_hi-atm-22",
+        "xl_hi_to_en-indian-currency-02",
+        "xl_en_to_hi-indian-currency-04",
+        "xl_en_to_hi-indian-currency-16",
+        "xl_en_to_hi-indian-currency-34",
+        "xl_en_to_hi-indian-currency-37",
+        "xl_hi_to_en-indian-currency-50",
+        "xl_en_to_hi-indian-currency-55",
+        "xl_en_to_hi-kyc-02",
+        "xl_en_to_hi-kyc-05",
+        "xl_en_to_hi-kyc-14",
+        "xl_en_to_hi-kyc-17",
+        "xl_en_to_hi-kyc-20",
+        "xl_en_to_hi-kyc-26",
+        "xl_en_to_hi-kyc-29",
+        "xl_en_to_hi-ombudsman-04",
+        "xl_en_to_hi-ombudsman-19",
+        "xl_en_to_hi-ombudsman-22",
+        "xl_en_to_hi-ombudsman-31",
+        "xl_en_to_hi-udgam-06"
+      ]
+    },
+    "rerank": {
+      "n": 131,
+      "overall": {
+        "mrr": 0.8206,
+        "hit@1": 0.8168,
+        "recall@1": 0.8168,
+        "hit@3": 0.8244,
+        "recall@3": 0.8244,
+        "hit@5": 0.8244,
+        "recall@5": 0.8244,
+        "hit@10": 0.8244,
+        "recall@10": 0.8244
+      },
+      "by_category": {
+        "xl_en_to_hi": {
+          "n": 66,
+          "mrr": 0.6742,
+          "hit@1": 0.6667,
+          "recall@1": 0.6667,
+          "hit@3": 0.6818,
+          "recall@3": 0.6818,
+          "hit@5": 0.6818,
+          "recall@5": 0.6818,
+          "hit@10": 0.6818,
+          "recall@10": 0.6818
+        },
+        "xl_hi_to_en": {
+          "n": 65,
+          "mrr": 0.9692,
+          "hit@1": 0.9692,
+          "recall@1": 0.9692,
+          "hit@3": 0.9692,
+          "recall@3": 0.9692,
+          "hit@5": 0.9692,
+          "recall@5": 0.9692,
+          "hit@10": 0.9692,
+          "recall@10": 0.9692
+        }
+      },
+      "latency_ms": {
+        "p50": 5790.1,
+        "p95": 7509.1
+      },
+      "missed_at_kmax": [
+        "xl_en_to_hi-atm-13",
+        "xl_en_to_hi-atm-16",
+        "xl_en_to_hi-atm-19",
+        "xl_en_to_hi-atm-22",
+        "xl_hi_to_en-indian-currency-02",
+        "xl_en_to_hi-indian-currency-04",
+        "xl_en_to_hi-indian-currency-16",
+        "xl_en_to_hi-indian-currency-34",
+        "xl_en_to_hi-indian-currency-37",
+        "xl_hi_to_en-indian-currency-50",
+        "xl_en_to_hi-indian-currency-55",
+        "xl_en_to_hi-kyc-02",
+        "xl_en_to_hi-kyc-05",
+        "xl_en_to_hi-kyc-14",
+        "xl_en_to_hi-kyc-17",
+        "xl_en_to_hi-kyc-20",
+        "xl_en_to_hi-kyc-26",
+        "xl_en_to_hi-kyc-29",
+        "xl_en_to_hi-ombudsman-04",
+        "xl_en_to_hi-ombudsman-19",
+        "xl_en_to_hi-ombudsman-22",
+        "xl_en_to_hi-ombudsman-31",
+        "xl_en_to_hi-udgam-06"
+      ]
+    }
+  }
+}

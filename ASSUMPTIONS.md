@@ -30,4 +30,7 @@ Architecture-level trade-offs get a fuller write-up in `docs/DECISIONS.md`.
 | 23 | 2026-11-12 | The FAISS index is rebuilt from `vectors.npy` at load instead of serialising FAISS's own format. | A flat index builds in milliseconds; avoids version coupling to FAISS's on-disk format. |
 | 24 | 2026-11-12 | Default hybrid = RRF k=60, equal weights, dense-first tie-break, candidate depth 30 per retriever; final weights are decided on the M12 golden set, not on the cross-lingual FAQ benchmark. | The FAQ-twin benchmark counts only the twin as relevant, so it cannot fairly rank hybrid vs dense (D13). |
 | 25 | 2026-11-12 | `eval/retrieval_xl_pairs.jsonl` is generated (not hand-labelled) from the six EN/HI FAQ twins by entry order; counts are asserted equal. | Free, exact gold for the cross-lingual claim; regenerate with `scripts/make_xl_pairs.py`. |
+| 26 | 2026-11-12 | The reranker window is 10 candidates built by round-robin interleaving of dense and BM25 lists; the standalone "hybrid" mode stays RRF. | Window recall 0.98 vs 0.82 for RRF at the same size (D14); 10 pairs ≈ 5 s cold on CPU. |
+| 27 | 2026-11-12 | Reranker scores are cached by (model, query, passage) in `data/cache/rerank_scores.sqlite`. | Deterministic and expensive; evaluations re-run often. |
+| 28 | 2026-11-12 | `eval/unanswerable_dev.jsonl` (25 hand-written questions: 10 off-topic, 15 near-topic, 5 Hindi) is a calibration aid only, to be folded into the M12 golden set. | Enough to see the score gap, too small to tune the final threshold. |
 

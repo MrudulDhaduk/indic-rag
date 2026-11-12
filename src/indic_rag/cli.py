@@ -178,6 +178,7 @@ def eval_retrieval(
     cases: str = typer.Option("eval/retrieval_xl_pairs.jsonl", help="JSONL of retrieval cases."),
     modes: str = typer.Option("bm25,dense,hybrid", help="Comma-separated retrievers to compare."),
     out: str = typer.Option("", help="Write the JSON report here."),
+    stride: int = typer.Option(1, help="Use every n-th case (cheap subsample for slow modes)."),
 ) -> None:
     """Score retrievers on labelled cases: hit@k, recall@k, MRR, latency."""
     import json
@@ -189,8 +190,9 @@ def eval_retrieval(
 
     settings = get_settings()
     chunks = load_chunks(settings.chunks_dir)
-    case_list = load_cases(Path(cases))
-    report: dict = {"cases_file": cases, "n_cases": len(case_list), "chunks": len(chunks),
+    case_list = load_cases(Path(cases))[::max(1, stride)]
+    report: dict = {"cases_file": cases, "stride": stride, "n_cases": len(case_list),
+                    "chunks": len(chunks),
                     "retrievers": {}}
     for mode in [m.strip() for m in modes.split(",") if m.strip()]:
         retriever = load_retriever(settings, mode, chunks)

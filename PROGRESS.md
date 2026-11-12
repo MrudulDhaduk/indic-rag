@@ -51,8 +51,21 @@ file becomes `DONE`.)
   faiss-cpu are installed in `.venv`, bge-m3 weights are in `models/` (git-ignored).
   A fresh container must re-run: `indic-rag download && indic-rag parse && indic-rag chunk
   && indic-rag index-bm25 && indic-rag index-dense` (~35 min).
-- **Next:** M8 — reranker (`BAAI/bge-reranker-v2-m3` cross-encoder over fused candidates,
-  CPU latency budget, score distribution for the refusal threshold).
+- **M8 done.** `retrieval/reranker.py`: `CrossEncoderReranker` (bge-reranker-v2-m3, sigmoid
+  probabilities), disk `ScoreCache`, `RerankedRetriever` (window → rescore → top-k, keeps
+  first-stage ranks for tracing); `interleave_fuse` for recall-oriented candidate windows;
+  `indic-rag search/eval-retrieval --mode rerank`. Cost ≈ 0.5 s/pair on 4 CPUs → window of
+  10 (~5 s cold, cached afterwards). 131-case sample: dense hit@1 0.885 → interleave+rerank
+  **0.916** (MRR 0.938); a first attempt on RRF candidates stalled at 0.817 = the window's
+  recall ceiling, which led to the interleave fix. Calibration (`scripts/calibrate_refusal.py`,
+  `eval/refusal_calibration_dev.json`): answerable top-score median 0.994 vs unanswerable
+  0.009; threshold 0.5 refuses 92% of unanswerable, wrongly refuses 5.3% of answerable;
+  near-topic traps (Governor 0.82, repo rate 0.52) need the LLM-abstention stage (M10).
+  Tests: 117 pass (+3 slow), ruff clean. Docs: LEARN §7, DECISIONS D14, Q25–28, A26–28.
+- **Next:** M9 — LLM client (`google-genai`, gemini-2.5-flash): disk cache for every call,
+  retry/backoff on 429/5xx, rate limiter (8 req/min default), mock backend for tests,
+  structured output helpers. `LLM_API_KEY` is already in the container env; never print it.
+  Live calls only in `slow` tests and tiny smoke runs (free-tier quota).
 
 ## 2026-11-12 — Session 1
 - Created PLAN.md (16 milestones), ASSUMPTIONS.md,

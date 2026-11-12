@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     embedding_max_seq_length: int = 512
     models_dir: Path = Path("models")  # Hugging Face weights are cached here (git-ignored)
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    rerank_candidates: int = 10  # first-stage hits sent to the cross-encoder (CPU: ~0.5 s each)
+    reranker_batch_size: int = 8
+    reranker_max_length: int = 512
 
     # --- retrieval ---------------------------------------------------------
     bm25_top_k: int = 30

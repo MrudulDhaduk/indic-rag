@@ -224,3 +224,39 @@ sampled chunks (checked by a second pass and by me), hand-written multi-hop and
 unanswerable questions, and always validate gold pages against the parsed text.
 Caveat to state: generated questions leak wording from the chunk, which
 flatters BM25 — so I also keep the paraphrased and cross-lingual slices.
+
+**25. Why a cross-encoder reranker, and what does it cost?**
+The dense retriever compares two independently computed vectors; a cross-encoder
+attends over query and passage jointly, so it can tell "Aadhaar is not mandatory"
+from "Aadhaar is mandatory for subsidies" — the kind of distinction regulatory
+questions turn on. The price is one forward pass per pair: 0.5 s per candidate on
+4 CPU cores for bge-reranker-v2-m3. So it only sees a window of 10, results are
+cached by (model, query, passage), and the window size is a config knob I'd tune
+against latency SLOs and retrieval metrics.
+
+**26. Your reranker made things worse at first (0.82 vs dense 0.89). What happened?**
+The reranker was fine: it scored 0.817 when its window only contained the gold
+chunk 0.824 of the time — it ordered what it was given nearly perfectly. The
+bottleneck was the *window*: RRF let a noisy BM25 list crowd out good dense hits.
+Round-robin interleaving gives each retriever guaranteed slots (window recall
+0.82 → 0.98) and the reranked pipeline reached 0.916 hit@1, 0.938 MRR. Lesson:
+measure window recall before blaming the reranker; in a two-stage system the
+first stage's recall is the ceiling.
+
+**27. How do you decide when the system should refuse to answer?**
+Two stages. (1) A retrieval-confidence gate on the top reranker probability —
+on my dev data, off-topic questions score ≈0.001 and answerable ones 0.99, so a
+threshold of 0.2–0.5 refuses 80–92% of unanswerable queries at 3–5% false
+refusals, before any LLM call. (2) The generator is instructed to say "not found
+in the sources" and must cite; unsupported answers are caught by citation
+validation. Near-topic traps ("Who is the current RBI Governor?" scored 0.82)
+get through stage 1, which is why stage 2 exists. The threshold is tuned on the
+golden set to hit a stated false-refusal budget, not picked by feel.
+
+**28. The reranker adds 5 s of CPU latency. How would you cut it?**
+In order of cheapness: shrink the window (the metrics say how far), cache pair
+scores, run int8/ONNX quantised inference (~2×), batch by length, switch to a
+smaller multilingual cross-encoder (~4×) and re-measure, or move reranking to a
+GPU/serverless endpoint. And skip it when the first stage is already
+confident (e.g. dense top-1 ≫ top-2) — a latency/quality trade-off I'd only adopt
+if the golden-set numbers show no loss.

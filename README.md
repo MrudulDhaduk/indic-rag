@@ -42,3 +42,6 @@ pytest
 | Cross-lingual retrieval, hit@1 / MRR (392 FAQ-twin queries): BM25 | 0.010 / 0.012 | `eval/retrieval_xl_baseline.json` |
 | … dense (bge-m3) | **0.880 / 0.921** | same |
 | … hybrid RRF (see caveat in DECISIONS D13) | 0.281 / 0.445 | same |
+| … interleaved candidates → bge-reranker-v2-m3 (131-case sample): hit@1 / MRR | **0.916 / 0.938** (dense on same sample: 0.885 / 0.924) | `eval/retrieval_xl_rerank_interleave.json` |
+| Reranker top-score gate (dev): unanswerable refused / answerable wrongly refused at 0.5 | 92% / 5.3% | `eval/refusal_calibration_dev.json` |
+

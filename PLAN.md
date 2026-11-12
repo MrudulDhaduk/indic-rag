@@ -19,7 +19,7 @@ work is committed and pushed to `build`.
       cached embedding, FAISS index, persistence.
 - [x] **M7 — Hybrid retrieval.** Reciprocal Rank Fusion of BM25 + dense,
       metadata filters, retrieval-only metrics harness (hit@k, MRR).
-- [ ] **M8 — Reranker.** Local cross-encoder (bge-reranker) over fused
+- [x] **M8 — Reranker.** Local cross-encoder (bge-reranker) over fused
       candidates; latency budget + score calibration for refusal.
 - [ ] **M9 — LLM client.** google-genai wrapper: disk cache for every call,
       retry with exponential backoff on 429/5xx, rate limiter, mock backend.

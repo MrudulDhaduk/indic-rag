@@ -1,0 +1,111 @@
+{
+  "reranker": "BAAI/bge-reranker-v2-m3",
+  "answerable": {
+    "n": 131,
+    "min": 0.097,
+    "p10": 0.866,
+    "median": 0.994,
+    "p90": 0.999,
+    "max": 1.0
+  },
+  "unanswerable": {
+    "n": 25,
+    "min": 0.0,
+    "p10": 0.0,
+    "median": 0.009,
+    "p90": 0.481,
+    "max": 0.823
+  },
+  "unanswerable_by_category": {
+    "unanswerable_offtopic": {
+      "n": 10,
+      "min": 0.0,
+      "p10": 0.0,
+      "median": 0.001,
+      "p90": 0.046,
+      "max": 0.046
+    },
+    "unanswerable_neartopic": {
+      "n": 15,
+      "min": 0.002,
+      "p10": 0.002,
+      "median": 0.035,
+      "p90": 0.515,
+      "max": 0.823
+    }
+  },
+  "thresholds": [
+    {
+      "threshold": 0.02,
+      "refuse_rate_unanswerable": 0.6,
+      "refuse_rate_answerable": 0.0
+    },
+    {
+      "threshold": 0.05,
+      "refuse_rate_unanswerable": 0.72,
+      "refuse_rate_answerable": 0.0
+    },
+    {
+      "threshold": 0.1,
+      "refuse_rate_unanswerable": 0.76,
+      "refuse_rate_answerable": 0.008
+    },
+    {
+      "threshold": 0.2,
+      "refuse_rate_unanswerable": 0.8,
+      "refuse_rate_answerable": 0.031
+    },
+    {
+      "threshold": 0.3,
+      "refuse_rate_unanswerable": 0.8,
+      "refuse_rate_answerable": 0.031
+    },
+    {
+      "threshold": 0.5,
+      "refuse_rate_unanswerable": 0.92,
+      "refuse_rate_answerable": 0.053
+    },
+    {
+      "threshold": 0.7,
+      "refuse_rate_unanswerable": 0.96,
+      "refuse_rate_answerable": 0.069
+    },
+    {
+      "threshold": 0.9,
+      "refuse_rate_unanswerable": 1.0,
+      "refuse_rate_answerable": 0.107
+    }
+  ],
+  "highest_unanswerable": [
+    [
+      0.823,
+      "near-09",
+      "Who is the current Governor of the Reserve Bank of India?"
+    ],
+    [
+      0.515,
+      "near-01",
+      "What is the current repo rate set by the RBI?"
+    ],
+    [
+      0.481,
+      "near-15",
+      "What are the SEBI regulations for mutual fund expense ratios?"
+    ],
+    [
+      0.416,
+      "near-06",
+      "What are the SEBI rules for cryptocurrency exchanges?"
+    ],
+    [
+      0.34,
+      "near-05",
+      "What is the minimum balance required in an SBI savings account?"
+    ],
+    [
+      0.165,
+      "near-03",
+      "What is the penalty under FEMA for unauthorised foreign exchange dealings?"
+    ]
+  ]
+}

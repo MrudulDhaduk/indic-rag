@@ -10,8 +10,9 @@ from indic_rag.retrieval.bm25 import BM25Index
 from indic_rag.retrieval.dense import DenseIndex
 from indic_rag.retrieval.embedder import SentenceTransformerEmbedder
 from indic_rag.retrieval.hybrid import HybridRetriever, Retriever
+from indic_rag.retrieval.reranker import CrossEncoderReranker, RerankedRetriever, ScoreCache
 
-MODES = ("bm25", "dense", "hybrid")
+MODES = ("bm25", "dense", "hybrid", "rerank")  # rerank = hybrid -> cross-encoder
 
 
 def make_embedder(settings: Settings) -> SentenceTransformerEmbedder:
@@ -26,12 +27,21 @@ def load_retriever(settings: Settings, mode: str, chunks: Sequence[Chunk]) -> Re
     StaleDenseIndexError with the fix in the message)."""
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
-    bm25 = BM25Index.load(settings.index_dir, chunks) if mode in ("bm25", "hybrid") else None
+    hybrid_modes = ("hybrid", "rerank")
+    bm25 = BM25Index.load(settings.index_dir, chunks) if mode in ("bm25", *hybrid_modes) else None
     dense = (DenseIndex.load(settings.index_dir / "dense", make_embedder(settings), chunks)
-             if mode in ("dense", "hybrid") else None)
+             if mode in ("dense", *hybrid_modes) else None)
     if mode == "bm25":
         return bm25  # type: ignore[return-value]
     if mode == "dense":
         return dense  # type: ignore[return-value]
-    return HybridRetriever(bm25, dense, rrf_k=settings.rrf_k,  # type: ignore[arg-type]
-                           depth=max(settings.bm25_top_k, settings.dense_top_k))
+    depth = max(settings.bm25_top_k, settings.dense_top_k)
+    if mode == "hybrid":
+        return HybridRetriever(bm25, dense, rrf_k=settings.rrf_k, depth=depth)  # type: ignore[arg-type]
+    # the reranker re-orders its window, so the window is built for recall (D14)
+    candidates = HybridRetriever(bm25, dense, depth=depth, fusion="interleave")  # type: ignore[arg-type]
+    reranker = CrossEncoderReranker(settings.reranker_model, settings.models_dir,
+                                    batch_size=settings.reranker_batch_size,
+                                    max_length=settings.reranker_max_length)
+    return RerankedRetriever(candidates, reranker, chunks, candidates=settings.rerank_candidates,
+                             cache=ScoreCache(settings.cache_dir / "rerank_scores.sqlite"))

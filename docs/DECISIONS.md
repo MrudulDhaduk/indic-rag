@@ -172,3 +172,32 @@ Format: **choice** — alternatives considered — why. Newest last.
 - **Known limits:** the benchmark has FAQ-style, near-verbatim translations (easier
   than real paraphrases) and counts only one gold doc; it contains no queries
   where exact tokens matter (the case BM25 should win) — the golden set must.
+
+## D14. bge-reranker-v2-m3 over an interleaved 10-candidate window (M8)
+- **Alternatives:** no reranker (hybrid RRF only); a smaller multilingual
+  cross-encoder (mMiniLM mMARCO, ~4× faster, weaker); jina-reranker-v2 (needs
+  `trust_remote_code`); LLM-as-reranker (Gemini quota, latency, non-determinism);
+  int8-quantised bge-reranker (2× faster, untested quality — noted for M15).
+- **Measured (131-case stratified sample of the cross-lingual benchmark,
+  `eval/retrieval_xl_rerank*.json`):**
+
+  | pipeline | hit@1 | hit@5 | MRR | latency p50 |
+  |---|---|---|---|---|
+  | dense | 0.885 | 0.970 | 0.924 | 145 ms |
+  | hybrid RRF | 0.275 | 0.718 | 0.450 | 150 ms |
+  | hybrid RRF → rerank (10) | 0.817 | 0.824 | 0.821 | 5.8 s cold |
+  | **interleave → rerank (10)** | **0.916** | 0.962 | **0.938** | 0.6 s (warm cache) / ~5 s cold |
+
+  The first rerank attempt was capped at 0.824 = the window recall of RRF's top 10:
+  the reranker ordered what it was given almost perfectly (0.817/0.824), so the fix
+  was upstream. Interleaving raised window recall from 0.821 to 0.980.
+- **Window size 10:** 0.5 s/pair on 4 vCPU is the hard constraint (a free HF Space
+  has 2 vCPU → ~10 s cold). Pair-score cache makes repeats free; M15 will decide
+  between 6 candidates, an int8 export or a smaller model with the retrieval metrics.
+- **Refusal signal:** top reranker probability. On 131 answerable (hard) vs 25
+  hand-written unanswerable queries: threshold 0.2 → 80% of unanswerable refused /
+  3.1% of answerable wrongly refused; 0.5 → 92% / 5.3%; 0.9 → 100% / 10.7%. Final
+  threshold to be set on the M12 golden set (this dev set is too small to tune on).
+- **Known limits:** no calibration across languages yet (Hindi vs English score
+  distributions may differ); near-topic unanswerable questions score up to 0.82
+  (Governor, repo rate) so a score gate alone is insufficient.
