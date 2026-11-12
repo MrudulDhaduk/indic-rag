@@ -14,12 +14,23 @@ file becomes `DONE`.)
   ("रह रह रहा", 876 adjacent repeats in 30k words). Fixed in `merge_words`
   (parser v4, re-parsed from the OCR cache in 9 s): 876 → 52. Regression test added.
 - Docs updated: LEARN §3, DECISIONS D10, INTERVIEW_QA Q7–Q11, ASSUMPTIONS 17–19.
+- **M5 done.** `indic-rag index-bm25` / `indic-rag search`: in-repo Okapi BM25
+  (`retrieval/bm25.py`), script-aware tokenizer with Hindi nukta/chandrabindu/
+  ZWJ/digit normalisation and separate light Hindi/English stemmers
+  (`retrieval/tokenize.py`), pre-filters by regulator/doc/language/type,
+  deterministic ties, gzip-JSON persistence guarded by a chunk fingerprint.
+  2,411 chunks, 11k terms, 0.4 MB, builds in ~1 s. 19 new tests (74 total + 1
+  slow), ruff clean. Hand-checked EN and HI queries (Aadhaar/KYC, ATM free
+  transactions, cheque truncation): right chunk first for same-language queries;
+  English "cheque truncation system" misses the Hindi-only FAQ — the
+  cross-lingual gap M6 must close.
 - **Heads-up for M6:** `BAAI/bge-m3` is ~2.3 GB from Hugging Face. If the
   container cannot reach HF, fall back to a smaller multilingual model
   (`intfloat/multilingual-e5-small`), record it in ASSUMPTIONS, and add exact
   steps to `docs/TODO_FOR_ME.md`. Tests must keep using a fake embedder.
-- **Next:** M5 — BM25 index with an Indic-aware tokenizer over `data/chunks/`
-  (use `Chunk.index_text`; persist; deterministic tests on tiny fixtures).
+- **Next:** M6 — vector index (local multilingual embeddings, batched + disk-cached,
+  FAISS flat inner-product index, fingerprint-checked persistence, same
+  `search(query, k, filter) -> Hit[]` interface as BM25).
 
 ## 2026-11-12 — Session 1
 - Created PLAN.md (16 milestones), ASSUMPTIONS.md,

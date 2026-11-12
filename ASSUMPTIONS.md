@@ -24,4 +24,6 @@ Architecture-level trade-offs get a fuller write-up in `docs/DECISIONS.md`.
 | 17 | 2026-11-12 | Chunk sizes (target 1,100 / min 350 / max 1,700 chars, 160 overlap on intra-paragraph splits) are character-based, not token-based. | No tokenizer dependency at ingest; chars track tokens well enough for bge-m3 (8k window) and the reranker's 512 tokens; revisit with M7 hit@k. |
 | 18 | 2026-11-12 | Numeric lines ("5. Notes …") count as headings only if ≤10 words, no comma, no final punctuation; roman-numeral sub-items "(i) …" are never headings. | Precision over recall: a missed heading costs a little context, a false heading splits a rule from its text. |
 | 19 | 2026-11-12 | Chunks are regenerated every run (cheap, ~2 s) with no cache, and `data/chunks/` stays git-ignored; only `eval/chunk_report.json` is committed. | Deterministic and fast, so a cache would only add staleness bugs. |
+| 20 | 2026-11-12 | BM25 uses k1=1.5, b=0.75 and stemming/stop-words on; no tuning yet. | Standard defaults; the first real tuning/ablation needs the M12 golden set. |
+| 21 | 2026-11-12 | BM25 is implemented in-repo and persisted as gzip JSON (`data/index/bm25.json.gz`, 0.4 MB). | See D11; small corpus, no service dependency, fingerprint-checked. |
 

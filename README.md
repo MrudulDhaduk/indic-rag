@@ -23,6 +23,8 @@ sudo apt-get install -y tesseract-ocr tesseract-ocr-hin   # only needed for `par
 indic-rag download      # fetch the 37 public PDFs listed in data/manifest.json (see docs/CORPUS.md)
 indic-rag parse         # page-level text -> data/parsed/ (Hindi pages via hybrid OCR)
 indic-rag chunk         # page-aware chunks with metadata -> data/chunks/
+indic-rag index-bm25    # sparse index -> data/index/
+indic-rag search "Is Aadhaar mandatory for KYC?" --k 3
 pytest
 ```
 

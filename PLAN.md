@@ -13,7 +13,7 @@ work is committed and pushed to `build`.
       language detection, parse-quality report; scanned pages flagged.
 - [x] **M4 — Chunking.** Page-aware, structure-aware chunks with metadata
       (doc id, title, regulator, date, page span, language) → JSONL.
-- [ ] **M5 — BM25 index.** Sparse index with an Indic-aware tokenizer
+- [x] **M5 — BM25 index.** Sparse index with an Indic-aware tokenizer
       (Devanagari normalisation, no English-only stemming), persistence.
 - [ ] **M6 — Vector index.** Local multilingual embeddings (bge), batched +
       cached embedding, FAISS index, persistence.

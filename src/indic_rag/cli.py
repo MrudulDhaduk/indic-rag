@@ -95,5 +95,46 @@ def chunk() -> None:
     typer.echo(f"{report['totals']} -> {path}")
 
 
+@app.command("index-bm25")
+def index_bm25() -> None:
+    """Build and save the BM25 index over data/chunks/."""
+    from indic_rag.chunking import load_chunks
+    from indic_rag.retrieval import BM25Index
+
+    settings = get_settings()
+    chunks = load_chunks(settings.chunks_dir)
+    if not chunks:
+        typer.echo("no chunks found; run `indic-rag chunk` first", err=True)
+        raise typer.Exit(code=1)
+    index = BM25Index(chunks)
+    path = index.save(settings.index_dir)
+    typer.echo(f"BM25: {index.n_docs} chunks, {len(index.postings)} terms, "
+               f"avgdl={index.avgdl:.0f} -> {path}")
+
+
+@app.command()
+def search(
+    query: str = typer.Argument(..., help="Question or keywords (English or Hindi)."),
+    k: int = typer.Option(5, help="Number of results."),
+    regulator: str = typer.Option("", help="Restrict to RBI or SEBI."),
+    language: str = typer.Option("", help="Restrict to en or hi."),
+) -> None:
+    """Search the corpus (BM25 for now; hybrid arrives in M7)."""
+    from indic_rag.chunking import load_chunks
+    from indic_rag.retrieval import BM25Index, ChunkFilter
+
+    settings = get_settings()
+    chunks = load_chunks(settings.chunks_dir)
+    by_id = {c.chunk_id: c for c in chunks}
+    index = BM25Index.load(settings.index_dir, chunks)
+    flt = ChunkFilter.of(regulators=[regulator] if regulator else (),
+                         languages=[language] if language else ())
+    for hit in index.search(query, k, flt):
+        c = by_id[hit.chunk_id]
+        snippet = c.text.replace("\n", " ")[:160]
+        typer.echo(f"{hit.rank}. [{hit.score:.2f}] {c.doc_id} p.{c.page_start}-{c.page_end}"
+                   f"  {snippet}")
+
+
 if __name__ == "__main__":
     app()

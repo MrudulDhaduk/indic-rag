@@ -90,3 +90,26 @@ Format: **choice** — alternatives considered — why. Newest last.
   punctuation) so a wrapped fragment can occasionally be mistaken for one; tables
   are flattened text; a rule split mid-paragraph relies on 160-char overlap.
 
+## D11. In-repo BM25 with a script-aware tokenizer and light stemmers (M5)
+- **Alternatives:** `rank_bm25` / `bm25s` library; Elasticsearch/OpenSearch with
+  its `hindi` analyzer; SQLite FTS5; Tantivy/Pyserini.
+- **Why in-repo:** ~100 lines, deterministic, filterable before ranking,
+  persisted in a format we control, and fully explainable on a whiteboard. At
+  2.4k chunks (and comfortably up to ~100k) a Python dict-of-postings answers in
+  milliseconds; beyond that the documented step is OpenSearch, not a bigger
+  Python loop.
+- **Tokenizer choices:** split by script not whitespace so `सीटीएस-2010`,
+  `Rs.50,000`, `51/21.04.048/2025-26` yield searchable pieces; Unicode-normalise
+  Devanagari (nukta, chandrabindu, ZWJ, digits) because the same word is typed
+  several ways; stem each script with its own light stemmer. A Hindi stemmer
+  strips plural/oblique/gender endings only when ≥3 code points remain
+  (`खाते/खाता/खातों → खात`, `रुपये/रुपया → रुपय`); the English one strips plural
+  `-s/-ies` only (no Porter: "bank"/"banking" stay distinct, which is acceptable
+  for regulatory nouns and avoids over-stemming "regulation"/"regular").
+- **Index text:** title + heading path + chunk text (`Chunk.index_text`).
+- **Parameters:** k1=1.5, b=0.75 (defaults) — to be tuned or ablated against the
+  golden set in M7/M13, not by feel. Stemming on/off is the first ablation.
+- **Known limits:** no transliteration (`KYC` ≠ `केवाईसी`, `ombudsman` ≠
+  `ओम्बड्समैन`) and no translation, so English↔Hindi queries need the dense
+  retriever; stop lists are small and hand-made; OCR errors in Hindi chunks
+  (`क्या → कया`) are unrecoverable by BM25.

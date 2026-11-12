@@ -44,3 +44,12 @@ read the code right after the idea. Sections are added as milestones land.
 | Overlap only where it helps | Splits *inside* a paragraph overlap by ~160 chars; splits at paragraph/section boundaries do not (would only duplicate text and inflate hit counts). | `pack_atoms` |
 | Chunk fingerprint | Hash of ids + index text; later index builds store it to detect a stale index after re-chunking. | `chunk_fingerprint` |
 
+## 4. Sparse retrieval: BM25 (M5)
+| Concept | What to understand | File |
+|---|---|---|
+| BM25 scoring | `idf(t) · tf·(k1+1) / (tf + k1·(1 − b + b·|d|/avgdl))`: term frequency saturates (k1), long chunks are penalised (b), rare terms count more (idf). Written from scratch so filtering, tie-breaking and persistence are ours. | `src/indic_rag/retrieval/bm25.py` |
+| Inverted index | `term -> [(chunk_idx, tf)]`; a query only touches the postings of its own terms. Persisted as gzip JSON with a chunk fingerprint so a stale index is refused, not silently used. | `BM25Index.save/load`, `StaleIndexError` |
+| Indic-aware tokenizer | Regex over Unicode scripts (not whitespace); NFC→NFD→strip nukta/ZWJ/ZWNJ→NFC; chandrabindu→anusvara; Devanagari digits→ASCII; script-specific light stemmers (Hindi suffix stripping vs English plural stripping); stop lists for both. Same function for documents and queries. | `src/indic_rag/retrieval/tokenize.py` |
+| Why BM25 at all next to embeddings | Exact tokens — "Form 60", "Regulation 15(14)", "₹50,000", circular numbers — are what embeddings blur. BM25 also needs no model and gives an explainable baseline. Its blind spot is vocabulary/language mismatch (below). | `docs/DECISIONS.md` D11 |
+| The cross-lingual gap, observed | The English query "cheque truncation system" finds no relevant chunk by BM25 (only a Hindi FAQ covers it); the Hindi query "चेक ट्रंकेशन प्रणाली क्या है" finds it at score 28.7. That is the case dense retrieval (M6) must cover. | `indic-rag search` |
+| Pre-filtering | Metadata filters (regulator, doc, language, type) are applied *before* ranking so top-k is always filled from eligible chunks; post-filtering can return fewer than k or nothing. | `ChunkFilter`, `BM25Index.search` |

@@ -115,3 +115,35 @@ cache (9 s): 876 → 52 repeats. Lesson: eyeball real output at every stage;
 aggregate metrics (98% word accuracy) hid duplicates because the aligner
 ignores insertions.
 
+## Retrieval
+**12. Explain BM25 and when it beats embeddings.**
+BM25 scores a chunk by summing, over query terms, idf × a saturating function of
+term frequency, normalised by chunk length (k1 controls saturation, b length
+normalisation). It wins when the answer hinges on an exact token — "Form 60",
+"Regulation 18(9)", "₹50,000", a circular number — which a dense embedding
+smears into "something about forms". It needs no model and is explainable
+(you can print which terms contributed). It loses on paraphrase and across
+languages, which is why this system fuses it with dense retrieval.
+
+**13. How did you handle Hindi in the sparse index?**
+Whitespace splitting is wrong for Devanagari + punctuation + digits, so the
+tokenizer splits by script, normalises Unicode (nukta, chandrabindu, zero-width
+joiners, Devanagari digits), applies a light Hindi suffix stripper (so
+`खाते/खाता/खातों` match) and *never* the English stemmer, plus small stop lists.
+I demonstrated the limits instead of hiding them: BM25 can't bridge `KYC` and
+`केवाईसी`, and for "cheque truncation system" (English) it can't find the Hindi-only
+FAQ that answers it. That is a measured argument for the dense side.
+
+**14. Why write BM25 yourself instead of using a library or Elasticsearch?**
+I needed pre-filtering by regulator/language/doc, deterministic tie-breaking, a
+versioned on-disk format that refuses a stale index, and tests on tiny
+fixtures; that's ~100 lines. At this corpus size pure Python is milliseconds.
+Past ~100k chunks I would move to OpenSearch (BM25 + kNN in one engine, shards,
+real analyzers) — the retriever interface (`search(query, k, filter) -> Hit[]`)
+is what the rest of the system depends on, so the swap is local.
+
+**15. Your index was built last week and a document was re-parsed. How do you know it's stale?**
+Each index stores a fingerprint (hash of all chunk ids + index texts). Loading
+with the current chunks compares fingerprints and raises `StaleIndexError`;
+the CLI/API refuses to serve a mismatched index rather than returning citations
+that point at text that no longer exists.
