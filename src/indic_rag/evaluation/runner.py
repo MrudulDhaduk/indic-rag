@@ -35,7 +35,7 @@ from indic_rag.config import Settings
 from indic_rag.evaluation import metrics as M
 from indic_rag.evaluation.golden import GoldenCase
 from indic_rag.evaluation.judge import Judge
-from indic_rag.llm import LLMClient
+from indic_rag.llm import LLMClient, LLMDailyQuotaError
 from indic_rag.retrieval.hybrid import HybridRetriever, Retriever
 from indic_rag.retrieval.types import ChunkFilter
 
@@ -166,16 +166,54 @@ def score_answer(ans: Answer, case: GoldenCase, judge: Judge | None,
     return row
 
 
+def is_complete(row: dict) -> bool:
+    """A row that needs no re-run: generation did not fail and, if the arm is judged,
+    every judgement that applies to the case is present."""
+    if row["status"] == "error":
+        return False
+    if row["status"] != "answered" or not row.get("judged", True):
+        return True
+    if row.get("faithfulness") is None:
+        return False
+    return not row["answerable"] or (row.get("correctness") is not None
+                                     and row.get("relevancy") is not None)
+
+
 def run_arm(arm: Arm, pipeline: AnswerPipeline, cases: Sequence[GoldenCase],
             judge: Judge | None, by_id: dict[str, Chunk],
-            progress: Callable[[int, dict], None] | None = None) -> list[dict]:
-    rows = []
+            progress: Callable[[int, dict], None] | None = None, *,
+            existing: Sequence[dict] = (),
+            checkpoint: Callable[[list[dict]], None] | None = None) -> tuple[list[dict], bool]:
+    """Returns (rows, finished). Resumable: complete rows in `existing` are kept, not
+    recomputed. A case that hits the exhausted daily LLM quota is left out (an error row
+    would be noise, not data) and finished is False; the loop still visits the remaining
+    cases, because those whose calls are all in the disk cache complete for free."""
+    done = {r["id"]: r for r in existing
+            if is_complete(r) and (r.get("judged", True) or judge is None)}
+    rows: list[dict] = []
+    skipped = 0
     for i, case in enumerate(cases, 1):
-        row = evaluate_case(pipeline, case, judge, by_id, arm=arm.name)
-        rows.append(row)
+        row = done.get(case.id)
+        if row is None:
+            try:
+                row = evaluate_case(pipeline, case, judge, by_id, arm=arm.name)
+                quota = (row.get("error") or "").startswith(LLMDailyQuotaError.__name__)
+            except LLMDailyQuotaError:
+                quota = True
+            if quota:
+                skipped += 1
+                log.warning("arm %s: daily quota spent, %s left for the next run",
+                            arm.name, case.id)
+                continue
+            row["judged"] = judge is not None
+            rows.append(row)
+            if checkpoint:
+                checkpoint(rows)
+        else:
+            rows.append(row)
         if progress:
             progress(i, row)
-    return rows
+    return rows, skipped == 0
 
 
 # ----------------------------------------------------------------------- aggregation

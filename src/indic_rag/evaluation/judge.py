@@ -34,7 +34,7 @@ from pydantic import BaseModel, Field
 from indic_rag.answering.prompt import LANGUAGE_NAMES, format_source
 from indic_rag.answering.validate import strip_refs
 from indic_rag.chunking import Chunk
-from indic_rag.llm import LLMClient, LLMError, LLMRequest, generate_json
+from indic_rag.llm import LLMClient, LLMDailyQuotaError, LLMError, LLMRequest, generate_json
 from indic_rag.retrieval.embedder import Embedder
 
 log = logging.getLogger(__name__)
@@ -153,7 +153,8 @@ _QUESTIONS_SCHEMA = {"type": "object", "required": ["questions", "noncommittal"]
 class Judge:
     """All judge calls go through `llm` (a `CachedLLM` in practice, so a re-run of the
     evaluation is free). A failed or unparseable judgement returns None and is counted
-    by the caller -- one bad judge reply must not abort a 100-question run."""
+    by the caller -- one bad judge reply must not abort a 100-question run. Only an
+    exhausted daily quota propagates."""
 
     def __init__(self, llm: LLMClient, embedder: Embedder | None = None) -> None:
         self.llm, self.embedder = llm, embedder
@@ -199,6 +200,8 @@ class Judge:
     def _ask(self, request: LLMRequest, model_cls):
         try:
             return generate_json(self.llm, request, model_cls)
+        except LLMDailyQuotaError:
+            raise  # no judgement will succeed today; let the runner stop and resume later
         except LLMError as exc:
             self.failures += 1
             log.warning("judge call failed tag=%s: %s", request.tag, str(exc)[:200])

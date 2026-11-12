@@ -3,6 +3,42 @@
 Newest entries first. (When the project is finished, the first line of this
 file becomes `DONE`.)
 
+## 2026-11-12 — Session 6
+- **M13 in progress (not ticked).** Evaluation harness is complete and tested:
+  `evaluation/metrics.py` (label metrics, refusal precision/recall, percentile and paired
+  bootstrap CIs), `evaluation/judge.py` (faithfulness with per-claim citation check,
+  correctness vs the reference, answer relevancy by reverse questions), `evaluation/runner.py`
+  (six arms: bm25, dense = baseline, hybrid, dense_rerank, rerank_nogate, rerank) and
+  `indic-rag eval`. 228 tests pass, ruff clean.
+- **Blocked by the free-tier daily quota, not by code.** `gemini-3.5-flash-lite` allows 500
+  requests per day per project; one judged arm costs about 310 calls. The baseline arm (dense)
+  is complete: correctness end-to-end 0.913, faithfulness 0.993, answer relevancy 0.818,
+  context precision 0.849, context recall 0.947, refusal precision 0.793, refusal recall 0.920,
+  2 unanswerable questions answered, 6 answerable refused. The final arm (rerank) has 65 of 100
+  rows (`eval/results/rerank.jsonl`); `eval/results/RESULTS.md` is marked PARTIAL and its
+  rerank column must not be quoted yet.
+- **Made the run survive the quota.** (1) A 429 for the per-day quota now raises
+  `LLMDailyQuotaError` at once instead of sleeping through ten retries (the killed run spent
+  two hours doing that). (2) `indic-rag eval` is resumable: rows are saved after every case,
+  complete rows are skipped on the next run, and cases blocked by the quota are left out rather
+  than written as errors. (3) Bug found on the way: the retry code read the server's
+  `retryDelay` hint from `exc.response_json`, an attribute the SDK does not have (it is
+  `.details`), so the hint was never honoured in production; the test fake had the same wrong
+  shape. Fixed, with a test against the real SDK exception class.
+- **Baseline audit so far:** the 6 refused answerable cases are `xl-en2hi-05` (gold not
+  retrieved) and five multi-hop cases where only half the evidence reached the context; the
+  two answered unanswerable cases are `un-out-08` and `un-fp-05` (false premise). Judge scores
+  near 0.99 look lenient and need the planned hand audit.
+- **To finish M13 (next session, after the quota resets ~08:00 UTC):**
+  1. `INDIC_RAG_LLM_REQUESTS_PER_MINUTE=10 indic-rag eval --arms rerank,rerank_nogate`
+     (about 130 calls; rerank_nogate reuses rerank's cached calls).
+  2. `INDIC_RAG_LLM_REQUESTS_PER_MINUTE=10 indic-rag eval --arms dense_rerank,hybrid,bm25 --no-judge`
+     (300 calls; ablation arms get label and refusal metrics only, A41).
+  3. Analysis with paired CIs, reranker decision and `answer_mode` wiring, gate-1 sweep, hand
+     audit of judge verdicts, failure analysis, docs (README results, DECISIONS D19, LEARN 12,
+     INTERVIEW_QA), tick M13.
+  In a fresh container first rebuild data and indexes (see the setup notes in README.md).
+
 ## 2026-11-12 — Session 5
 - **M12 done.** Golden set: 100 hand-written, hand-labelled questions in `eval/golden.jsonl`
   (32 answerable EN, 18 answerable HI, 14 cross-lingual, 11 multi-hop, 25 unanswerable; 29 of

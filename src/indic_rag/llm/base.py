@@ -18,6 +18,10 @@ class LLMRateLimitError(LLMError):
     """Quota/429 persisted after all retries."""
 
 
+class LLMDailyQuotaError(LLMRateLimitError):
+    """The per-day request quota is spent: retrying within this run cannot help."""
+
+
 class LLMOutputError(LLMError):
     """The model answered, but not in the requested format (even after repair)."""
 

@@ -10,6 +10,7 @@ from indic_rag.llm import (
     CachedLLM,
     DiskCache,
     GeminiClient,
+    LLMDailyQuotaError,
     LLMError,
     LLMOutputError,
     LLMRateLimitError,
@@ -131,9 +132,11 @@ def test_truncated_and_empty_responses_are_not_cached(tmp_path):
 
 
 class ApiError(Exception):
+    """Shaped like google.genai.errors.APIError: status in `.code`, parsed body in `.details`."""
+
     def __init__(self, code, body=None):
         super().__init__(f"{code} error")
-        self.code, self.response_json = code, body
+        self.code, self.details = code, body
 
 
 def raw(text="hello", finish="FinishReason.STOP", prompt=5, cand=2, thoughts=0):
@@ -200,6 +203,25 @@ def test_exhausted_429_raises_rate_limit_error_after_max_attempts():
     with pytest.raises(LLMRateLimitError, match="3 attempts"):
         client.generate(LLMRequest(prompt="q"))
     assert len(sleeps) == 2
+
+
+def test_daily_quota_429_is_not_retried():
+    body = {"error": {"details": [
+        {"violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]},
+        {"retryDelay": "7200s"}]}}
+    client, sleeps = gemini([ApiError(429, body), raw()])
+    with pytest.raises(LLMDailyQuotaError, match=r"2\.0 h"):
+        client.generate(LLMRequest(prompt="q"))
+    assert sleeps == [] and len(client._client.script) == 1
+    per_minute = {"error": {"details": [{"violations": [
+        {"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]}}
+    assert is_retryable(ApiError(429, per_minute)) and not is_retryable(ApiError(429, body))
+
+
+def test_real_sdk_error_exposes_the_body_where_we_read_it():
+    errors = pytest.importorskip("google.genai.errors")
+    exc = errors.APIError(429, {"error": {"code": 429, "details": [{"retryDelay": "13s"}]}})
+    assert retry_after_seconds(exc) == 13.0 and is_retryable(exc)
 
 
 def test_persistent_server_error_raises_llm_error():

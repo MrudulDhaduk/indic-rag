@@ -3,6 +3,8 @@
 Failure handling, because the free tier is small and sometimes slow:
   * 408/429/5xx, timeouts and transport errors are retried with exponential backoff +
     jitter; a 429 that carries a server `retryDelay` waits at least that long.
+  * a 429 for the *daily* quota is not retried: it raises LLMDailyQuotaError at once, so a
+    batch job can stop and resume the next day instead of sleeping through its retries.
   * 400/401/403/404 are never retried (a retry cannot fix them) and surface at once.
   * every request has a hard timeout (observed: the same trivial prompt took 1 s on one
     model and 153 s on another).
@@ -29,6 +31,7 @@ from tenacity import (
 )
 
 from indic_rag.llm.base import (
+    LLMDailyQuotaError,
     LLMError,
     LLMRateLimitError,
     LLMRequest,
@@ -47,19 +50,34 @@ def _status(exc: BaseException) -> int | None:
     return code if isinstance(code, int) else None
 
 
+def _body(exc: BaseException) -> dict:
+    """Parsed error body. google-genai's APIError keeps it in `.details`."""
+    body = getattr(exc, "details", None)
+    return body if isinstance(body, dict) else {}
+
+
+def is_daily_quota(exc: BaseException) -> bool:
+    """A 429 for the per-day quota (free tier: N requests per model per day). Unlike the
+    per-minute limit it does not clear for hours, so backing off inside a run only burns
+    time. Gemini names the quota in `QuotaFailure.violations[].quotaId`
+    (e.g. GenerateRequestsPerDayPerProjectPerModel-FreeTier)."""
+    if _status(exc) != 429:
+        return False
+    details = (_body(exc).get("error") or {}).get("details") or []
+    ids = [str(v.get("quotaId", "")) for d in details if isinstance(d, dict)
+           for v in d.get("violations") or [] if isinstance(v, dict)]
+    return any("PerDay" in q for q in ids) or "PerDay" in str(exc)
+
+
 def is_retryable(exc: BaseException) -> bool:
     if isinstance(exc, httpx.TransportError | TimeoutError):
         return True
-    status = _status(exc)
-    return status in RETRYABLE_STATUS
+    return _status(exc) in RETRYABLE_STATUS and not is_daily_quota(exc)
 
 
 def retry_after_seconds(exc: BaseException) -> float | None:
     """Server-suggested delay from a 429 body (`RetryInfo.retryDelay`, e.g. "13s")."""
-    body = getattr(exc, "response_json", None)
-    if not isinstance(body, dict):
-        return None
-    for detail in (body.get("error") or {}).get("details") or []:
+    for detail in (_body(exc).get("error") or {}).get("details") or []:
         delay = detail.get("retryDelay") if isinstance(detail, dict) else None
         if isinstance(delay, str) and (m := _RETRY_DELAY.fullmatch(delay.strip())):
             return float(m.group(1))
@@ -127,6 +145,11 @@ class GeminiClient:
                     raw = self._call(request)
         except Exception as exc:
             status = _status(exc)
+            if is_daily_quota(exc):
+                hint = retry_after_seconds(exc)
+                raise LLMDailyQuotaError(
+                    "Gemini daily request quota exhausted"
+                    + (f" (resets in about {hint / 3600:.1f} h)" if hint else "")) from exc
             if status == 429:
                 raise LLMRateLimitError(
                     f"Gemini quota exhausted after {attempts} attempts") from exc

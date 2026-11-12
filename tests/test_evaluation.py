@@ -14,7 +14,7 @@ from indic_rag.evaluation import metrics as M
 from indic_rag.evaluation import runner as R
 from indic_rag.evaluation.golden import GoldenCase
 from indic_rag.evaluation.judge import FaithfulnessVerdict, Judge, RelevancyVerdict
-from indic_rag.llm import MockLLM
+from indic_rag.llm import LLMDailyQuotaError, MockLLM
 from indic_rag.retrieval import Hit
 from indic_rag.retrieval.embedder import HashingEmbedder
 
@@ -312,3 +312,41 @@ def test_rows_with_unicode_line_separators_survive_a_round_trip(tmp_path):
     rows = [{"id": "a", "answer": "line one\u2028line two\x85end"}, {"id": "b", "answer": "x"}]
     R.save_rows(rows, tmp_path / "r.jsonl")
     assert R.load_rows(tmp_path / "r.jsonl") == rows
+
+
+# --------------------------------------------------------------------- resume / quota
+
+
+def arm_run(llm, cases, **kw):
+    pipe = AnswerPipeline(StubRetriever([("a:0001", 0.9)]), llm, CHUNKS, AnswerConfig())
+    return R.run_arm(R.ARMS["rerank"], pipe, cases, Judge(llm, HashingEmbedder()), BY_ID, **kw)
+
+
+def test_run_arm_skips_complete_rows_and_redoes_incomplete_ones():
+    cases = [case(id="a"), case(id="b"), case(id="c")]
+    first, finished = arm_run(system_llm(), cases)
+    assert finished and all(R.is_complete(r) and r["judged"] for r in first)
+    first[1].pop("faithfulness")  # a judgement that failed last time
+    first[2]["status"] = "error"
+    llm = system_llm()
+    saved = []
+    rows, finished = arm_run(llm, cases, existing=first, checkpoint=lambda rs: saved.append(len(rs)))
+    assert finished and [r["id"] for r in rows] == ["a", "b", "c"]
+    assert rows[0] is first[0] and all(R.is_complete(r) for r in rows)
+    assert sum(r.tag == "answer" for r in llm.requests) == 2 and saved == [2, 3]
+
+
+@pytest.mark.parametrize("fail_tag", ["answer", "judge:correctness"])
+def test_run_arm_leaves_out_cases_when_the_daily_quota_runs_out(fail_tag):
+    inner = system_llm()
+    seen = {"n": 0}
+
+    def respond(req):
+        if req.tag == fail_tag:
+            seen["n"] += 1
+            if seen["n"] > 1:
+                raise LLMDailyQuotaError("Gemini daily request quota exhausted")
+        return inner._responder(req)
+
+    rows, finished = arm_run(MockLLM(respond), [case(id="a"), case(id="b"), case(id="c")])
+    assert not finished and [r["id"] for r in rows] == ["a"]  # no error rows for b, c
