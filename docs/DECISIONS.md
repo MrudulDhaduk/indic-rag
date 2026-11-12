@@ -39,3 +39,34 @@ Format: **choice** — alternatives considered — why. Newest last.
 - **Why:** RBI updates directions in place ("Updated as on ..."). Silent drift
   would invalidate gold page numbers in the golden set; hard failure would break
   every fresh clone. So: download succeeds, status is `changed`, and it's loud.
+
+## D7. PyMuPDF for text extraction (M3)
+- **Alternatives:** pdfplumber/pdfminer (slower, pure Python), pypdfium2,
+  Unstructured / LlamaParse / Docling (heavy or hosted).
+- **Why:** fastest by far (1,085 text pages in ~3 s), gives word boxes needed for
+  the OCR merge, renders pages for OCR, single wheel. pdfminer and pdfium were
+  tried on the Hindi PDFs and return the same corrupted text — the problem is in
+  the files, not the library. Licence note: PyMuPDF is AGPL; fine for an open
+  portfolio repo, would need review (or pypdfium2) in a closed product.
+
+## D8. Hybrid text-layer + Tesseract merge for Hindi (M3)
+- **Alternatives:** (a) use the text layer as is; (b) OCR everything;
+  (c) reverse-engineer a glyph→Unicode repair table for Nirmala UI;
+  (d) a vision LLM / cloud OCR.
+- **Measured** on 3 Hindi FAQs with HTML ground truth (6,576 words, 161 number
+  tokens): text layer 71.9% words / 99.4% numbers; OCR only 96.9% / 59.0%;
+  hybrid **98.2% / 95.7%**.
+- **Why:** (a) loses 28% of Hindi words — retrieval and answers would be garbage.
+  (b) corrupts amounts and dates, the one thing a regulatory assistant must not
+  get wrong. (c) is font-specific and brittle. (d) costs money / quota and is
+  non-deterministic. The merge is deterministic, local, and each source is used
+  only where it is measurably reliable.
+- **Known limits:** multi-part reference numbers glued to Devanagari
+  (`सं.एस536/04.07.001/2025-2026`) can be lost; ~1.8% residual word errors
+  (e.g. `उद्गम` → `उद्बम`); needs the `tesseract-ocr-hin` system package.
+
+## D9. Script-based language detection (M3)
+- **Alternatives:** fastText lid.176, langdetect.
+- **Why:** the corpus has exactly two languages in two different scripts, so
+  "≥30% of letters are Devanagari" is exact, free and explainable. It would not
+  survive adding Marathi (same script) — noted as a scaling limit.

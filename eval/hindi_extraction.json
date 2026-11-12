@@ -1,0 +1,62 @@
+{
+  "rbi-faq-kyc-hi": {
+    "text_layer": {
+      "word_acc": 0.7217,
+      "number_acc": 0.9881,
+      "gt_words": 3773,
+      "gt_numbers": 84
+    },
+    "ocr_only": {
+      "word_acc": 0.978,
+      "number_acc": 0.631,
+      "gt_words": 3773,
+      "gt_numbers": 84
+    },
+    "hybrid": {
+      "word_acc": 0.9891,
+      "number_acc": 0.9881,
+      "gt_words": 3773,
+      "gt_numbers": 84
+    }
+  },
+  "rbi-faq-cheque-hi": {
+    "text_layer": {
+      "word_acc": 0.7377,
+      "number_acc": 1.0,
+      "gt_words": 2162,
+      "gt_numbers": 63
+    },
+    "ocr_only": {
+      "word_acc": 0.9644,
+      "number_acc": 0.4762,
+      "gt_words": 2162,
+      "gt_numbers": 63
+    },
+    "hybrid": {
+      "word_acc": 0.9815,
+      "number_acc": 0.9048,
+      "gt_words": 2162,
+      "gt_numbers": 63
+    }
+  },
+  "rbi-faq-udgam-hi": {
+    "text_layer": {
+      "word_acc": 0.6365,
+      "number_acc": 1.0,
+      "gt_words": 641,
+      "gt_numbers": 14
+    },
+    "ocr_only": {
+      "word_acc": 0.9345,
+      "number_acc": 0.8571,
+      "gt_words": 641,
+      "gt_numbers": 14
+    },
+    "hybrid": {
+      "word_acc": 0.9454,
+      "number_acc": 1.0,
+      "gt_words": 641,
+      "gt_numbers": 14
+    }
+  }
+}

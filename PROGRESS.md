@@ -22,3 +22,18 @@ file becomes `DONE`.)
   reordering + a per-font glyph repair table) and measure the result.
 - **Next:** M3 — parsing. Start by quantifying the Hindi corruption, then pick
   the fix; `pymupdf` is installed in the venv but not yet in `pyproject.toml`.
+- **M3 done.** Parsing: `indic-rag parse` → `data/parsed/<doc>.jsonl`, one
+  cleaned record per page (1,180 pages, ~2.0 M chars, 0 failures, 0 empty).
+  Hindi fix = hybrid text-layer + Tesseract merge (95 pages). Measured against
+  RBI's HTML versions of 3 FAQs (`eval/hindi_extraction.json`): words 71.9% →
+  98.2%, numbers 95.7% (text layer 99.4%, OCR-only 59.0%). OCR TSV cached under
+  `data/cache/ocr/`; re-parse takes ~9 s. 36 tests (+1 slow) pass.
+- **Environment note:** Tesseract is a system dependency
+  (`apt-get update && apt-get install -y tesseract-ocr tesseract-ocr-hin`);
+  the container is ephemeral, so a new session must reinstall it and re-run
+  `indic-rag download && indic-rag parse` (~6 min, mostly OCR) before M4+.
+  The Dockerfile (M15) must install it too.
+- **Known limits to revisit:** tables are flattened to text (no structure);
+  2 scanned pages are OCR-only; reference numbers glued to Devanagari can drop.
+- **Next:** M4 — chunking over `data/parsed/*.jsonl` (page-aware, keep
+  `प्रश्न/उत्तर` pairs together for FAQs, carry section headings).

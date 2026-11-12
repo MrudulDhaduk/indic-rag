@@ -57,5 +57,27 @@ def download(
         raise typer.Exit(code=1)
 
 
+@app.command()
+def parse(
+    force: bool = typer.Option(False, help="Ignore the per-document parse cache."),
+    no_ocr: bool = typer.Option(False, help="Never call Tesseract (Hindi quality will suffer)."),
+) -> None:
+    """Extract cleaned page-level text from every PDF and write a quality report."""
+    import json
+
+    from indic_rag.corpus.manifest import load_manifest
+    from indic_rag.ingest.parse import parse_corpus
+
+    settings = get_settings()
+    manifest = load_manifest(settings.manifest_path)
+    report = parse_corpus(manifest, settings.raw_dir, settings.parsed_dir, force=force,
+                          allow_ocr=not no_ocr, ocr_cache_dir=settings.cache_dir / "ocr")
+    path = settings.parsed_dir / "parse_report.json"
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    typer.echo(f"{report['totals']} -> {path}")
+    if report["totals"]["failed"]:
+        raise typer.Exit(code=1)
+
+
 if __name__ == "__main__":
     app()

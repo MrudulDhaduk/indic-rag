@@ -8,7 +8,7 @@ work is committed and pushed to `build`.
       `.gitignore`/`.env.example`, docs skeletons.
 - [x] **M2 — Corpus.** `data/manifest.json` of ~30–40 public RBI/SEBI documents
       (≥5 Hindi), polite downloader with retries, checksums, resumability.
-- [ ] **M3 — Parsing.** Page-level PDF text extraction (PyMuPDF), cleaning
+- [x] **M3 — Parsing.** Page-level PDF text extraction (PyMuPDF), cleaning
       (headers/footers, hyphenation, Unicode/Devanagari normalisation),
       language detection, parse-quality report; scanned pages flagged.
 - [ ] **M4 — Chunking.** Page-aware, structure-aware chunks with metadata

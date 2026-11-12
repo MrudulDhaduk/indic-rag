@@ -19,3 +19,16 @@ read the code right after the idea. Sections are added as milestones land.
 | Exponential backoff with jitter | Why jitter matters (thundering herd) and why there is a max wait. Same pattern is reused for Gemini 429s later. | `fetch_pdf()` in `download.py` |
 | Testing I/O without the network | `httpx.MockTransport` lets tests script 429-then-200, 404 and HTML-instead-of-PDF. | `tests/test_corpus.py` |
 | Devanagari PDFs are not "just text" | Text extracted from the Hindi PDFs has reordered matras and wrong glyph→Unicode mappings. Discovered here, solved in M3. | `PROGRESS.md` (M2 note) |
+
+## 2. Parsing PDFs into citable pages (M3)
+| Concept | What to understand | File |
+|---|---|---|
+| The page is the unit of citation | Every record is `(doc_id, page, text)`; `page` is the 1-based PDF page index, so a citation can be checked by opening the PDF. Everything downstream (chunks, citations, gold labels) hangs off it. | `src/indic_rag/ingest/parse.py` (`PageRecord`) |
+| PDFs store glyphs, not text | A PDF maps glyph ids → Unicode through a ToUnicode table. RBI's Hindi PDFs (Nirmala UI subsets) have broken maps: matras come out in visual order (`िद` for `दि`) and conjunct glyphs map to random IPA code points. No extractor can fix that; it must be *detected*. | `corruption_score()` in `ingest/clean.py` |
+| Detect, then route | Per page: `text` (layer is fine), `hybrid_ocr` (Devanagari + corruption symptoms), `ocr` (scanned). 1,085 of 1,180 pages never touch OCR. | `choose_method()` in `ingest/parse.py` |
+| Hybrid OCR merge | OCR is right about Devanagari but wrong about digits (59% of number tokens); the text layer is the opposite (72% of words, 99% of numbers). Merge by bounding box: ASCII tokens from the layer, Devanagari from OCR, digits inside mixed words patched from the layer → 98.2% words / 95.7% numbers. | `merge_words()`, `patch_digits()` in `ingest/ocr.py` |
+| Measuring extraction against ground truth | RBI publishes the same FAQs as HTML; token-level sequence alignment gives word and number accuracy for each method. | `scripts/eval_hindi_extraction.py`, `eval/hindi_extraction.json` |
+| Unicode normalisation | NFC, not NFKC (NFKC rewrites superscript footnote markers into digits glued onto amounts); fold quotes/dashes/nbsp; keep ZWJ/ZWNJ. | `normalize_text()` in `ingest/clean.py` |
+| Layout clean-up | Running headers/footers found by digit-masked repetition across pages; hard-wrapped lines reflowed into paragraphs using list/FAQ markers (English and Hindi). | `find_repeated_margin_lines()`, `reflow_lines()` |
+| Caching expensive steps | OCR output (raw TSV) cached per page; parsed docs cached by `(sha256, PARSER_VERSION)`. First parse ≈ 5 min, re-parse ≈ 9 s. | `parse_corpus()`, `ocr_page_words()` |
+| Graceful degradation | No Tesseract → page is kept with raw text, flagged `*_failed`, counted in the report; batch never crashes. | `parse_page()`, `tests/test_parse.py` |

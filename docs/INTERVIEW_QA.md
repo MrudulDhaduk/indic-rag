@@ -39,3 +39,39 @@ golden-set questions pointing at that document need their gold pages
 re-validated, since page numbers can shift. In production I'd keep old
 versions (regulatory answers are time-sensitive: "what was the rule in March?")
 and add `effective_from/until` metadata.
+
+**5. Your Hindi PDFs extracted as garbage. How did you find out, and what did you do?**
+I looked at the output instead of trusting the library: `िदनांक … माːर … प्रʲ`
+for `दिनांक … मास्टर … प्रश्न`. Root cause: the PDFs embed Nirmala UI subsets whose
+ToUnicode maps are wrong for conjunct glyphs, and glyphs are stored in visual
+order. I confirmed it was the files (PyMuPDF, pdfium and pdfminer all agree),
+wrote a detector (`corruption_score`: IPA/Latin-Extended code points or a
+word-initial dependent vowel), and routed only those pages to OCR. Plain OCR
+fixed words (72% → 97%) but broke numbers (99% → 59%: "2016" read as "206"),
+so I merge by bounding box — ASCII tokens from the text layer, Devanagari from
+OCR — reaching 98.2% words and 95.7% numbers against RBI's own HTML version of
+the same FAQs (`eval/hindi_extraction.json`).
+
+**6. Why not just send the pages to a vision LLM?**
+Cost and quota (free tier), non-determinism (a re-run could change the corpus
+and silently invalidate gold labels), and hallucination risk on exactly the
+tokens that matter — amounts, dates, section numbers. Tesseract + text layer is
+deterministic, cached, and each source is used only where measured to be
+reliable. A VLM would be my next experiment for table-heavy pages, evaluated
+with the same script.
+
+**7. How do you know a parsing change didn't make things worse?**
+Three guards: unit tests on pure functions with real corrupted strings as
+fixtures (`tests/test_clean.py`, `tests/test_ocr_merge.py`); the ground-truth
+script, which gives word/number accuracy per method; and `parse_report.json`
+(pages per method, empty pages, residual corruption per document) which is
+diffable between runs. `PARSER_VERSION` invalidates the parse cache so stale
+output can't mask a regression.
+
+**8. (Debugging) A user says the answer cites page 12 but the text is on page 14. Where do you look?**
+`page` is the 1-based PDF page index, not the printed page number, so first
+check which one the user means (printed numbers often start after a cover/TOC).
+If it is a real mismatch: open `data/parsed/<doc>.jsonl` at that page to see
+whether text was attributed to the right page (page records are produced one
+PDF page at a time, so this layer can't shift), then check the chunker's page
+span for a chunk straddling a page break, then the citation validator.
