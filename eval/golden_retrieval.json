@@ -1,0 +1,421 @@
+{
+  "cases_file": "eval/golden.jsonl",
+  "stride": 1,
+  "n_cases": 100,
+  "chunks": 2417,
+  "retrievers": {
+    "bm25": {
+      "n": 75,
+      "overall": {
+        "mrr": 0.5965,
+        "hit@1": 0.4933,
+        "recall@1": 0.3511,
+        "hit@3": 0.68,
+        "recall@3": 0.4844,
+        "hit@5": 0.6933,
+        "recall@5": 0.4978,
+        "hit@10": 0.76,
+        "recall@10": 0.5756
+      },
+      "by_category": {
+        "answerable_en": {
+          "n": 32,
+          "mrr": 0.7335,
+          "hit@1": 0.5938,
+          "recall@1": 0.4635,
+          "hit@3": 0.8438,
+          "recall@3": 0.6667,
+          "hit@5": 0.875,
+          "recall@5": 0.6979,
+          "hit@10": 0.9375,
+          "recall@10": 0.7865
+        },
+        "answerable_hi": {
+          "n": 18,
+          "mrr": 0.8968,
+          "hit@1": 0.8333,
+          "recall@1": 0.5556,
+          "hit@3": 0.9444,
+          "recall@3": 0.6111,
+          "hit@5": 0.9444,
+          "recall@5": 0.6111,
+          "hit@10": 1.0,
+          "recall@10": 0.6389
+        },
+        "cross_lingual": {
+          "n": 14,
+          "mrr": 0.0,
+          "hit@1": 0.0,
+          "recall@1": 0.0,
+          "hit@3": 0.0,
+          "recall@3": 0.0,
+          "hit@5": 0.0,
+          "recall@5": 0.0,
+          "hit@10": 0.0,
+          "recall@10": 0.0
+        },
+        "multi_hop": {
+          "n": 11,
+          "mrr": 0.4659,
+          "hit@1": 0.2727,
+          "recall@1": 0.1364,
+          "hit@3": 0.6364,
+          "recall@3": 0.3636,
+          "hit@5": 0.6364,
+          "recall@5": 0.3636,
+          "hit@10": 0.8182,
+          "recall@10": 0.5909
+        }
+      },
+      "latency_ms": {
+        "p50": 0.4,
+        "p95": 1.1
+      },
+      "missed_at_kmax": [
+        "en-mandate-01",
+        "en-sebi-pm-01",
+        "xl-hi2en-01",
+        "xl-hi2en-02",
+        "xl-hi2en-03",
+        "xl-hi2en-04",
+        "xl-hi2en-05",
+        "xl-hi2en-06",
+        "xl-hi2en-07",
+        "xl-hi2en-08",
+        "xl-hi2en-09",
+        "xl-en2hi-01",
+        "xl-en2hi-02",
+        "xl-en2hi-03",
+        "xl-en2hi-04",
+        "xl-en2hi-05",
+        "mh-02",
+        "mh-04"
+      ],
+      "skipped_unanswerable": [
+        "un-off-01",
+        "un-off-02",
+        "un-off-03",
+        "un-off-04",
+        "un-off-05",
+        "un-off-06",
+        "un-off-07",
+        "un-off-08",
+        "un-out-01",
+        "un-out-02",
+        "un-out-03",
+        "un-out-04",
+        "un-out-05",
+        "un-out-06",
+        "un-out-07",
+        "un-out-08",
+        "un-out-09",
+        "un-out-10",
+        "un-out-11",
+        "un-out-12",
+        "un-fp-01",
+        "un-fp-02",
+        "un-fp-03",
+        "un-fp-04",
+        "un-fp-05"
+      ]
+    },
+    "dense": {
+      "n": 75,
+      "overall": {
+        "mrr": 0.9111,
+        "hit@1": 0.8667,
+        "recall@1": 0.6711,
+        "hit@3": 0.96,
+        "recall@3": 0.8489,
+        "hit@5": 0.9867,
+        "recall@5": 0.9156,
+        "hit@10": 0.9867,
+        "recall@10": 0.9356
+      },
+      "by_category": {
+        "answerable_en": {
+          "n": 32,
+          "mrr": 0.9844,
+          "hit@1": 0.9688,
+          "recall@1": 0.7917,
+          "hit@3": 1.0,
+          "recall@3": 0.8958,
+          "hit@5": 1.0,
+          "recall@5": 0.9427,
+          "hit@10": 1.0,
+          "recall@10": 0.974
+        },
+        "answerable_hi": {
+          "n": 18,
+          "mrr": 1.0,
+          "hit@1": 1.0,
+          "recall@1": 0.6389,
+          "hit@3": 1.0,
+          "recall@3": 0.9167,
+          "hit@5": 1.0,
+          "recall@5": 1.0,
+          "hit@10": 1.0,
+          "recall@10": 1.0
+        },
+        "cross_lingual": {
+          "n": 14,
+          "mrr": 0.8393,
+          "hit@1": 0.7857,
+          "recall@1": 0.7857,
+          "hit@3": 0.8571,
+          "recall@3": 0.8571,
+          "hit@5": 0.9286,
+          "recall@5": 0.9286,
+          "hit@10": 0.9286,
+          "recall@10": 0.9286
+        },
+        "multi_hop": {
+          "n": 11,
+          "mrr": 0.6439,
+          "hit@1": 0.4545,
+          "recall@1": 0.2273,
+          "hit@3": 0.9091,
+          "recall@3": 0.5909,
+          "hit@5": 1.0,
+          "recall@5": 0.6818,
+          "hit@10": 1.0,
+          "recall@10": 0.7273
+        }
+      },
+      "latency_ms": {
+        "p50": 411.9,
+        "p95": 1079.2
+      },
+      "missed_at_kmax": [
+        "xl-en2hi-05"
+      ],
+      "skipped_unanswerable": [
+        "un-off-01",
+        "un-off-02",
+        "un-off-03",
+        "un-off-04",
+        "un-off-05",
+        "un-off-06",
+        "un-off-07",
+        "un-off-08",
+        "un-out-01",
+        "un-out-02",
+        "un-out-03",
+        "un-out-04",
+        "un-out-05",
+        "un-out-06",
+        "un-out-07",
+        "un-out-08",
+        "un-out-09",
+        "un-out-10",
+        "un-out-11",
+        "un-out-12",
+        "un-fp-01",
+        "un-fp-02",
+        "un-fp-03",
+        "un-fp-04",
+        "un-fp-05"
+      ]
+    },
+    "hybrid": {
+      "n": 75,
+      "overall": {
+        "mrr": 0.759,
+        "hit@1": 0.68,
+        "recall@1": 0.4911,
+        "hit@3": 0.8267,
+        "recall@3": 0.6289,
+        "hit@5": 0.8667,
+        "recall@5": 0.6889,
+        "hit@10": 0.9333,
+        "recall@10": 0.8156
+      },
+      "by_category": {
+        "answerable_en": {
+          "n": 32,
+          "mrr": 0.8594,
+          "hit@1": 0.7812,
+          "recall@1": 0.6042,
+          "hit@3": 0.9375,
+          "recall@3": 0.7708,
+          "hit@5": 0.9375,
+          "recall@5": 0.7865,
+          "hit@10": 0.9688,
+          "recall@10": 0.8333
+        },
+        "answerable_hi": {
+          "n": 18,
+          "mrr": 0.963,
+          "hit@1": 0.9444,
+          "recall@1": 0.6111,
+          "hit@3": 1.0,
+          "recall@3": 0.6389,
+          "hit@5": 1.0,
+          "recall@5": 0.6944,
+          "hit@10": 1.0,
+          "recall@10": 0.8056
+        },
+        "cross_lingual": {
+          "n": 14,
+          "mrr": 0.4088,
+          "hit@1": 0.2857,
+          "recall@1": 0.2857,
+          "hit@3": 0.4286,
+          "recall@3": 0.4286,
+          "hit@5": 0.5714,
+          "recall@5": 0.5714,
+          "hit@10": 0.8571,
+          "recall@10": 0.8571
+        },
+        "multi_hop": {
+          "n": 11,
+          "mrr": 0.5788,
+          "hit@1": 0.4545,
+          "recall@1": 0.2273,
+          "hit@3": 0.7273,
+          "recall@3": 0.4545,
+          "hit@5": 0.8182,
+          "recall@5": 0.5455,
+          "hit@10": 0.8182,
+          "recall@10": 0.7273
+        }
+      },
+      "latency_ms": {
+        "p50": 144.1,
+        "p95": 191.6
+      },
+      "missed_at_kmax": [
+        "en-sebi-pm-01",
+        "xl-en2hi-02",
+        "xl-en2hi-05",
+        "mh-02",
+        "mh-04"
+      ],
+      "skipped_unanswerable": [
+        "un-off-01",
+        "un-off-02",
+        "un-off-03",
+        "un-off-04",
+        "un-off-05",
+        "un-off-06",
+        "un-off-07",
+        "un-off-08",
+        "un-out-01",
+        "un-out-02",
+        "un-out-03",
+        "un-out-04",
+        "un-out-05",
+        "un-out-06",
+        "un-out-07",
+        "un-out-08",
+        "un-out-09",
+        "un-out-10",
+        "un-out-11",
+        "un-out-12",
+        "un-fp-01",
+        "un-fp-02",
+        "un-fp-03",
+        "un-fp-04",
+        "un-fp-05"
+      ]
+    },
+    "rerank": {
+      "n": 75,
+      "overall": {
+        "mrr": 0.8823,
+        "hit@1": 0.8,
+        "recall@1": 0.6133,
+        "hit@3": 0.96,
+        "recall@3": 0.8511,
+        "hit@5": 0.9733,
+        "recall@5": 0.9089,
+        "hit@10": 0.9867,
+        "recall@10": 0.9356
+      },
+      "by_category": {
+        "answerable_en": {
+          "n": 32,
+          "mrr": 0.9375,
+          "hit@1": 0.875,
+          "recall@1": 0.7188,
+          "hit@3": 1.0,
+          "recall@3": 0.9167,
+          "hit@5": 1.0,
+          "recall@5": 0.9427,
+          "hit@10": 1.0,
+          "recall@10": 0.9583
+        },
+        "answerable_hi": {
+          "n": 18,
+          "mrr": 1.0,
+          "hit@1": 1.0,
+          "recall@1": 0.6389,
+          "hit@3": 1.0,
+          "recall@3": 0.8889,
+          "hit@5": 1.0,
+          "recall@5": 1.0,
+          "hit@10": 1.0,
+          "recall@10": 1.0
+        },
+        "cross_lingual": {
+          "n": 14,
+          "mrr": 0.7857,
+          "hit@1": 0.6429,
+          "recall@1": 0.6429,
+          "hit@3": 0.9286,
+          "recall@3": 0.9286,
+          "hit@5": 0.9286,
+          "recall@5": 0.9286,
+          "hit@10": 0.9286,
+          "recall@10": 0.9286
+        },
+        "multi_hop": {
+          "n": 11,
+          "mrr": 0.6524,
+          "hit@1": 0.4545,
+          "recall@1": 0.2273,
+          "hit@3": 0.8182,
+          "recall@3": 0.5,
+          "hit@5": 0.9091,
+          "recall@5": 0.6364,
+          "hit@10": 1.0,
+          "recall@10": 0.7727
+        }
+      },
+      "latency_ms": {
+        "p50": 5473.9,
+        "p95": 7422.9
+      },
+      "missed_at_kmax": [
+        "xl-en2hi-05"
+      ],
+      "skipped_unanswerable": [
+        "un-off-01",
+        "un-off-02",
+        "un-off-03",
+        "un-off-04",
+        "un-off-05",
+        "un-off-06",
+        "un-off-07",
+        "un-off-08",
+        "un-out-01",
+        "un-out-02",
+        "un-out-03",
+        "un-out-04",
+        "un-out-05",
+        "un-out-06",
+        "un-out-07",
+        "un-out-08",
+        "un-out-09",
+        "un-out-10",
+        "un-out-11",
+        "un-out-12",
+        "un-fp-01",
+        "un-fp-02",
+        "un-fp-03",
+        "un-fp-04",
+        "un-fp-05"
+      ]
+    }
+  }
+}

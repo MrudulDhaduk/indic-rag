@@ -271,3 +271,33 @@ Format: **choice** — alternatives considered — why. Newest last.
   Retention = delete old day-files.
 - **Known limit.** Rerank time sits inside the `retrieve` span; splitting it would mean
   changing the `Retriever` protocol, not worth it.
+
+## D18. The golden set: 100 hand-labelled questions, validated against the corpus (M12)
+- **Choice.** 100 questions in `eval/golden.jsonl`: 32 answerable English, 18 answerable
+  Hindi, 14 cross-lingual (the only source is in the other language), 11 multi-hop (two
+  sources needed) and 25 unanswerable. Each answerable case carries gold doc + 1-based
+  pages and a reference answer in the language of the question.
+- **How they were written.** By reading the passage first (`scripts/dump_chunks.py`), then
+  writing the question in a user's words — never the source's own heading, which would
+  hand BM25 an unearned win — and the reference answer from that passage alone.
+- **Gold semantics.** `gold` lists every passage that supports the answer. For a multi-hop
+  case all of them are needed, so recall@k is the metric; otherwise any one is enough
+  (the same fact often sits in an FAQ and its Hindi twin), so hit@k and MRR are the
+  metrics and recall@k is coverage, not a target.
+- **Validation, not trust.** `indic-rag golden-check` fails on a gold document that is not
+  in the corpus, a page the document does not have, an answerable case with no reference,
+  an unanswerable case with gold, a Hindi question with an English reference, duplicate
+  ids or duplicate questions. Then every answerable case was run through all four
+  retrievers: a case that no retriever finds is either a label error or a genuinely hard
+  case, and each was inspected by hand.
+- **Unanswerables are new.** The 25 in the golden set are not the 25 that calibrated the
+  refusal threshold (D14), and each topic was grepped for in the corpus first, so
+  "unanswerable" means absent, not merely unlikely.
+- **Known hard case kept, not deleted.** `xl-en2hi-05` (an English question about cheques
+  lost in clearing, answered only in the Hindi cheque FAQ) is found by no retriever: a
+  topically close English master direction dominates. It stays in the set; deleting
+  inconvenient cases is how golden sets start flattering the system.
+- **Alternative rejected.** Generating questions with the LLM from each chunk. It is fast
+  and it is what the FAQ-twin benchmark (M7) already does at scale, but the questions
+  inherit the chunk's vocabulary and the "gold" is only ever the chunk it was generated
+  from, so retrieval scores come out inflated and cross-document cases never appear.

@@ -76,11 +76,16 @@ SearchFn = Callable[[str, int, ChunkFilter | None], list[Hit]]
 def evaluate_retrieval(search: SearchFn, cases: Sequence[RetrievalCase],
                        chunks: Sequence[Chunk], ks: Sequence[int] = (1, 3, 5, 10)) -> dict:
     """Run `search(question, k, filter)` for every case; returns overall + per-category means,
-    latency percentiles and the ids of cases that missed at the largest k."""
+    latency percentiles and the ids of cases that missed at the largest k.
+
+    Cases with no gold source (unanswerable ones in the golden set) are skipped: there is
+    nothing to retrieve, and refusal is scored by the answer evaluation instead.
+    """
     by_id = {c.chunk_id: c for c in chunks}
     kmax = max(ks)
     rows, latencies, misses = [], [], []
-    for case in cases:
+    skipped = [c.id for c in cases if not c.gold]  # unanswerable cases: nothing to retrieve
+    for case in (c for c in cases if c.gold):
         t = time.perf_counter()
         flt = ChunkFilter.of(exclude_doc_ids=case.exclude_docs) if case.exclude_docs else None
         hits = search(case.question, kmax, flt)
@@ -106,4 +111,5 @@ def evaluate_retrieval(search: SearchFn, cases: Sequence[RetrievalCase],
         "latency_ms": {"p50": round(lat[len(lat) // 2], 1) if lat else 0,
                        "p95": round(lat[min(len(lat) - 1, int(0.95 * len(lat)))], 1) if lat else 0},
         "missed_at_kmax": misses,
+        "skipped_unanswerable": skipped,
     }

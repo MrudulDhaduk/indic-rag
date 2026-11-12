@@ -3,6 +3,36 @@
 Newest entries first. (When the project is finished, the first line of this
 file becomes `DONE`.)
 
+## 2026-11-12 — Session 5
+- **M12 done.** Golden set: 100 hand-written, hand-labelled questions in `eval/golden.jsonl`
+  (32 answerable EN, 18 answerable HI, 14 cross-lingual, 11 multi-hop, 25 unanswerable; 29 of
+  37 documents covered; every answerable case has gold doc + 1-based pages + a reference answer
+  in the question's language). Written by reading each passage first (`scripts/dump_chunks.py`),
+  never copying a source heading. `scripts/build_golden.py` is the editable source, the JSONL
+  its output, and a test regenerates and diffs it. New `indic_rag/evaluation/golden.py`
+  (`GoldenCase`, `validate_cases`, `golden_stats`) + `indic-rag golden-check`, which fails on a
+  missing document, a page the document does not have, a missing/ wrong-language reference, an
+  unanswerable case carrying gold, or duplicate ids/questions. `evaluate_retrieval` now skips
+  cases with no gold (it previously divided by zero on them). 22 new tests; 203 pass.
+- **Labels validated by running retrieval over them** (`eval/golden_retrieval.json`, all four
+  retrievers over the 75 answerable cases). hit@1 / hit@10: BM25 0.493 / 0.760, dense **0.867 /
+  0.987**, hybrid RRF 0.680 / 0.933, hybrid+rerank 0.800 / 0.987. Every case that no retriever
+  found was inspected by hand; one survives as a genuine failure (`xl-en2hi-05`, an English
+  question whose only answer is in the Hindi cheque FAQ, beaten by a topically close English
+  master direction) and is kept deliberately.
+- **Finding that M13 must settle:** the reranker *lowers* hit@1 on the golden set (0.800 vs
+  0.867 for dense), and the loss is concentrated in cross-lingual cases (0.643 vs 0.786), the
+  opposite of the FAQ-twin benchmark (rerank 0.916 vs dense 0.885). The twin benchmark asks a
+  question that is a near-paraphrase of its own document — too easy and too narrow to justify
+  the component. The M13 ablation should run on the golden set and include a dense-only arm;
+  the two-stage gate's calibration depends on reranker scores, so dropping the reranker is not
+  free (D14).
+- **Also noted:** multi-hop recall@10 is only 0.73-0.77 even for dense/rerank — retrieving both
+  sources is the weakest part of the pipeline.
+- **Next:** M13 — RAGAS-style evaluation implemented in-repo (faithfulness, answer relevancy,
+  context precision/recall, citation accuracy, refusal precision/recall), baseline (dense-only,
+  no rerank) vs final, ablation table, cached judge calls, plus REBUILD_DRILL spec #3.
+
 ## 2026-11-12 — Session 4
 - **M11 done.** `indic_rag/tracing.py`: `TraceStore` appends one JSON line per question to
   `data/traces/traces-YYYY-MM-DD.jsonl` (spans retrieve/gate/llm/validate with offsets,

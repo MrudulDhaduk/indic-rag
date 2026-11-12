@@ -322,3 +322,35 @@ minutes: gold passage not retrieved (retrieval), retrieved but cut (reranker/thr
 in the prompt but misread (generation), or cited but unsupported (validation). Then I
 add the case to the golden set so it can't regress silently.
 
+## Evaluation data
+**37. How did you build your evaluation set, and why not generate it with an LLM?**
+100 questions, written by hand after reading the passage each one points at: 32 answerable
+English, 18 Hindi, 14 cross-lingual, 11 multi-hop and 25 unanswerable, each with the gold
+document, the 1-based pages and a reference answer in the question's language. I did generate
+questions with a model for the 392-case cross-lingual retrieval benchmark, and that is the
+right tool for scale, but generated questions borrow the chunk's own wording and their "gold"
+is by construction the chunk they came from, so retrieval looks better than it is and no case
+ever needs two documents. For the set that decides whether the system is good, I wrote the
+questions in a user's words, never reusing the source's heading.
+
+**38. How do you know the labels are right?**
+Two layers. `indic-rag golden-check` is a hard gate: a gold document not in the corpus, a page
+the document does not have, an answerable case with no reference answer, an unanswerable case
+with gold, a Hindi question with an English reference, a duplicate id or question — all fail
+the build. Then I ran all four retrievers over every answerable case and inspected each case
+no retriever found, because that is either a bad label or a genuinely hard question. One
+survived as a real failure (an English question whose only answer is in a Hindi FAQ, beaten by
+a topically close English direction) and it stays in the set — a golden set you prune when it
+embarrasses you stops measuring anything.
+
+**39. Your reranker improved the FAQ-twin benchmark but lowered hit@1 on the golden set. Which do you believe?**
+Both, for different questions. On the 392 FAQ-twin queries the reranker lifted hit@1 from
+0.885 to 0.916; on the golden set it moved hit@1 from 0.867 (dense) to 0.800, and the loss is
+concentrated in cross-lingual cases (0.786 → 0.643). The twin benchmark asks the question in
+the language of a document that is a near-paraphrase of it, which is where a cross-encoder is
+strongest; the golden set asks natural questions whose answer may be in the other language,
+where the cross-encoder scores a same-language distractor above a correct cross-language
+passage. The honest conclusion is that one benchmark was too easy and too narrow to justify
+the component on its own — which is why the final ablation runs on the golden set, and why the
+first-stage recall (0.987 at k=10) matters more than the reranker's ordering.
+

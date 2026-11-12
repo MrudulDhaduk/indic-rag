@@ -29,7 +29,7 @@ work is committed and pushed to `build`.
 - [x] **M11 — Tracing.** Per-request trace (stage spans, latencies, retrieved
       ids, scores, prompt/response hashes, token counts) to JSONL; trace viewer
       endpoint; request ids in logs.
-- [ ] **M12 — Golden set.** 100 questions: answerable EN, answerable HI,
+- [x] **M12 — Golden set.** 100 questions: answerable EN, answerable HI,
       cross-lingual, multi-hop-ish, and unanswerable; each with gold doc/page
       and reference answer. Validated against the corpus.
 - [ ] **M13 — Evaluation.** RAGAS-style metrics implemented in-repo

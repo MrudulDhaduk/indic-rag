@@ -271,6 +271,39 @@ def trace(
                    f"{t.refusal_reason or '':<26} {q}")
 
 
+@app.command("golden-check")
+def golden_check(
+    cases: str = typer.Option("", help="Golden set JSONL (default: the configured golden set)."),
+    show: int = typer.Option(0, "--show", help="Print this many cases per category."),
+) -> None:
+    """Validate the golden set against the corpus: gold documents, pages, references, labels."""
+    from pathlib import Path
+
+    from indic_rag.chunking import load_chunks
+    from indic_rag.evaluation.golden import golden_stats, load_golden, validate_cases
+
+    settings = get_settings()
+    path = Path(cases) if cases else settings.golden_set
+    case_list = load_golden(path)
+    chunks = load_chunks(settings.chunks_dir)
+    problems = validate_cases(case_list, chunks)
+    typer.echo(golden_stats(case_list, chunks).render())
+    if show:
+        seen: dict[str, int] = {}
+        for c in case_list:
+            if seen.get(c.category, 0) < show:
+                seen[c.category] = seen.get(c.category, 0) + 1
+                gold = ", ".join(f"{g.doc_id} p{g.pages}" for g in c.gold) or "-"
+                typer.echo(f"\n[{c.category}] {c.id}  {c.question}\n  gold: {gold}"
+                           + (f"\n  ref:  {c.reference[:160]}" if c.reference else ""))
+    if problems:
+        typer.echo(f"\n{len(problems)} problem(s):", err=True)
+        for p in problems:
+            typer.echo(f"  {p}", err=True)
+        raise typer.Exit(code=1)
+    typer.echo("\nno problems found")
+
+
 @app.command("llm-check")
 def llm_check(prompt: str = typer.Argument("Reply with exactly: OK")) -> None:
     """Send one tiny prompt through the cached LLM client (verifies key, model, cache)."""

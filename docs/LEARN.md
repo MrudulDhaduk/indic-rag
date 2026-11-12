@@ -120,3 +120,13 @@ read the code right after the idea. Sections are added as milestones land.
 | Prompt/response hashes | Identify the exact LLM call behind an answer and find it in the cache | `answering/pipeline.py` |
 | Fail-safe observability | Tracer errors swallowed; unreadable lines skipped; privacy switch for question text | `tracing.py`, `config.py` |
 | Reading a trace | `indic-rag trace <id>`; P = shown to the LLM, C = cited | `cli.py` |
+
+## 11. Building an evaluation set you can trust (M12)
+| Concept | What to understand | File |
+|---|---|---|
+| Label before you measure | Every number downstream inherits the label errors; validation is code, not care | `evaluation/golden.py`, `indic-rag golden-check` |
+| Question wording matters | A question copied from the source heading measures lexical overlap, not retrieval | `scripts/build_golden.py` |
+| "Any source" vs "all sources" | Twin-document facts need any-of semantics; multi-hop needs all-of. Mixing them silently distorts recall@k | `evaluation/golden.py` |
+| Unanswerable ≠ unlikely | Each refusal topic was grepped for in the corpus before being labelled absent | `scripts/build_golden.py` |
+| Dev/test separation | The refusal threshold was tuned on a dev set; the golden set uses fresh unanswerables | D14, D18 |
+| Sanity-run the labels | Running all four retrievers over the set finds label errors and real hard cases | `eval/golden_retrieval.json` |

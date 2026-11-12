@@ -46,3 +46,8 @@ pytest
 | … interleaved candidates → bge-reranker-v2-m3 (131-case sample): hit@1 / MRR | **0.916 / 0.938** (dense on same sample: 0.885 / 0.924) | `eval/retrieval_xl_rerank_interleave.json` |
 | Reranker top-score gate (dev): unanswerable refused / answerable wrongly refused at 0.5 | 92% / 5.3% | `eval/refusal_calibration_dev.json` |
 | End-to-end smoke: unanswerable refused / answerable answered citing a gold doc | 25/25 (20 gate 1, 5 gate 2) / 17/17 | `eval/answer_smoke.json` |
+| Golden set | 100 questions (32 EN, 18 HI, 14 cross-lingual, 11 multi-hop, 25 unanswerable), 29 documents | `eval/golden.jsonl` |
+| Golden-set retrieval, hit@1 / hit@10: BM25 | 0.493 / 0.760 | `eval/golden_retrieval.json` |
+| … dense (bge-m3) | **0.867** / 0.987 | same |
+| … hybrid RRF | 0.680 / 0.933 | same |
+| … hybrid + reranker | 0.800 / 0.987 | same |
