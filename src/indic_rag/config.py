@@ -59,6 +59,7 @@ class Settings(BaseSettings):
     strict_citations: bool = False  # True: numbers absent from cited sources => refuse
     trace_enabled: bool = True  # append one JSONL trace per answered question
     trace_store_text: bool = True  # False: keep only a hash of question/answer text
+    answer_mode: str = "rerank"  # default retriever for answering; chosen by `indic-rag eval`
     golden_set: Path = Path("eval/golden.jsonl")  # the 100-question labelled set
 
     # --- logging -----------------------------------------------------------

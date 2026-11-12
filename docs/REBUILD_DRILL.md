@@ -36,4 +36,34 @@ each component exists.
      and strict mode).
    - *Be ready to explain:* why two gates (D16 numbers: 20/25 vs 5/25), why gate 1 is
      skipped for uncalibrated baseline scores, what lexical validation cannot catch.
-3. **A RAGAS-style faithfulness metric with an LLM judge** (M13) — _spec pending_
+3. **RAGAS-style evaluation: faithfulness judge + label metrics + bootstrap CI** (M13)
+   - *Write from a blank file:* (a) `faithfulness(answer, sources) -> float | None` using an
+     `llm.generate(prompt) -> str` that returns JSON; (b) `context_precision(context, gold)`,
+     `context_recall(context, gold, multi_hop)`; (c) `refusal_metrics(rows)`;
+     (d) `bootstrap_ci(rows, stat)` and `paired_bootstrap_diff(rows_a, rows_b, stat)`.
+   - *Spec:* (a) one judge call: numbered sources + the answer with its `[n]` markers; the judge
+     splits the answer into atomic claims and marks each `supported` (stated by any source) and
+     `cited_supports` (stated by a source the claim's sentence cites). Faithfulness =
+     supported / claims; judged citation accuracy = (supported and cited_supports) / claims.
+     The judge never sees the reference answer. (b) relevance of a passage = its page span
+     overlaps a gold page of a gold document. Precision = mean over relevant positions k of
+     precision@k (average precision). Recall = share of gold sources present if multi-hop,
+     else 1 if any one is present. (c) positive class is "refuse": precision = refused
+     unanswerable / refused, recall = refused unanswerable / unanswerable. (d) resample cases
+     with replacement 2,000 times with a fixed seed, take the 2.5th and 97.5th percentile; for
+     the paired version resample the *same* case ids for both systems and bootstrap the
+     difference.
+   - *Edge cases you must handle:* no claims → `None`, not 0 (and `None` is skipped by the
+     mean, not counted as 0); a claim citing `[9]` when 6 sources were shown cannot be
+     `cited_supports`; unparseable judge JSON → `None` plus a failure count, never an exception
+     that kills the run; no relevant passage → precision 0; no refusals → precision `None`;
+     a refused *answerable* question scores correctness 0 end-to-end (a refusal is a wrong
+     answer there) but is excluded from faithfulness (nothing was claimed); errors are neither
+     answers nor refusals.
+   - *Check yourself against:* `tests/test_evaluation.py` (hand-computed AP
+     `(1/1 + 2/3) / 2`, refusal 2/3 and 2/3, a paired bootstrap that must flag a consistent
+     +0.10 and must not flag a zero-mean shuffle).
+   - *Be ready to explain:* faithfulness vs correctness (grounded-but-wrong and
+     right-but-ungrounded both exist); why answer relevancy hides the question from the judge;
+     why the judge is cached and at temperature 0; why label-based metrics sit next to judged
+     ones; what a 95% CI of ±0.08 on 75 questions lets you claim and what it does not.
