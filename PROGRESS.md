@@ -37,3 +37,6 @@ file becomes `DONE`.)
   2 scanned pages are OCR-only; reference numbers glued to Devanagari can drop.
 - **Next:** M4 — chunking over `data/parsed/*.jsonl` (page-aware, keep
   `प्रश्न/उत्तर` pairs together for FAQs, carry section headings).
+- **Idea parked for M15:** committing `data/parsed/*.jsonl` (~2 MB of public
+  text) would let the Docker image / HF Space build indexes without PDFs or
+  Tesseract. Decide when writing the Dockerfile; record in DECISIONS.md.
