@@ -144,58 +144,58 @@
     },
     "rerank": {
       "description": "BM25 + dense -> reranker, gate 1",
-      "n": 65,
-      "answerable": 42,
+      "n": 67,
+      "answerable": 44,
       "unanswerable": 23,
-      "answered": 36,
+      "answered": 38,
       "errors": 0,
       "metrics": {
-        "answer_correctness": 0.8571,
+        "answer_correctness": 0.8636,
         "correctness_when_answered": 1.0,
-        "faithfulness": 0.9722,
-        "answer_relevancy": 0.8118,
-        "citation_judged": 0.9722,
-        "citation_precision": 0.8796,
+        "faithfulness": 0.9737,
+        "answer_relevancy": 0.8145,
+        "citation_judged": 0.9737,
+        "citation_precision": 0.886,
         "citation_recall": 1.0,
-        "context_precision": 0.8087,
-        "context_recall": 0.9286,
-        "hit@1": 0.8095,
-        "answer_rate": 0.8571,
+        "context_precision": 0.8098,
+        "context_recall": 0.9318,
+        "hit@1": 0.8182,
+        "answer_rate": 0.8636,
         "refusal_precision": 0.7931,
         "refusal_recall": 1.0
       },
       "ci95": {
         "answer_correctness": [
-          0.7442,
+          0.75,
           0.9545
         ],
         "faithfulness": [
-          0.9062,
+          0.9091,
           1.0
         ],
         "answer_relevancy": [
-          0.7823,
-          0.8397
+          0.785,
+          0.8411
         ],
         "citation_judged": [
-          0.9062,
+          0.9091,
           1.0
         ],
         "citation_precision": [
-          0.8056,
-          0.9444
+          0.8171,
+          0.95
         ],
         "context_precision": [
-          0.7242,
-          0.8817
+          0.7318,
+          0.8828
         ],
         "context_recall": [
-          0.8478,
-          0.9886
+          0.8556,
+          0.9891
         ],
         "refusal_precision": [
-          0.6333,
-          0.931
+          0.6389,
+          0.9286
         ],
         "refusal_recall": [
           1.0,
@@ -220,9 +220,9 @@
           "model_abstained": 1
         }
       },
-      "generator_calls": 38,
+      "generator_calls": 40,
       "judged": true,
-      "retrieve_ms_p50": 174.0,
+      "retrieve_ms_p50": 174.6,
       "by_category": {
         "answerable_en": {
           "n": 32,
@@ -235,11 +235,11 @@
           "hit@1": 0.875
         },
         "answerable_hi": {
-          "n": 4,
-          "answered": 4,
+          "n": 6,
+          "answered": 6,
           "refused": 0,
           "answer_correctness": 1.0,
-          "faithfulness": 0.75,
+          "faithfulness": 0.8333,
           "citation_precision": 1.0,
           "context_recall": 1.0,
           "hit@1": 1.0
@@ -280,62 +280,62 @@
           "refused": 11
         }
       },
-      "incomplete_cases": 35
+      "incomplete_cases": 33
     }
   },
   "final_vs_baseline": {
     "answer_correctness": {
-      "diff": -0.0476,
+      "diff": -0.0455,
       "ci95": [
-        -0.1212,
+        -0.1163,
         0.0
       ],
       "significant": false
     },
     "faithfulness": {
-      "diff": -0.0278,
+      "diff": -0.0263,
       "ci95": [
-        -0.0938,
+        -0.0909,
         0.0
       ],
       "significant": false
     },
     "answer_relevancy": {
-      "diff": -0.0091,
+      "diff": -0.0071,
       "ci95": [
-        -0.0325,
-        0.0128
+        -0.0308,
+        0.0146
       ],
       "significant": false
     },
     "citation_judged": {
-      "diff": -0.0278,
+      "diff": -0.0263,
       "ci95": [
-        -0.0938,
+        -0.0909,
         0.0
       ],
       "significant": false
     },
     "citation_precision": {
-      "diff": -0.0019,
+      "diff": -0.0015,
       "ci95": [
-        -0.0676,
-        0.0623
+        -0.0655,
+        0.0618
       ],
       "significant": false
     },
     "context_precision": {
-      "diff": -0.0696,
+      "diff": -0.0685,
       "ci95": [
-        -0.1259,
-        -0.0129
+        -0.1227,
+        -0.0163
       ],
       "significant": true
     },
     "context_recall": {
-      "diff": -0.0119,
+      "diff": -0.0114,
       "ci95": [
-        -0.0417,
+        -0.0375,
         0.0
       ],
       "significant": false
@@ -343,8 +343,8 @@
     "refusal_precision": {
       "diff": -0.0531,
       "ci95": [
-        -0.1454,
-        0.0117
+        -0.1429,
+        0.0108
       ],
       "significant": false
     },
@@ -365,70 +365,70 @@
         "unanswerable_refused": 14,
         "unanswerable": 23,
         "answerable_refused": 1,
-        "answerable": 42
+        "answerable": 44
       },
       {
         "threshold": 0.1,
         "unanswerable_refused": 15,
         "unanswerable": 23,
         "answerable_refused": 2,
-        "answerable": 42
+        "answerable": 44
       },
       {
         "threshold": 0.2,
         "unanswerable_refused": 18,
         "unanswerable": 23,
         "answerable_refused": 3,
-        "answerable": 42
+        "answerable": 44
       },
       {
         "threshold": 0.3,
         "unanswerable_refused": 22,
         "unanswerable": 23,
         "answerable_refused": 5,
-        "answerable": 42
+        "answerable": 44
       },
       {
         "threshold": 0.4,
         "unanswerable_refused": 22,
         "unanswerable": 23,
         "answerable_refused": 5,
-        "answerable": 42
+        "answerable": 44
       },
       {
         "threshold": 0.5,
         "unanswerable_refused": 22,
         "unanswerable": 23,
         "answerable_refused": 6,
-        "answerable": 42
+        "answerable": 44
       },
       {
         "threshold": 0.6,
         "unanswerable_refused": 22,
         "unanswerable": 23,
         "answerable_refused": 8,
-        "answerable": 42
+        "answerable": 44
       },
       {
         "threshold": 0.7,
         "unanswerable_refused": 22,
         "unanswerable": 23,
         "answerable_refused": 8,
-        "answerable": 42
+        "answerable": 44
       },
       {
         "threshold": 0.8,
         "unanswerable_refused": 23,
         "unanswerable": 23,
         "answerable_refused": 9,
-        "answerable": 42
+        "answerable": 44
       },
       {
         "threshold": 0.9,
         "unanswerable_refused": 23,
         "unanswerable": 23,
         "answerable_refused": 12,
-        "answerable": 42
+        "answerable": 44
       }
     ]
   }
