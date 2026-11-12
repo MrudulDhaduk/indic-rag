@@ -306,3 +306,9 @@ def test_arms_form_an_ablation_with_a_dense_baseline():
     assert R.ARMS["rerank"].gate1 and not R.ARMS["rerank_nogate"].gate1
     assert R.ARMS["rerank"].retriever == R.ARMS["rerank_nogate"].retriever
     assert not any(a.gate1 for a in R.ARMS.values() if "rerank" not in a.retriever)
+
+
+def test_rows_with_unicode_line_separators_survive_a_round_trip(tmp_path):
+    rows = [{"id": "a", "answer": "line one\u2028line two\x85end"}, {"id": "b", "answer": "x"}]
+    R.save_rows(rows, tmp_path / "r.jsonl")
+    assert R.load_rows(tmp_path / "r.jsonl") == rows

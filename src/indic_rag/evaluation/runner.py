@@ -340,4 +340,6 @@ def save_rows(rows: Sequence[dict], path: Path) -> None:
 
 
 def load_rows(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    # split on "\n" only: str.splitlines() also breaks on U+2028/U+0085, which occur inside
+    # answers and are legal, unescaped, in JSON written with ensure_ascii=False
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line]

@@ -368,6 +368,15 @@ def eval_answers(
         typer.echo(f"no result rows in {out_dir}", err=True)
         raise typer.Exit(code=1)
     summaries = {a: R.summarise(saved[a]) for a in order}
+    for a in order:  # an arm with failed calls is not a result; re-run it (the cache resumes)
+        missing = sum(
+            1 for r in saved[a] if r["status"] == "answered"
+            and (r.get("faithfulness") is None or (r["answerable"] and (
+                r.get("correctness") is None or r.get("relevancy") is None))))
+        if summaries[a]["errors"] or missing:
+            typer.echo(f"WARNING {a}: {summaries[a]['errors']} generation error(s), {missing} "
+                       "answered case(s) with a missing judgement - re-run this arm", err=True)
+        summaries[a]["incomplete_cases"] = summaries[a]["errors"] + missing
     final = settings.answer_mode if settings.answer_mode in saved else order[-1]
     comparison = (R.compare(saved[R.BASELINE], saved[final])
                   if R.BASELINE in saved and final != R.BASELINE else None)
