@@ -1,0 +1,37 @@
+"""Build a retriever by name from saved indexes (shared by the CLI, eval and API)."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from indic_rag.chunking import Chunk
+from indic_rag.config import Settings
+from indic_rag.retrieval.bm25 import BM25Index
+from indic_rag.retrieval.dense import DenseIndex
+from indic_rag.retrieval.embedder import SentenceTransformerEmbedder
+from indic_rag.retrieval.hybrid import HybridRetriever, Retriever
+
+MODES = ("bm25", "dense", "hybrid")
+
+
+def make_embedder(settings: Settings) -> SentenceTransformerEmbedder:
+    return SentenceTransformerEmbedder(
+        settings.embedding_model, settings.models_dir,
+        batch_size=settings.embedding_batch_size,
+        max_seq_length=settings.embedding_max_seq_length)
+
+
+def load_retriever(settings: Settings, mode: str, chunks: Sequence[Chunk]) -> Retriever:
+    """Load saved indexes, refusing stale ones (raises StaleIndexError /
+    StaleDenseIndexError with the fix in the message)."""
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
+    bm25 = BM25Index.load(settings.index_dir, chunks) if mode in ("bm25", "hybrid") else None
+    dense = (DenseIndex.load(settings.index_dir / "dense", make_embedder(settings), chunks)
+             if mode in ("dense", "hybrid") else None)
+    if mode == "bm25":
+        return bm25  # type: ignore[return-value]
+    if mode == "dense":
+        return dense  # type: ignore[return-value]
+    return HybridRetriever(bm25, dense, rrf_k=settings.rrf_k,  # type: ignore[arg-type]
+                           depth=max(settings.bm25_top_k, settings.dense_top_k))

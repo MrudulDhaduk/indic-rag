@@ -53,3 +53,27 @@ read the code right after the idea. Sections are added as milestones land.
 | Why BM25 at all next to embeddings | Exact tokens — "Form 60", "Regulation 15(14)", "₹50,000", circular numbers — are what embeddings blur. BM25 also needs no model and gives an explainable baseline. Its blind spot is vocabulary/language mismatch (below). | `docs/DECISIONS.md` D11 |
 | The cross-lingual gap, observed | The English query "cheque truncation system" finds no relevant chunk by BM25 (only a Hindi FAQ covers it); the Hindi query "चेक ट्रंकेशन प्रणाली क्या है" finds it at score 28.7. That is the case dense retrieval (M6) must cover. | `indic-rag search` |
 | Pre-filtering | Metadata filters (regulator, doc, language, type) are applied *before* ranking so top-k is always filled from eligible chunks; post-filtering can return fewer than k or nothing. | `ChunkFilter`, `BM25Index.search` |
+
+## 5. Dense retrieval: embeddings + FAISS (M6)
+| Concept | What to understand | File |
+|---|---|---|
+| Bi-encoder retrieval | Text → fixed-size vector once, offline; a query is embedded at search time and compared by inner product. Cheap at query time but the model never sees query and chunk together (that is the reranker's job, M8). | `src/indic_rag/retrieval/dense.py` |
+| Multilingual embeddings | `BAAI/bge-m3` (XLM-RoBERTa-large, 1024-d, 100+ languages) puts "What is cheque truncation?" and "चेक ट्रंकेशन क्या है?" near each other — what BM25 cannot do. No instruction prefix for bge-m3; e5-style models need `query:`/`passage:` (handled by `_PREFIXES`). | `retrieval/embedder.py` |
+| Normalise + inner product = cosine | Vectors are L2-normalised once, so FAISS `IndexFlatIP` returns cosine similarity (−1…1) and scores are comparable across queries — useful later for the refusal gate. | `_normalize`, `DenseIndex` |
+| Exact vs approximate search | Flat = exact brute force; fine to ~10⁵ vectors. Beyond that: IVF (cluster + probe), HNSW (graph), or a vector DB — all trade recall for latency; same `search()` interface. | `DECISIONS.md` D12 |
+| Pre-filtering inside the ANN call | A FAISS `IDSelectorBatch` restricts the scan to eligible chunk ids, so `regulator=SEBI` still returns k results; post-filtering the top-k can return none. | `DenseIndex.search` |
+| Resumable embedding cache | 2,411 chunks ≈ 27 CPU-minutes. Vectors are cached in SQLite keyed by `sha256(model, text)` and committed per batch, so an interrupted run resumes and an unchanged chunk is never re-embedded; a different model never reuses vectors. | `EmbeddingCache`, `embed_texts` |
+| Length-sorted batching | Sorting texts by length before batching cuts padding; padding wasted compute is the biggest CPU cost for transformers. | `embed_texts` |
+| Index/model/version integrity | The index stores model name + chunk fingerprint; loading with another model or changed chunks raises `StaleDenseIndexError` (vectors from different models are not comparable). | `DenseIndex.load` |
+| Testing with a fake embedder | `HashingEmbedder` (signed hashed tokens) has real lexical-overlap semantics and no download, so every retrieval test is offline; one `slow` test checks the real model's cross-lingual behaviour. | `tests/test_retrieval_dense.py` |
+
+## 6. Hybrid retrieval and retrieval evaluation (M7)
+| Concept | What to understand | File |
+|---|---|---|
+| Reciprocal Rank Fusion | Fused score = Σ weightᵢ / (k + rankᵢ). Uses only ranks, so BM25's unbounded scores and cosine similarities never need calibrating against each other. k=60 flattens the head so one retriever's rank-1 can't dominate. | `src/indic_rag/retrieval/hybrid.py` (`rrf_fuse`) |
+| Over-fetch, then fuse | Each retriever is asked for `depth` (30) candidates, not k; RRF needs candidates that only one list has. Filters are passed to both retrievers (pre-filter). | `HybridRetriever.search` |
+| Provenance for debugging | A fused `Hit` carries `ranks={"dense": 2, "bm25": 1}`, so a trace shows *why* a chunk surfaced — essential when answers go wrong. | `Hit.ranks` |
+| hit@k, recall@k, MRR | hit@k: any relevant chunk in top k. MRR: mean of 1/rank of the first relevant chunk. Relevance = right document **and** chunk page span overlaps a gold page, i.e. what a citation would claim. | `src/indic_rag/evaluation/retrieval.py` |
+| A benchmark with no labelling | Six RBI FAQs exist in English and Hindi with identical question order → 392 cross-lingual cases (EN question → Hindi twin and vice-versa) with exact gold, no manual work or LLM. The query's own source doc is excluded so the identical-text chunk can't win. | `scripts/make_xl_pairs.py`, `eval/retrieval_xl_pairs.jsonl` |
+| Reading a benchmark critically | Hybrid scores *below* dense here, but its wrong top-1s are real, relevant English chunks (KYC directions, ombudsman scheme…) that the benchmark doesn't count. Always inspect failures before believing a metric. | `docs/DECISIONS.md` D13 |
+| Negative filters | `exclude_doc_ids` lets an evaluation hide a document per query; same pre-filter machinery in BM25 and FAISS. | `ChunkFilter` |

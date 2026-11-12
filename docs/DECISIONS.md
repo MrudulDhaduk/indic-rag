@@ -113,3 +113,62 @@ Format: **choice** — alternatives considered — why. Newest last.
   `ओम्बड्समैन`) and no translation, so English↔Hindi queries need the dense
   retriever; stop lists are small and hand-made; OCR errors in Hindi chunks
   (`क्या → कया`) are unrecoverable by BM25.
+
+## D12. bge-m3 embeddings, FAISS flat index, SQLite embedding cache (M6)
+- **Alternatives (embedding):** `multilingual-e5-small/base` (5–6× faster, weaker
+  on Hindi and long text), LaBSE (sentence-level, poor retrieval), Gemini/OpenAI
+  embedding APIs (free-tier quota, network at index time, non-reproducible),
+  English-only bge/MiniLM (fails on Devanagari), ONNX-exported bge-m3 (smaller
+  runtime, extra export/validation work — noted for the Docker image in M15).
+- **Why bge-m3:** strongest open multilingual retriever that handles Hindi and
+  English in one space, 8k context, MIT-licensed, runs on CPU. Cost measured on
+  this container (4 vCPU): 0.66 s/chunk → ~27 min for 2,411 chunks, once, then
+  cached. Query embedding is one forward pass (~0.2–0.5 s on CPU).
+- **Alternatives (index):** numpy matmul (identical results at this size),
+  HNSW/IVF (approximate, needless at 2.4k vectors), Qdrant/pgvector/Chroma
+  (extra service). **Why FAISS flat:** exact, no training, one dependency,
+  supports ID-selector filtering, and is the structure interviewers ask about.
+- **Index text** is `Chunk.index_text` (title > headings > text), the same string
+  BM25 sees, so the two retrievers differ only in representation.
+- **Truncation:** `max_seq_length=512` tokens; the longest chunk is ≈435 tokens
+  (English), Hindi chunks average 161, so nothing is cut.
+- **Cache:** SQLite (stdlib, transactional, resumable) rather than per-vector
+  files or a pickle; key includes model name.
+- **Known limits:** vectors stored in float32 (10 MB for 2.4k × 1024 — fine);
+  no query-side instruction tuning; dense scores are not calibrated, so a
+  similarity threshold for refusal needs measuring (M8/M10).
+
+## D13. Hybrid = RRF (k=60, equal weights, dense first on ties); benchmark limits (M7)
+- **Alternatives:** weighted score fusion (min-max/z-score normalise then add);
+  learned fusion / learning-to-rank; dense-only; query routing by language.
+- **Why RRF:** rank-based, parameter-light, robust to the score-scale mismatch,
+  standard in OpenSearch/Elasticsearch/Weaviate hybrid search. Score fusion needs
+  per-query normalisation that is fragile with few candidates.
+- **Measured (392 cross-lingual FAQ-twin queries, `eval/retrieval_xl_baseline.json`):**
+
+  | retriever | hit@1 | hit@5 | hit@10 | MRR | p50 latency |
+  |---|---|---|---|---|---|
+  | BM25 | 0.010 | 0.013 | 0.018 | 0.012 | 0.6 ms |
+  | dense (bge-m3) | **0.880** | **0.975** | **0.990** | **0.921** | 142 ms (query embedding) |
+  | hybrid RRF 1:1, dense first | 0.281 | 0.666 | 0.821 | 0.445 | 141 ms |
+  | hybrid RRF, BM25 weight 0.25 | 0.401 | 0.750 | 0.883 | 0.546 | — |
+  | hybrid RRF 1:1, BM25 first on ties | 0.025 | 0.628 | 0.816 | 0.286 | — |
+
+- **What this does and does not show.** BM25 ≈ 0 is by construction (no shared
+  words between the languages): it proves dense retrieval is *necessary* for
+  English↔Hindi. Hybrid < dense here is **not** evidence that hybrid is worse:
+  inspecting 172 top-1 "misses" of the EN→HI cases shows they are English
+  master-direction/FAQ chunks on the same topic (KYC directions 32, exchange of
+  notes 27, responsible-conduct 25, internal ombudsman 22…) that the benchmark
+  does not count as gold, because the gold is the Hindi twin only. BM25 pulls
+  same-language, same-topic chunks upward; for a user asking in English those
+  are legitimate sources. A few are real BM25 false positives
+  (e.g. an RB-IOS question → e₹ offline-feature chunk at BM25 rank 1).
+- **Decision:** ship RRF with equal weights and dense-first tie-breaking as the
+  default; make `bm25_weight`/`dense_weight`/`rrf_k` configurable; **decide the
+  final weights on the golden set (M12/M13)** where all legitimate sources are
+  labelled, using the ablation table (BM25 / dense / hybrid / +rerank). Until then
+  nothing here claims hybrid beats dense.
+- **Known limits:** the benchmark has FAQ-style, near-verbatim translations (easier
+  than real paraphrases) and counts only one gold doc; it contains no queries
+  where exact tokens matter (the case BM25 should win) — the golden set must.

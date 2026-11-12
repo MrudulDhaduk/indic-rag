@@ -89,7 +89,9 @@ _LEVEL2_ALPHA = re.compile(r"^[A-Z]\.\s+\S")
 _LEVEL3_NUM = re.compile(r"^\d{1,3}\.\s+[A-Z]")
 
 _FAQ_PREFIXED = re.compile(
-    r"^(?:Q\.?\s*(\d+)\s*[.:]|प्रश्न\s*(\d+)\s*[.:]|प्र\.\s*(\d+)\s*\.)\s*(?=\S)")
+    # OCR mangles the Hindi marker ("प्रश् न", "प्रशन"), so allow a few stray characters
+    r"^(?:Q\.?\s*(\d+)\s*[.:]|प्र[\u0900-\u097F\u200d ]{0,6}?न\s*(\d+)\s*[.:]"
+    r"|प्र\.\s*(\d+)\s*\.)\s*(?=\S)")
 _FAQ_BARE = re.compile(r"^(\d{1,3})\.\s+(?=\S)")
 
 
@@ -118,10 +120,12 @@ def _faq_number(line: str, last: int | None) -> int | None:
     if not m:
         return None
     n = int(m.group(1))
-    head = line[:250]
+    head = line[:400]
     question_like = "?" in head or (len(line) <= 160 and not line.endswith((".", "।")))
     if not question_like:
-        return None
+        # OCR can drop the "?" and fuse question and answer into one long line; the
+        # running number is then the only evidence, so demand the exact next number
+        return n if last is not None and n == last + 1 and len(line) > 160 else None
     if last is None or n == 1:
         return n if n == 1 or last is None else None
     return n if last < n <= last + 3 else None
@@ -358,7 +362,8 @@ def chunk_document(doc: DocEntry, pages: list[PageRecord],
             doc_id=doc.id, title=doc.title, regulator=doc.regulator, doc_type=doc.doc_type,
             language=detect_language(text), published=doc.published, source_url=doc.url,
             page_start=min(page_numbers), page_end=max(page_numbers),
-            heading_path=list(first.path), question=group[0].question,
+            heading_path=list(first.path),
+            question=next((a.question for a in group if a.question), None),
             text=text, n_chars=len(text), n_words=len(text.split()),
         ))
     return chunks

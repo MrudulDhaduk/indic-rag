@@ -24,13 +24,35 @@ file becomes `DONE`.)
   transactions, cheque truncation): right chunk first for same-language queries;
   English "cheque truncation system" misses the Hindi-only FAQ — the
   cross-lingual gap M6 must close.
-- **Heads-up for M6:** `BAAI/bge-m3` is ~2.3 GB from Hugging Face. If the
-  container cannot reach HF, fall back to a smaller multilingual model
-  (`intfloat/multilingual-e5-small`), record it in ASSUMPTIONS, and add exact
-  steps to `docs/TODO_FOR_ME.md`. Tests must keep using a fake embedder.
-- **Next:** M6 — vector index (local multilingual embeddings, batched + disk-cached,
-  FAISS flat inner-product index, fingerprint-checked persistence, same
-  `search(query, k, filter) -> Hit[]` interface as BM25).
+- **M6 done.** `indic-rag index-dense`: bge-m3 (1024-d, CPU) via sentence-transformers,
+  vectors cached in SQLite keyed by `sha256(model, text)` (resumable; a re-chunk
+  re-embedded only 22 changed chunks in 18 s), FAISS `IndexFlatIP` with ID-selector
+  pre-filtering, model/fingerprint-checked persistence (`data/index/dense/`).
+  First full embedding took ≈22 min on 4 vCPU. Fake `HashingEmbedder` keeps every test
+  offline; a `slow` test confirms the real model matches "What is cheque truncation?"
+  to the Hindi-only chunk. **Bug caught by a test:** an empty `EmbeddingCache` is falsy
+  (`__len__`), so `if cache:` never wrote — fixed before it cost a second 22-min run.
+- **M7 done.** `retrieval/hybrid.py` (RRF, dense-first ties, provenance in `Hit.ranks`),
+  `retrieval/factory.py` (`load_retriever(mode)`), `indic-rag search --mode bm25|dense|hybrid`,
+  `indic-rag eval-retrieval`, `evaluation/retrieval.py` (hit@k/recall@k/MRR at page level,
+  per-category, latency, misses), negative filter `exclude_doc_ids`. Built a free
+  cross-lingual benchmark from the six EN/HI FAQ twins: 392 cases
+  (`eval/retrieval_xl_pairs.jsonl`). **Results:** BM25 hit@1 0.010; dense **0.880**
+  (MRR 0.921); hybrid 0.281. Inspected the 172 hybrid "misses": they are legitimate
+  same-topic English chunks the benchmark doesn't count, so hybrid vs dense is **not
+  decided here** — the golden set (M12/M13) decides RRF weights (DECISIONS D13).
+- **Also this session:** FAQ-marker detection tolerates OCR damage ("प्रश् न", "प्रशन",
+  fused Q+A lines) → all 196 EN/HI FAQ entries pair up; chunks now 2,417.
+  108 tests pass (+2 slow), ruff clean. Docs: LEARN §4–6, DECISIONS D11–D13,
+  INTERVIEW_QA Q12–24, REBUILD_DRILL #1 spec, ASSUMPTIONS 20–25.
+- **Env note:** the venv was made with `uv` — install with `uv pip install`; plain `pip`
+  on PATH is the system one. `LLM_API_KEY` is present in the container environment.
+  Hugging Face and the PyTorch CPU wheel index are reachable; torch, sentence-transformers,
+  faiss-cpu are installed in `.venv`, bge-m3 weights are in `models/` (git-ignored).
+  A fresh container must re-run: `indic-rag download && indic-rag parse && indic-rag chunk
+  && indic-rag index-bm25 && indic-rag index-dense` (~35 min).
+- **Next:** M8 — reranker (`BAAI/bge-reranker-v2-m3` cross-encoder over fused candidates,
+  CPU latency budget, score distribution for the refusal threshold).
 
 ## 2026-11-12 — Session 1
 - Created PLAN.md (16 milestones), ASSUMPTIONS.md,

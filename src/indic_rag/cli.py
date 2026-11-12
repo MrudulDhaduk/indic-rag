@@ -112,28 +112,97 @@ def index_bm25() -> None:
                f"avgdl={index.avgdl:.0f} -> {path}")
 
 
+@app.command("index-dense")
+def index_dense(
+    model: str = typer.Option("", help="Override INDIC_RAG_EMBEDDING_MODEL."),
+) -> None:
+    """Embed all chunks (resumable, cached in data/cache/) and save the FAISS index."""
+    import time
+
+    from indic_rag.chunking import load_chunks
+    from indic_rag.retrieval import DenseIndex, EmbeddingCache, SentenceTransformerEmbedder
+
+    settings = get_settings()
+    chunks = load_chunks(settings.chunks_dir)
+    if not chunks:
+        typer.echo("no chunks found; run `indic-rag chunk` first", err=True)
+        raise typer.Exit(code=1)
+    embedder = SentenceTransformerEmbedder(
+        model or settings.embedding_model, settings.models_dir,
+        batch_size=settings.embedding_batch_size, max_seq_length=settings.embedding_max_seq_length)
+    cache = EmbeddingCache(settings.cache_dir / "embeddings.sqlite")
+    started = time.monotonic()
+
+    def progress(done: int, total: int) -> None:
+        if done == total or done % (settings.embedding_batch_size * 10) == 0:
+            elapsed = time.monotonic() - started
+            typer.echo(f"embedded {done}/{total} new chunks ({elapsed / 60:.1f} min)")
+
+    index = DenseIndex.build(chunks, embedder, cache, batch_size=settings.embedding_batch_size,
+                             progress=progress)
+    path = index.save(settings.index_dir / "dense")
+    typer.echo(f"dense: {len(index.chunk_ids)} vectors x {index.dim} ({index.model}) -> {path}")
+
+
 @app.command()
 def search(
     query: str = typer.Argument(..., help="Question or keywords (English or Hindi)."),
     k: int = typer.Option(5, help="Number of results."),
+    mode: str = typer.Option("hybrid", help="bm25 | dense | hybrid."),
     regulator: str = typer.Option("", help="Restrict to RBI or SEBI."),
     language: str = typer.Option("", help="Restrict to en or hi."),
 ) -> None:
-    """Search the corpus (BM25 for now; hybrid arrives in M7)."""
+    """Search the corpus."""
     from indic_rag.chunking import load_chunks
-    from indic_rag.retrieval import BM25Index, ChunkFilter
+    from indic_rag.retrieval import ChunkFilter
+    from indic_rag.retrieval.factory import MODES, load_retriever
 
+    if mode not in MODES:
+        raise typer.BadParameter(f"mode must be one of {', '.join(MODES)}")
     settings = get_settings()
     chunks = load_chunks(settings.chunks_dir)
     by_id = {c.chunk_id: c for c in chunks}
-    index = BM25Index.load(settings.index_dir, chunks)
+    retriever = load_retriever(settings, mode, chunks)
     flt = ChunkFilter.of(regulators=[regulator] if regulator else (),
                          languages=[language] if language else ())
-    for hit in index.search(query, k, flt):
+    for hit in retriever.search(query, k, flt):
         c = by_id[hit.chunk_id]
-        snippet = c.text.replace("\n", " ")[:160]
-        typer.echo(f"{hit.rank}. [{hit.score:.2f}] {c.doc_id} p.{c.page_start}-{c.page_end}"
-                   f"  {snippet}")
+        snippet = c.text.replace("\n", " ")[:150]
+        via = f" via {dict(hit.ranks)}" if hit.ranks else ""
+        typer.echo(f"{hit.rank}. [{hit.score:.3f}] {c.doc_id} p.{c.page_start}-{c.page_end}"
+                   f"{via}\n   {snippet}")
+
+
+@app.command("eval-retrieval")
+def eval_retrieval(
+    cases: str = typer.Option("eval/retrieval_xl_pairs.jsonl", help="JSONL of retrieval cases."),
+    modes: str = typer.Option("bm25,dense,hybrid", help="Comma-separated retrievers to compare."),
+    out: str = typer.Option("", help="Write the JSON report here."),
+) -> None:
+    """Score retrievers on labelled cases: hit@k, recall@k, MRR, latency."""
+    import json
+    from pathlib import Path
+
+    from indic_rag.chunking import load_chunks
+    from indic_rag.evaluation.retrieval import evaluate_retrieval, load_cases
+    from indic_rag.retrieval.factory import load_retriever
+
+    settings = get_settings()
+    chunks = load_chunks(settings.chunks_dir)
+    case_list = load_cases(Path(cases))
+    report: dict = {"cases_file": cases, "n_cases": len(case_list), "chunks": len(chunks),
+                    "retrievers": {}}
+    for mode in [m.strip() for m in modes.split(",") if m.strip()]:
+        retriever = load_retriever(settings, mode, chunks)
+        res = evaluate_retrieval(lambda q, k, f, r=retriever: r.search(q, k, f), case_list, chunks)
+        report["retrievers"][mode] = res
+        typer.echo(f"\n== {mode}  (n={res['n']}, p50 {res['latency_ms']['p50']} ms)")
+        for name, row in [("overall", res["overall"]), *res["by_category"].items()]:
+            typer.echo(f"  {name:<14} hit@1 {row['hit@1']:.3f}  hit@5 {row['hit@5']:.3f}  "
+                       f"hit@10 {row['hit@10']:.3f}  MRR {row['mrr']:.3f}")
+    if out:
+        Path(out).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        typer.echo(f"\nreport -> {out}")
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ from pathlib import Path
 
 from indic_rag.chunking import Chunk, chunk_fingerprint
 from indic_rag.retrieval.tokenize import tokenize
-from indic_rag.retrieval.types import ChunkFilter, Hit
+from indic_rag.retrieval.types import ChunkFilter, Hit, chunk_meta
 
 log = logging.getLogger(__name__)
 
@@ -39,7 +39,7 @@ class BM25Index:
         self.k1, self.b = k1, b
         self.chunk_ids = [c.chunk_id for c in chunks]
         self.fingerprint = chunk_fingerprint(list(chunks))
-        self._meta = [(c.regulator, c.doc_id, c.language, c.doc_type) for c in chunks]
+        self._meta = [chunk_meta(c) for c in chunks]
         self.postings: dict[str, list[tuple[int, int]]] = {}
         self.doc_len: list[int] = []
         for idx, chunk in enumerate(chunks):
@@ -59,22 +59,13 @@ class BM25Index:
         n = len(self.postings.get(term, ()))
         return math.log(1.0 + (self.n_docs - n + 0.5) / (n + 0.5))
 
-    def _allowed(self, flt: ChunkFilter | None) -> set[int] | None:
-        if flt is None or flt.is_empty:
-            return None
-        return {i for i, (reg, doc, lang, typ) in enumerate(self._meta)
-                if (not flt.regulators or reg in flt.regulators)
-                and (not flt.doc_ids or doc in flt.doc_ids)
-                and (not flt.languages or lang in flt.languages)
-                and (not flt.doc_types or typ in flt.doc_types)}
-
     def search(self, query: str, k: int = 10, flt: ChunkFilter | None = None) -> list[Hit]:
         """Top-k chunks by BM25 score. Ties break on index order, so results are
         deterministic. Chunks with score 0 (no query term) are never returned."""
         terms = tokenize(query)
         if not terms or not self.n_docs or k <= 0:
             return []
-        allowed = self._allowed(flt)
+        allowed = flt.allowed(self._meta) if flt else None
         scores: dict[int, float] = {}
         for term in dict.fromkeys(terms):  # unique, in query order (deterministic sums)
             plist = self.postings.get(term)

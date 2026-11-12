@@ -15,9 +15,9 @@ work is committed and pushed to `build`.
       (doc id, title, regulator, date, page span, language) → JSONL.
 - [x] **M5 — BM25 index.** Sparse index with an Indic-aware tokenizer
       (Devanagari normalisation, no English-only stemming), persistence.
-- [ ] **M6 — Vector index.** Local multilingual embeddings (bge), batched +
+- [x] **M6 — Vector index.** Local multilingual embeddings (bge), batched +
       cached embedding, FAISS index, persistence.
-- [ ] **M7 — Hybrid retrieval.** Reciprocal Rank Fusion of BM25 + dense,
+- [x] **M7 — Hybrid retrieval.** Reciprocal Rank Fusion of BM25 + dense,
       metadata filters, retrieval-only metrics harness (hit@k, MRR).
 - [ ] **M8 — Reranker.** Local cross-encoder (bge-reranker) over fused
       candidates; latency budget + score calibration for refusal.

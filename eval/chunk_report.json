@@ -155,7 +155,7 @@
       "chars_max": 1078
     },
     "rbi-faq-ombudsman-hi": {
-      "chunks": 39,
+      "chunks": 40,
       "chars_min": 158,
       "chars_p50": 496,
       "chars_p90": 978,
@@ -176,9 +176,9 @@
       "chars_max": 1171
     },
     "rbi-faq-atm-hi": {
-      "chunks": 26,
+      "chunks": 28,
       "chars_min": 187,
-      "chars_p50": 404,
+      "chars_p50": 346,
       "chars_p90": 793,
       "chars_max": 1044
     },
@@ -190,10 +190,10 @@
       "chars_max": 718
     },
     "rbi-faq-priority-sector-hi": {
-      "chunks": 41,
+      "chunks": 44,
       "chars_min": 147,
-      "chars_p50": 710,
-      "chars_p90": 1069,
+      "chars_p50": 547,
+      "chars_p90": 1068,
       "chars_max": 1356
     },
     "rbi-faq-microfinance-hi": {
@@ -268,12 +268,12 @@
     }
   },
   "totals": {
-    "chunks": 2411,
+    "chunks": 2417,
     "chars_min": 25,
-    "chars_p50": 909,
+    "chars_p50": 908,
     "chars_p90": 1080,
     "chars_max": 1699,
     "documents": 37,
-    "hindi_chunks": 304
+    "hindi_chunks": 310
   }
 }

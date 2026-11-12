@@ -147,3 +147,80 @@ Each index stores a fingerprint (hash of all chunk ids + index texts). Loading
 with the current chunks compares fingerprints and raises `StaleIndexError`;
 the CLI/API refuses to serve a mismatched index rather than returning citations
 that point at text that no longer exists.
+
+**16. Why bge-m3, and how did you decide that on a CPU-only budget?**
+Requirement: one embedding space for Hindi and English, because the corpus mixes
+both and I want English questions to find Hindi-only answers. Candidates were
+multilingual-e5 (faster, weaker on Hindi/long text), LaBSE (not trained for
+retrieval) and API embeddings (free-tier quota, non-reproducible). I measured
+bge-m3 on the target CPU: 0.66 s/chunk, ~27 minutes for the corpus once,
+cached — acceptable because indexing is offline and query latency is one
+forward pass. If the HF Space were too slow I'd ship the ONNX/int8 export or
+fall back to e5-small, and I'd decide it with the retrieval metrics, not by feel.
+
+**17. FAISS flat vs HNSW vs a vector database?**
+Flat is exact brute force: 2.4k × 1024 is ~2.5M multiply-adds per query, well
+under a millisecond. HNSW or IVF make sense past ~10⁵–10⁶ vectors, trading a
+little recall for sub-linear latency, and a vector DB (Qdrant, pgvector,
+OpenSearch kNN) when you need persistence, concurrent writers, replication or
+hybrid search in one engine. The interface (`search(query, k, filter)`) is the
+same, so the swap is local. I would not pay operational cost for approximate
+search I can't measure a benefit from.
+
+**18. How do you apply metadata filters in vector search?**
+Pre-filter. FAISS gets an ID selector so the scan only covers eligible chunks
+and the top-k is full. Post-filtering the top-k throws away results and can
+return nothing ("SEBI only" when the top-10 are all RBI). The cost of pre-filter
+on flat search is nil; with HNSW it needs filter-aware traversal or a larger
+`ef`, a known tuning problem in vector DBs.
+
+**19. A bug you found with tests: the embedding cache silently never saved. How?**
+`EmbeddingCache` defines `__len__`, so an *empty* cache is falsy and
+`if cache:` skipped the write — the cache could never become non-empty. The unit
+test "second call must not re-encode" failed; I noticed while a 27-minute
+embedding job was already running, so I killed and restarted it with
+`if cache is not None`. Lessons: never truth-test objects that define `__len__`
+or `__bool__`; and write the resumability test *before* starting the long job.
+
+**20. How would you serve this if the corpus grew 100× (250k chunks)?**
+Embedding: GPU or batch job with the same content-hash cache so only changed
+chunks re-embed. Index: HNSW/IVF-PQ in FAISS or a vector DB (memory: 250k × 1024
+× 4 B = 1 GB flat; int8/PQ cuts 4–32×). Sparse side: OpenSearch instead of the
+in-process BM25. Keep the pre-filter by regulator/doc type to shrink the search
+space, shard by regulator, and keep the reranker's candidate count fixed so
+latency doesn't grow with the corpus.
+
+**21. Explain Reciprocal Rank Fusion and why you chose it over score fusion.**
+Each retriever returns a ranked list; a chunk's fused score is Σ w/(k+rank) over
+the lists it appears in. It needs no score calibration — BM25 scores are
+unbounded and query-dependent, cosine similarities live in a narrow band — and
+k=60 keeps one list's top rank from dominating. Score fusion (normalise, then add)
+can beat RRF when you can tune weights, but normalisation is fragile for queries
+with few matches. I made weights configurable and left the final choice to an
+ablation on the golden set.
+
+**22. Your hybrid retriever scored *worse* than dense-only on your benchmark. What did you do?**
+Looked at the failures instead of tuning blindly. 172 of 196 English→Hindi top-1
+"misses" were English chunks on the same topic that BM25 promoted — KYC
+directions, the exchange-of-notes circular — which are legitimate sources, but my
+benchmark's gold was only the Hindi FAQ twin. So the metric was too narrow to
+judge hybrid; it *is* valid for the claim "BM25 cannot cross languages and dense
+can" (0.01 vs 0.88 hit@1). I wrote that into DECISIONS, kept equal-weight RRF as
+the default, and deferred the weight decision to the golden-set ablation, where
+every legitimate source is labelled. I also found a tie-break flaw — equal RRF
+scores went to BM25 first — and changed it so the stronger retriever wins ties.
+
+**23. How do you evaluate retrieval separately from generation, and why?**
+Retrieval metrics (hit@k, recall@k, MRR at the *page* level) need no LLM, are
+deterministic and free, and localise failures: if the gold page isn't in the top
+10, no prompt can fix the answer; if it is but the answer is wrong, the problem
+is generation or ranking. The eval harness scores `(doc, page-overlap)` because
+that's what a citation claims.
+
+**24. How would you create evaluation data without hand-labelling hundreds of questions?**
+Exploit structure: the bilingual FAQ twins give 392 cross-lingual cases with
+exact gold for free. For the golden set I'd combine LLM-generated questions from
+sampled chunks (checked by a second pass and by me), hand-written multi-hop and
+unanswerable questions, and always validate gold pages against the parsed text.
+Caveat to state: generated questions leak wording from the chunk, which
+flatters BM25 — so I also keep the paraphrased and cross-lingual slices.

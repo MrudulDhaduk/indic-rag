@@ -159,3 +159,9 @@ def test_empty_index_is_safe():
 def test_rarer_terms_have_higher_idf():
     idx = BM25Index([mk(0, "rare common"), mk(1, "common"), mk(2, "common")])
     assert idx.idf("rare") > idx.idf("common") > 0
+
+
+def test_exclude_filter_hides_documents(index):
+    assert index.search("aadhaar", flt=ChunkFilter.of(exclude_doc_ids=["d1"])) == []
+    hits = index.search("aadhaar", flt=ChunkFilter.of(exclude_doc_ids=["d3"]))
+    assert [h.chunk_id for h in hits] == ["d1:0001"]

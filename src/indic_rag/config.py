@@ -36,6 +36,9 @@ class Settings(BaseSettings):
 
     # --- models (local, open source) --------------------------------------
     embedding_model: str = "BAAI/bge-m3"
+    embedding_batch_size: int = 16
+    embedding_max_seq_length: int = 512
+    models_dir: Path = Path("models")  # Hugging Face weights are cached here (git-ignored)
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
 
     # --- retrieval ---------------------------------------------------------

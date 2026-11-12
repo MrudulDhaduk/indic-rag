@@ -211,3 +211,17 @@ def test_real_corpus_invariants_if_chunks_are_built():
         assert c.n_chars <= ChunkConfig().max_chars + 5 and c.n_chars >= 20
     assert len({c.chunk_id for c in chunks}) == len(chunks)
     assert {c.language for c in chunks} == {"en", "hi"}
+
+
+def test_faq_markers_survive_ocr_damage():
+    assert _faq_number("प्रश् न 1. ऑटोमेटेड टेलर मशीन क्या है?", None) == 1  # stray space
+    assert _faq_number("प्रशन 10. ऑन-अस और ऑफ-अस लेनदेन क्या है?", 9) == 10  # lost conjunct
+    long_fused = "22. क्या शिकायत की कोई सीमा है " + "उत्तर शब्द " * 30  # '?' lost, Q+A fused
+    assert _faq_number(long_fused, 21) == 22
+    assert _faq_number(long_fused, 5) is None  # not the next number: stay an answer line
+
+
+def test_faq_entry_keeps_its_question_when_a_section_heading_precedes_it():
+    text = "A. Retail CBDC\n1. What is e-rupee?\nAns. Digital cash."
+    (c,) = chunk_document(doc("faq"), pages(text), SMALL)
+    assert c.question == "1. What is e-rupee?" and c.heading_path == ["A. Retail CBDC"]
