@@ -26,6 +26,7 @@ indic-rag chunk         # page-aware chunks with metadata -> data/chunks/
 indic-rag index-bm25    # sparse index -> data/index/
 indic-rag index-dense   # bge-m3 embeddings (CPU, ~27 min once, resumable) -> data/index/dense/
 indic-rag search "Is Aadhaar mandatory for KYC?" --k 3
+indic-rag ask "क्या केवाईसी के लिए आधार संख्या अनिवार्य है?"   # cited answer, or a refusal
 pytest
 ```
 
@@ -44,4 +45,4 @@ pytest
 | … hybrid RRF (see caveat in DECISIONS D13) | 0.281 / 0.445 | same |
 | … interleaved candidates → bge-reranker-v2-m3 (131-case sample): hit@1 / MRR | **0.916 / 0.938** (dense on same sample: 0.885 / 0.924) | `eval/retrieval_xl_rerank_interleave.json` |
 | Reranker top-score gate (dev): unanswerable refused / answerable wrongly refused at 0.5 | 92% / 5.3% | `eval/refusal_calibration_dev.json` |
-
+| End-to-end smoke: unanswerable refused / answerable answered citing a gold doc | 25/25 (20 gate 1, 5 gate 2) / 17/17 | `eval/answer_smoke.json` |

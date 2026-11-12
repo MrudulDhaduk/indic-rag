@@ -3,6 +3,34 @@
 Newest entries first. (When the project is finished, the first line of this
 file becomes `DONE`.)
 
+## 2026-11-12 — Session 3
+- **M10 done.** `indic_rag/answering/`: `AnswerPipeline` (retrieve → gate 1 on top reranker
+  probability ≥ 0.3, skipped for uncalibrated baseline scores → drop sources < 0.05 → numbered
+  fenced prompt → JSON `{answerable, answer}` → gate 2 model abstention → citation validation →
+  `answered` / `refused(reason)` / `error`), `validate.py` (invalid/phantom `[n]` reported and
+  stripped, no-citation refusal, multi-digit numbers absent from cited sources and question
+  flagged — strict mode refuses; advisory weak/uncited sentences), `prompt.py` (sources as
+  untrusted fenced data), `build_pipeline`, `indic-rag ask`. Reviewed and fixed the discarded
+  M9-session draft first (invalid refs were stripped before validation so never reported;
+  gate applied to non-probability scores; list markers/single digits/question numbers
+  falsely flagged; no low-score source filtering).
+- **Live findings:** `gemini-3.5-flash-lite` rejects `thinking_config` (400 INVALID_ARGUMENT —
+  every first live call failed, cleanly, as `status=error`); it ends some Hindi sentences
+  with "。" (normalised). Real 503s were retried transparently.
+- **Smoke run** (`scripts/answer_smoke.py` → `eval/answer_smoke.json`, ~30 LLM calls, cached):
+  25/25 unanswerable refused (20 at gate 1 without an LLM call, 5 near-topic traps — repo rate,
+  current Governor, crypto, MF expense ratios, SBI minimum balance — at gate 2); 17/17
+  answerable FAQ questions answered citing a gold document, 1 advisory warning. Caveats: tiny,
+  and the answerable sample is English-only (Hindi checked by hand: EN↔HI both directions work).
+- 159 tests pass (+slow), ruff clean. Docs: LEARN §9, DECISIONS D16, INTERVIEW_QA Q33–35 and
+  renumbered (two milestones had both used Q7–8; now 35 questions — trim to the best 30 in M16),
+  REBUILD_DRILL #2 spec, ASSUMPTIONS 31–33.
+- **Next:** M11 — tracing: per-request trace (spans: retrieve/rerank/gate/llm/validate, latencies,
+  retrieved ids + scores + per-retriever ranks, prompt/response hashes, tokens, cache hits,
+  status/reason) appended to `data/traces/*.jsonl`; request ids via the existing contextvar;
+  `indic-rag trace <id>`; a `/traces` endpoint comes with the API in M14. `Answer` already
+  carries `timings_ms`, `gate`, `llm` and `retrieved` — reuse them rather than re-measure.
+
 ## 2026-11-12 — Session 2
 - **M4 done.** `indic-rag chunk` → `data/chunks/<doc>.jsonl` (+ `eval/chunk_report.json`):
   2,411 chunks (304 Hindi) from 1,180 pages, median 909 chars, max 1,699, none

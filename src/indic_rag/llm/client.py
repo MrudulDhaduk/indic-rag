@@ -77,24 +77,31 @@ def parse_json_model(text: str, model_cls: type[T]) -> T:
     return model_cls.model_validate_json(_FENCE.sub("", text.strip()))
 
 
-def generate_json(client: LLMClient, request: LLMRequest, model_cls: type[T]) -> T:
+def generate_json_full(client: LLMClient, request: LLMRequest,
+                       model_cls: type[T]) -> tuple[T, list[LLMResponse]]:
     """Ask for JSON matching `model_cls`; on malformed output make ONE repair attempt that
-    shows the model its own output and the validation error, then raise LLMOutputError."""
+    shows the model its own output and the validation error, then raise LLMOutputError.
+    Returns the parsed object and every raw response (for token/latency accounting)."""
     if request.json_schema is None:
         request = LLMRequest(**{**request.__dict__, "json_schema": model_cls.model_json_schema()})
     resp = client.generate(request)
     try:
-        return parse_json_model(resp.text, model_cls)
+        return parse_json_model(resp.text, model_cls), [resp]
     except (ValidationError, json.JSONDecodeError) as first_error:
         repair = LLMRequest(**{**request.__dict__, "tag": f"{request.tag}:repair", "prompt": (
             f"{request.prompt}\n\nYour previous reply was not valid:\n{resp.text[:1500]}\n\n"
             f"Error: {str(first_error)[:400]}\nReply again with ONLY valid JSON.")})
         resp2 = client.generate(repair)
         try:
-            return parse_json_model(resp2.text, model_cls)
+            return parse_json_model(resp2.text, model_cls), [resp, resp2]
         except (ValidationError, json.JSONDecodeError) as second_error:
             raise LLMOutputError(f"model output is not valid {model_cls.__name__} JSON: "
                                  f"{second_error}") from second_error
+
+
+def generate_json(client: LLMClient, request: LLMRequest, model_cls: type[T]) -> T:
+    """`generate_json_full` without the raw responses."""
+    return generate_json_full(client, request, model_cls)[0]
 
 
 def build_llm(settings: Settings, *, backend: str | None = None) -> CachedLLM:

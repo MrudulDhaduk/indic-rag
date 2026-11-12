@@ -35,4 +35,7 @@ Architecture-level trade-offs get a fuller write-up in `docs/DECISIONS.md`.
 | 28 | 2026-11-12 | `eval/unanswerable_dev.jsonl` (25 hand-written questions: 10 off-topic, 15 near-topic, 5 Hindi) is a calibration aid only, to be folded into the M12 golden set. | Enough to see the score gap, too small to tune the final threshold. |
 | 29 | 2026-11-12 | LLM default is `gemini-3.5-flash-lite`, not the brief's example `gemini-2.5-flash`. | 2.5-flash is retired for new keys (404); 3.5-flash-lite was the only free-tier model that was both fast and free of hidden thinking tokens (D15). Setting: `INDIC_RAG_LLM_MODEL`. |
 | 30 | 2026-11-12 | Live LLM calls happen only in `slow` tests, `indic-rag llm-check`, and (from M10) generation/eval runs; the key comes from the environment/.env. | Free-tier quota is small; offline tests use `MockLLM`. |
+| 31 | 2026-11-12 | Gate-1 refusal threshold 0.3 on the top reranker probability; sources below 0.05 are not shown to the LLM; strict citation mode off. | Mid-point of the D14 operating range; final values tuned on the golden set (M13). |
+| 32 | 2026-11-12 | The answer language follows the question's script (Devanagari ≥ 30% → Hindi), overridable per request. | Users expect replies in the language they asked in; the corpus supports both. |
+| 33 | 2026-11-12 | One LLM call per question (plus at most one JSON-repair call); no online self-verification call. | Free-tier quota; faithfulness is measured offline by the M13 judge (D16). |
 

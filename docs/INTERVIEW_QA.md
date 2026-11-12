@@ -76,7 +76,7 @@ PDF page at a time, so this layer can't shift), then check the chunker's page
 span for a chunk straddling a page break, then the citation validator.
 
 ## Chunking
-**7. How did you chunk the documents, and why not fixed-size windows?**
+**9. How did you chunk the documents, and why not fixed-size windows?**
 Regulatory text is hierarchical (Chapter → section → numbered rule) and rules
 are qualified by their neighbours, so I chunk on that structure: paragraphs are
 the atoms, headings flush a chunk and are never left dangling at its end, FAQ
@@ -86,26 +86,26 @@ windows would have cut mid-sentence and mixed unrelated FAQ answers, which hurts
 both precision and citation accuracy. Size was set by inspection (median ~900
 chars) and is a single config object to tune against hit@k in M7.
 
-**8. A rule starts at the bottom of page 17 and ends on page 18. What does your citation say?**
+**10. A rule starts at the bottom of page 17 and ends on page 18. What does your citation say?**
 Paragraphs are joined across page breaks (when the page ends mid-sentence and
 the next starts lowercase/Devanagari, not with a marker), and each atom records
 the pages its characters came from. The chunk therefore has `page_start=17,
 page_end=18` and the answer cites "p. 17–18". When an oversized paragraph is
 split, each sentence gets only the pages it actually touches.
 
-**9. Why prepend the title and section path before embedding but not in what you show the user?**
+**11. Why prepend the title and section path before embedding but not in what you show the user?**
 A chunk reading "No. The customer may submit it later." is meaningless to an
 embedder; with "Master Direction – KYC > Chapter VI > A. CDD for individuals" in
 front it is retrievable. But citations must be verbatim source text, so context
 lives only in `index_text`.
 
-**10. How do you stop numbered list items inside an FAQ answer being treated as new questions?**
+**12. How do you stop numbered list items inside an FAQ answer being treated as new questions?**
 A running-number guard: a bare `N.` line opens an entry only if N follows the
 previous question number (or restarts at 1) *and* the line looks like a question
 (a `?` early on, or short with no final period). Prefixed markers (`Q 8.`,
 `प्रश्न 8.`, `प्र.8.`) are trusted. Covered by `test_chunking.py`.
 
-**11. You found a bug in your own pipeline while chunking. Walk me through it.**
+**13. You found a bug in your own pipeline while chunking. Walk me through it.**
 Reading Hindi chunks I saw "रह रह रहा" and "में में". Counting adjacent repeats
 gave 876 in 30k Hindi words, nearly all function words. Root cause was in the OCR
 merge: a clean text-layer word sitting slightly off its OCR twin counted as
@@ -116,7 +116,7 @@ aggregate metrics (98% word accuracy) hid duplicates because the aligner
 ignores insertions.
 
 ## Retrieval
-**12. Explain BM25 and when it beats embeddings.**
+**14. Explain BM25 and when it beats embeddings.**
 BM25 scores a chunk by summing, over query terms, idf × a saturating function of
 term frequency, normalised by chunk length (k1 controls saturation, b length
 normalisation). It wins when the answer hinges on an exact token — "Form 60",
@@ -125,7 +125,7 @@ smears into "something about forms". It needs no model and is explainable
 (you can print which terms contributed). It loses on paraphrase and across
 languages, which is why this system fuses it with dense retrieval.
 
-**13. How did you handle Hindi in the sparse index?**
+**15. How did you handle Hindi in the sparse index?**
 Whitespace splitting is wrong for Devanagari + punctuation + digits, so the
 tokenizer splits by script, normalises Unicode (nukta, chandrabindu, zero-width
 joiners, Devanagari digits), applies a light Hindi suffix stripper (so
@@ -134,7 +134,7 @@ I demonstrated the limits instead of hiding them: BM25 can't bridge `KYC` and
 `केवाईसी`, and for "cheque truncation system" (English) it can't find the Hindi-only
 FAQ that answers it. That is a measured argument for the dense side.
 
-**14. Why write BM25 yourself instead of using a library or Elasticsearch?**
+**16. Why write BM25 yourself instead of using a library or Elasticsearch?**
 I needed pre-filtering by regulator/language/doc, deterministic tie-breaking, a
 versioned on-disk format that refuses a stale index, and tests on tiny
 fixtures; that's ~100 lines. At this corpus size pure Python is milliseconds.
@@ -142,13 +142,13 @@ Past ~100k chunks I would move to OpenSearch (BM25 + kNN in one engine, shards,
 real analyzers) — the retriever interface (`search(query, k, filter) -> Hit[]`)
 is what the rest of the system depends on, so the swap is local.
 
-**15. Your index was built last week and a document was re-parsed. How do you know it's stale?**
+**17. Your index was built last week and a document was re-parsed. How do you know it's stale?**
 Each index stores a fingerprint (hash of all chunk ids + index texts). Loading
 with the current chunks compares fingerprints and raises `StaleIndexError`;
 the CLI/API refuses to serve a mismatched index rather than returning citations
 that point at text that no longer exists.
 
-**16. Why bge-m3, and how did you decide that on a CPU-only budget?**
+**18. Why bge-m3, and how did you decide that on a CPU-only budget?**
 Requirement: one embedding space for Hindi and English, because the corpus mixes
 both and I want English questions to find Hindi-only answers. Candidates were
 multilingual-e5 (faster, weaker on Hindi/long text), LaBSE (not trained for
@@ -158,7 +158,7 @@ cached — acceptable because indexing is offline and query latency is one
 forward pass. If the HF Space were too slow I'd ship the ONNX/int8 export or
 fall back to e5-small, and I'd decide it with the retrieval metrics, not by feel.
 
-**17. FAISS flat vs HNSW vs a vector database?**
+**19. FAISS flat vs HNSW vs a vector database?**
 Flat is exact brute force: 2.4k × 1024 is ~2.5M multiply-adds per query, well
 under a millisecond. HNSW or IVF make sense past ~10⁵–10⁶ vectors, trading a
 little recall for sub-linear latency, and a vector DB (Qdrant, pgvector,
@@ -167,14 +167,14 @@ hybrid search in one engine. The interface (`search(query, k, filter)`) is the
 same, so the swap is local. I would not pay operational cost for approximate
 search I can't measure a benefit from.
 
-**18. How do you apply metadata filters in vector search?**
+**20. How do you apply metadata filters in vector search?**
 Pre-filter. FAISS gets an ID selector so the scan only covers eligible chunks
 and the top-k is full. Post-filtering the top-k throws away results and can
 return nothing ("SEBI only" when the top-10 are all RBI). The cost of pre-filter
 on flat search is nil; with HNSW it needs filter-aware traversal or a larger
 `ef`, a known tuning problem in vector DBs.
 
-**19. A bug you found with tests: the embedding cache silently never saved. How?**
+**21. A bug you found with tests: the embedding cache silently never saved. How?**
 `EmbeddingCache` defines `__len__`, so an *empty* cache is falsy and
 `if cache:` skipped the write — the cache could never become non-empty. The unit
 test "second call must not re-encode" failed; I noticed while a 27-minute
@@ -182,7 +182,7 @@ embedding job was already running, so I killed and restarted it with
 `if cache is not None`. Lessons: never truth-test objects that define `__len__`
 or `__bool__`; and write the resumability test *before* starting the long job.
 
-**20. How would you serve this if the corpus grew 100× (250k chunks)?**
+**22. How would you serve this if the corpus grew 100× (250k chunks)?**
 Embedding: GPU or batch job with the same content-hash cache so only changed
 chunks re-embed. Index: HNSW/IVF-PQ in FAISS or a vector DB (memory: 250k × 1024
 × 4 B = 1 GB flat; int8/PQ cuts 4–32×). Sparse side: OpenSearch instead of the
@@ -190,7 +190,7 @@ in-process BM25. Keep the pre-filter by regulator/doc type to shrink the search
 space, shard by regulator, and keep the reranker's candidate count fixed so
 latency doesn't grow with the corpus.
 
-**21. Explain Reciprocal Rank Fusion and why you chose it over score fusion.**
+**23. Explain Reciprocal Rank Fusion and why you chose it over score fusion.**
 Each retriever returns a ranked list; a chunk's fused score is Σ w/(k+rank) over
 the lists it appears in. It needs no score calibration — BM25 scores are
 unbounded and query-dependent, cosine similarities live in a narrow band — and
@@ -199,7 +199,7 @@ can beat RRF when you can tune weights, but normalisation is fragile for queries
 with few matches. I made weights configurable and left the final choice to an
 ablation on the golden set.
 
-**22. Your hybrid retriever scored *worse* than dense-only on your benchmark. What did you do?**
+**24. Your hybrid retriever scored *worse* than dense-only on your benchmark. What did you do?**
 Looked at the failures instead of tuning blindly. 172 of 196 English→Hindi top-1
 "misses" were English chunks on the same topic that BM25 promoted — KYC
 directions, the exchange-of-notes circular — which are legitimate sources, but my
@@ -210,14 +210,14 @@ the default, and deferred the weight decision to the golden-set ablation, where
 every legitimate source is labelled. I also found a tie-break flaw — equal RRF
 scores went to BM25 first — and changed it so the stronger retriever wins ties.
 
-**23. How do you evaluate retrieval separately from generation, and why?**
+**25. How do you evaluate retrieval separately from generation, and why?**
 Retrieval metrics (hit@k, recall@k, MRR at the *page* level) need no LLM, are
 deterministic and free, and localise failures: if the gold page isn't in the top
 10, no prompt can fix the answer; if it is but the answer is wrong, the problem
 is generation or ranking. The eval harness scores `(doc, page-overlap)` because
 that's what a citation claims.
 
-**24. How would you create evaluation data without hand-labelling hundreds of questions?**
+**26. How would you create evaluation data without hand-labelling hundreds of questions?**
 Exploit structure: the bilingual FAQ twins give 392 cross-lingual cases with
 exact gold for free. For the golden set I'd combine LLM-generated questions from
 sampled chunks (checked by a second pass and by me), hand-written multi-hop and
@@ -225,7 +225,7 @@ unanswerable questions, and always validate gold pages against the parsed text.
 Caveat to state: generated questions leak wording from the chunk, which
 flatters BM25 — so I also keep the paraphrased and cross-lingual slices.
 
-**25. Why a cross-encoder reranker, and what does it cost?**
+**27. Why a cross-encoder reranker, and what does it cost?**
 The dense retriever compares two independently computed vectors; a cross-encoder
 attends over query and passage jointly, so it can tell "Aadhaar is not mandatory"
 from "Aadhaar is mandatory for subsidies" — the kind of distinction regulatory
@@ -234,7 +234,7 @@ questions turn on. The price is one forward pass per pair: 0.5 s per candidate o
 cached by (model, query, passage), and the window size is a config knob I'd tune
 against latency SLOs and retrieval metrics.
 
-**26. Your reranker made things worse at first (0.82 vs dense 0.89). What happened?**
+**28. Your reranker made things worse at first (0.82 vs dense 0.89). What happened?**
 The reranker was fine: it scored 0.817 when its window only contained the gold
 chunk 0.824 of the time — it ordered what it was given nearly perfectly. The
 bottleneck was the *window*: RRF let a noisy BM25 list crowd out good dense hits.
@@ -243,7 +243,7 @@ Round-robin interleaving gives each retriever guaranteed slots (window recall
 measure window recall before blaming the reranker; in a two-stage system the
 first stage's recall is the ceiling.
 
-**27. How do you decide when the system should refuse to answer?**
+**29. How do you decide when the system should refuse to answer?**
 Two stages. (1) A retrieval-confidence gate on the top reranker probability —
 on my dev data, off-topic questions score ≈0.001 and answerable ones 0.99, so a
 threshold of 0.2–0.5 refuses 80–92% of unanswerable queries at 3–5% false
@@ -253,7 +253,7 @@ validation. Near-topic traps ("Who is the current RBI Governor?" scored 0.82)
 get through stage 1, which is why stage 2 exists. The threshold is tuned on the
 golden set to hit a stated false-refusal budget, not picked by feel.
 
-**28. The reranker adds 5 s of CPU latency. How would you cut it?**
+**30. The reranker adds 5 s of CPU latency. How would you cut it?**
 In order of cheapness: shrink the window (the metrics say how far), cache pair
 scores, run int8/ONNX quantised inference (~2×), batch by length, switch to a
 smaller multilingual cross-encoder (~4×) and re-measure, or move reranking to a
@@ -262,7 +262,7 @@ confident (e.g. dense top-1 ≫ top-2) — a latency/quality trade-off I'd only 
 if the golden-set numbers show no loss.
 
 ## LLM engineering
-**29. How do you make LLM calls reliable and cheap on a free tier?**
+**31. How do you make LLM calls reliable and cheap on a free tier?**
 Four layers in `indic_rag/llm`: a content-addressed disk cache (every distinct
 request hits the API once, ever — evaluation reruns are free and bit-identical at
 temperature 0); a sliding-window rate limiter that cache hits bypass; retry with
@@ -273,7 +273,7 @@ different models. Failures are typed (`LLMRateLimitError`, `LLMOutputError`) so
 callers decide what to do — the API returns a 503 with a message, the evaluator
 records the item as errored rather than aborting.
 
-**30. The brief said gemini-2.5-flash; it returned 404. What did you do?**
+**32. The brief said gemini-2.5-flash; it returned 404. What did you do?**
 Read the error (the model is retired for new users), listed the models the key can
 use, and measured latency and behaviour per candidate rather than taking the
 suggested replacement on faith: 3.8-flash took 153 s for "OK", 3.5-flash burns
@@ -281,3 +281,33 @@ tokens on hidden thinking and hits `MAX_TOKENS`, 3.5-flash-lite answered in ~1 s
 I made the model a setting, documented the measurement (D15), and added a
 `truncated` flag so thinking-token truncation is detectable instead of silently
 producing half answers.
+
+## Answering
+**33. Walk me through what happens between a question and a cited answer.**
+Retrieve (hybrid candidates → cross-encoder rerank). Gate 1: if the best reranker
+probability is under 0.3 we refuse without calling the LLM. Otherwise the top sources
+(minus any the reranker scored < 0.05) go into a prompt as numbered, fenced
+`<source>` blocks with title, regulator and page span; the model must reply with JSON
+`{answerable, answer}` and cite every sentence `[n]`. Gate 2: `answerable=false` → refuse.
+Then deterministic validation: phantom `[n]` are stripped and reported, an answer with
+no valid citation is refused, and multi-digit numbers not present in the cited sources
+are flagged. The response carries status, refusal reason, citations with page numbers
+and URLs, all retrieved passages, gate diagnostics, warnings and timings.
+
+**34. How do you know your citations are right, and what can't you catch?**
+Cheap checks run on every answer: the cited source must exist, each sentence's content
+words should mostly appear in the passage it cites (same script only), and every amount,
+date or section number must appear in a cited passage. Those catch phantom citations and
+wrong numbers — the costliest errors in regulation — at zero model cost. They can't catch
+a fluent paraphrase that inverts meaning ("not mandatory" → "mandatory"), so the offline
+evaluation adds an LLM-judge faithfulness score; I'd also log the advisory flags in
+production and review the flagged answers.
+
+**35. What stops a malicious document from hijacking the answer (prompt injection)?**
+Defence in depth, not a promise: sources are fenced and the system prompt declares them
+untrusted data; a document can't close its own fence; and the output is validated
+independently of the model's claims — a citation to a source that wasn't shown is
+stripped and an answer with no valid citation is refused. The residual risk is a
+poisoned document that is itself retrieved and cited; the mitigation there is corpus
+provenance (only official RBI/SEBI URLs with pinned sha256 in the manifest).
+

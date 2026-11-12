@@ -221,3 +221,30 @@ Format: **choice** — alternatives considered — why. Newest last.
 - **Known limits:** token counts are approximate for thinking models; the cache has no
   TTL/eviction (fine for an eval harness, not for a long-running service); the SDK's own
   internal retries are not disabled, so very bad outages can exceed `timeout × retries`.
+
+## D16. Two-stage refusal + deterministic citation validation (M10)
+- **Alternatives:** single-stage (prompt-only abstention, or score threshold only);
+  an LLM self-check pass ("is this answer supported?") on every answer; NLI model
+  for entailment per sentence; asking the model for quoted evidence spans.
+- **Why:** gate 1 is free, deterministic and removes off-topic traffic before any LLM
+  call (also saving free-tier quota); gate 2 handles plausible-but-unsupported questions
+  that only a reader can judge. A second LLM verification call per answer would double
+  cost/latency on the free tier — that judgement is done offline by the M13 judge
+  instead. Deterministic validation catches the failures that matter most in
+  regulation (phantom citations, wrong numbers) with zero model calls.
+- **Thresholds:** gate 1 = 0.3 (between the 0.2 and 0.5 operating points in D14:
+  ~80–92% of unanswerable refused at 3–5% false refusals on hard cross-lingual queries);
+  sources below 0.05 reranker probability are not shown to the model. Both to be
+  re-tuned on the golden set.
+- **Smoke result (`eval/answer_smoke.json`, gemini-3.5-flash-lite):** 25/25 unanswerable
+  refused (20 gate 1, 5 gate 2); 17/17 answerable FAQ questions answered, all citing a
+  gold document, 1 with an advisory warning. Small and English-only on the answerable
+  side — the golden set decides.
+- **Strict mode off by default:** the number check has false positives (an answer that
+  computes "₹2 lakh" from "₹1 lakh × 2", or writes a year range). It is reported on every
+  answer and counted in the eval; `INDIC_RAG_STRICT_CITATIONS=true` converts it to a refusal.
+- **Model quirks handled:** `gemini-3.5-flash-lite` rejects `thinking_config` (400), so the
+  answer request sets none; it sometimes ends Hindi sentences with "。", normalised to "।".
+- **Known limits:** lexical support cannot catch a paraphrase that flips meaning ("not
+  mandatory" → "mandatory" keeps most words) — the M13 faithfulness judge measures that;
+  single-digit numbers are not checked; no conversation memory (each question stands alone).

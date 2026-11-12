@@ -52,7 +52,11 @@ class Settings(BaseSettings):
     bm25_top_k: int = 30
     dense_top_k: int = 30
     rrf_k: int = 60
-    rerank_top_n: int = 6
+    rerank_top_n: int = 6  # sources shown to the LLM
+    # --- answering (M10) ---
+    refusal_threshold: float = 0.3  # gate 1: min top reranker probability (D14, D16)
+    min_source_score: float = 0.05  # drop reranked sources below this before prompting
+    strict_citations: bool = False  # True: numbers absent from cited sources => refuse
 
     # --- logging -----------------------------------------------------------
     log_level: str = "INFO"

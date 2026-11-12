@@ -23,7 +23,7 @@ work is committed and pushed to `build`.
       candidates; latency budget + score calibration for refusal.
 - [x] **M9 — LLM client.** google-genai wrapper: disk cache for every call,
       retry with exponential backoff on 429/5xx, rate limiter, mock backend.
-- [ ] **M10 — Grounded answering.** Prompt with numbered sources, page-level
+- [x] **M10 — Grounded answering.** Prompt with numbered sources, page-level
       citations, citation validation, two-stage refusal (retrieval score
       gate + model abstention), Hindi/English answer language.
 - [ ] **M11 — Tracing.** Per-request trace (stage spans, latencies, retrieved

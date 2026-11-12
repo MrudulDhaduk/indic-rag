@@ -207,6 +207,42 @@ def eval_retrieval(
         typer.echo(f"\nreport -> {out}")
 
 
+@app.command()
+def ask(
+    question: str = typer.Argument(..., help="Question in English or Hindi."),
+    mode: str = typer.Option("rerank", help="Retriever: bm25 | dense | hybrid | rerank."),
+    regulator: str = typer.Option("", help="Restrict to RBI or SEBI."),
+    as_json: bool = typer.Option(False, "--json", help="Print the full Answer as JSON."),
+) -> None:
+    """Answer a question from the corpus with page-level citations (or refuse)."""
+    from indic_rag.answering import build_pipeline
+    from indic_rag.llm import LLMUnavailableError
+    from indic_rag.retrieval import ChunkFilter
+
+    settings = get_settings()
+    try:
+        pipeline = build_pipeline(settings, mode=mode)
+    except LLMUnavailableError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=2) from exc
+    flt = ChunkFilter.of(regulators=[regulator]) if regulator else None
+    ans = pipeline.answer(question, flt=flt)
+    if as_json:
+        typer.echo(ans.model_dump_json(indent=2))
+        return
+    typer.echo(f"[{ans.status}{' / ' + ans.refusal_reason if ans.refusal_reason else ''}] "
+               f"top_score={ans.top_score:.3f}\n\n{ans.answer}\n")
+    for c in ans.citations:
+        pages = f"p. {c.page_start}" if c.page_start == c.page_end else (
+            f"pp. {c.page_start}-{c.page_end}")
+        typer.echo(f"  [{c.n}] {c.title} ({c.regulator}), {pages}  <{c.source_url}>")
+    for w in ans.warnings:
+        typer.echo(f"  warning: {w}")
+    if ans.error:
+        typer.echo(f"  error: {ans.error}", err=True)
+        raise typer.Exit(code=1)
+
+
 @app.command("llm-check")
 def llm_check(prompt: str = typer.Argument("Reply with exactly: OK")) -> None:
     """Send one tiny prompt through the cached LLM client (verifies key, model, cache)."""

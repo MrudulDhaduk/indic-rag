@@ -20,5 +20,20 @@ each component exists.
    - *Be ready to explain:* why ranks and not scores (BM25 is unbounded, cosine is −1..1);
      what `k` does; when you would weight the lists; why fusion beats either list on
      the cross-lingual benchmark (numbers in README).
-2. **Grounded answer + citation validation + refusal gate** (M10) — _spec pending_
+2. **Grounded answer + citation validation + refusal gate** (M10)
+   - *Write from a blank file:* `answer(question) -> Answer` given a `retriever.search(q, k)`
+     returning hits with reranker probabilities, and an `llm.generate(prompt) -> str`.
+   - *Spec:* refuse with reason `low_retrieval_confidence` (no LLM call) if the top score
+     < 0.3; build a prompt of numbered fenced sources (title, page span, text); parse JSON
+     `{answerable, answer}`; `answerable=false` → `model_abstained`; extract `[n]`, `[n, m]`,
+     `[n][m]` markers; drop ones outside 1..N; no valid marker left → `no_valid_citation`;
+     report multi-digit numbers (normalise `1,00,000`→`100000`, Devanagari digits) that occur
+     in no *cited* source and not in the question; answer language = question script.
+   - *Edge cases:* empty question; no hits; LLM raises → `status="error"` not an exception;
+     invalid JSON → one repair attempt; a source containing `</source>`; numbered list
+     markers ("1.") are not numeric claims.
+   - *Check yourself against:* `tests/test_answering.py` (21 tests, incl. prompt injection
+     and strict mode).
+   - *Be ready to explain:* why two gates (D16 numbers: 20/25 vs 5/25), why gate 1 is
+     skipped for uncalibrated baseline scores, what lexical validation cannot catch.
 3. **A RAGAS-style faithfulness metric with an LLM judge** (M13) — _spec pending_
