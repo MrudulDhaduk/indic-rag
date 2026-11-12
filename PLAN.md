@@ -6,7 +6,7 @@ work is committed and pushed to `build`.
 - [x] **M1 — Scaffold.** pyproject, `src/indic_rag` package, typed settings,
       structured logging, CLI skeleton, pytest + ruff, GitHub Actions CI,
       `.gitignore`/`.env.example`, docs skeletons.
-- [ ] **M2 — Corpus.** `data/manifest.json` of ~30–40 public RBI/SEBI documents
+- [x] **M2 — Corpus.** `data/manifest.json` of ~30–40 public RBI/SEBI documents
       (≥5 Hindi), polite downloader with retries, checksums, resumability.
 - [ ] **M3 — Parsing.** Page-level PDF text extraction (PyMuPDF), cleaning
       (headers/footers, hyphenation, Unicode/Devanagari normalisation),

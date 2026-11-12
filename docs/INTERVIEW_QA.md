@@ -20,3 +20,22 @@ copied into threads started via `asyncio.to_thread`, so concurrent requests
 don't bleed into each other the way a module global would.
 
 _(Questions 3–30 are added with the milestones they depend on.)_
+
+## Ingestion
+**3. How do you make document ingestion reliable against flaky government websites?**
+Three layers in `corpus/download.py`: (1) classify errors — retry transport
+errors, 429 and 5xx with exponential backoff + jitter, fail fast on 404;
+(2) validate content, not status — the body must start with `%PDF-`, because
+these sites return HTML "access denied" pages with HTTP 200; (3) make runs
+idempotent — write to `*.part` then atomically rename, skip files whose sha256
+matches the manifest. One bad document yields a `failed` result and a non-zero
+exit code but never aborts the batch.
+
+**4. A regulator silently replaces a PDF. What happens to your system?**
+The manifest pins a sha256 per document. On the next download the status is
+`changed` and a warning is logged. Downstream, that document's chunks must be
+re-parsed and re-embedded (the index build is keyed by doc id + sha), and any
+golden-set questions pointing at that document need their gold pages
+re-validated, since page numbers can shift. In production I'd keep old
+versions (regulatory answers are time-sensitive: "what was the rule in March?")
+and add `effective_from/until` metadata.

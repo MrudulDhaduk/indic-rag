@@ -33,5 +33,29 @@ def info() -> None:
         typer.echo(f"  {key}: {value}")
 
 
+@app.command()
+def download(
+    force: bool = typer.Option(False, help="Re-download even if the file is on disk."),
+    delay: float = typer.Option(1.0, help="Seconds to wait between requests."),
+) -> None:
+    """Download the corpus PDFs listed in the manifest and record their checksums."""
+    from indic_rag.corpus.download import download_corpus
+    from indic_rag.corpus.manifest import load_manifest, save_manifest
+
+    settings = get_settings()
+    manifest = load_manifest(settings.manifest_path)
+    results = download_corpus(manifest, settings.raw_dir, force=force, delay_s=delay)
+    save_manifest(manifest, settings.manifest_path)
+    counts: dict[str, int] = {}
+    for r in results:
+        counts[r.status] = counts.get(r.status, 0) + 1
+    typer.echo(f"{len(results)} documents: {counts}")
+    failed = [r for r in results if r.status == "failed"]
+    for r in failed:
+        typer.echo(f"  FAILED {r.doc_id}: {r.detail}", err=True)
+    if failed:
+        raise typer.Exit(code=1)
+
+
 if __name__ == "__main__":
     app()

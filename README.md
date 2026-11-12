@@ -19,5 +19,6 @@ python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 cp .env.example .env        # add LLM_API_KEY (Gemini, free tier) — optional
 indic-rag info
+indic-rag download      # fetch the 37 public PDFs listed in data/manifest.json (see docs/CORPUS.md)
 pytest
 ```
