@@ -62,10 +62,18 @@ file becomes `DONE`.)
   0.009; threshold 0.5 refuses 92% of unanswerable, wrongly refuses 5.3% of answerable;
   near-topic traps (Governor 0.82, repo rate 0.52) need the LLM-abstention stage (M10).
   Tests: 117 pass (+3 slow), ruff clean. Docs: LEARN §7, DECISIONS D14, Q25–28, A26–28.
-- **Next:** M9 — LLM client (`google-genai`, gemini-2.5-flash): disk cache for every call,
-  retry/backoff on 429/5xx, rate limiter (8 req/min default), mock backend for tests,
-  structured output helpers. `LLM_API_KEY` is already in the container env; never print it.
-  Live calls only in `slow` tests and tiny smoke runs (free-tier quota).
+- **M9 done.** `indic_rag/llm/`: `CachedLLM` (disk cache → rate limiter → backend),
+  `GeminiClient` (google-genai; retries 408/425/429/5xx/timeouts with backoff+jitter and
+  honours `retryDelay`; fails fast on 4xx; hard timeout; `truncated` flag for thinking-token
+  `MAX_TOKENS`), `MockLLM`, `generate_json` (schema → validate → one repair), `build_llm`,
+  `indic-rag llm-check`. **Model finding:** the brief's `gemini-2.5-flash` now 404s for new
+  keys; measured alternatives (D15) and chose `gemini-3.5-flash-lite` (≈1 s, no hidden
+  thinking; once 37 s — free-tier latency is erratic, hence timeouts + cache). Live smoke
+  test passes (1 call). 22 new tests in `tests/test_llm.py`; 139 tests pass in total (+4 slow).
+- **Next:** M10 — grounded answering: prompt with numbered sources, page-level citations,
+  citation validation (every `[n]` must exist and the cited chunk must support the claim
+  lexically), two-stage refusal (reranker score gate from D14 + model abstention), Hindi/
+  English answer language following the question. Offline tests with `MockLLM`.
 
 ## 2026-11-12 — Session 1
 - Created PLAN.md (16 milestones), ASSUMPTIONS.md,

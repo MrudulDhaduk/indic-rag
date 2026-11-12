@@ -207,5 +207,22 @@ def eval_retrieval(
         typer.echo(f"\nreport -> {out}")
 
 
+@app.command("llm-check")
+def llm_check(prompt: str = typer.Argument("Reply with exactly: OK")) -> None:
+    """Send one tiny prompt through the cached LLM client (verifies key, model, cache)."""
+    from indic_rag.llm import LLMError, LLMRequest, build_llm
+
+    settings = get_settings()
+    try:
+        llm = build_llm(settings)
+        resp = llm.generate(LLMRequest(prompt=prompt, max_output_tokens=60, tag="llm-check"))
+    except LLMError as exc:
+        typer.echo(f"LLM error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"{resp.model}: {resp.text.strip()!r} cached={resp.cached} "
+               f"latency={resp.latency_ms:.0f}ms "
+               f"tokens={resp.prompt_tokens}+{resp.completion_tokens}")
+
+
 if __name__ == "__main__":
     app()

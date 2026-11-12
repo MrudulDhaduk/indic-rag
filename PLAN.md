@@ -21,7 +21,7 @@ work is committed and pushed to `build`.
       metadata filters, retrieval-only metrics harness (hit@k, MRR).
 - [x] **M8 — Reranker.** Local cross-encoder (bge-reranker) over fused
       candidates; latency budget + score calibration for refusal.
-- [ ] **M9 — LLM client.** google-genai wrapper: disk cache for every call,
+- [x] **M9 — LLM client.** google-genai wrapper: disk cache for every call,
       retry with exponential backoff on 429/5xx, rate limiter, mock backend.
 - [ ] **M10 — Grounded answering.** Prompt with numbered sources, page-level
       citations, citation validation, two-stage refusal (retrieval score

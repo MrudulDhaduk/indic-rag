@@ -87,3 +87,15 @@ read the code right after the idea. Sections are added as milestones land.
 | Reranker probabilities are usable scores | sigmoid(logit) separates clearly: median 0.994 for answerable queries vs 0.009 for unanswerable. Unlike cosine or BM25, the number means something across queries — the basis of a retrieval-confidence gate. | `scripts/calibrate_refusal.py` |
 | Threshold = a precision/recall trade-off, measured | At 0.5: 92% of unanswerable queries are refused, 5.3% of (hard, cross-lingual) answerable ones are wrongly refused. Near-topic questions ("current Governor?", "repo rate?") still score 0.5–0.8 → need the second, model-abstention stage. | `eval/refusal_calibration_dev.json` |
 | Why two-stage refusal | Stage 1 (score gate) is cheap and catches off-topic queries before spending an LLM call; stage 2 (the LLM may answer "not in the sources") catches plausible-but-unsupported questions. Neither alone is enough. | M10 |
+
+## 8. The LLM client: cache, retry, rate limit, mock (M9)
+| Concept | What to understand | File |
+|---|---|---|
+| Layering: cache → limiter → backend | A cache hit costs nothing and never touches the rate limiter; only real calls wait for a slot. The app talks to `CachedLLM`; Gemini, the mock, or any future provider sits behind a 1-method protocol. | `src/indic_rag/llm/client.py` |
+| Content-addressed disk cache | Key = sha256(model, system, prompt, temperature, max tokens, schema, thinking budget, version); `tag` is deliberately excluded. One readable JSON file per call, atomic writes, corrupt files are misses. Truncated or empty replies are never cached. | `llm/cache.py` |
+| Retry policy | Retry only what a retry can fix: 408/425/429/5xx, timeouts, transport errors. Exponential backoff with jitter, and a 429's server `retryDelay` is honoured. 400/401/403/404 fail immediately. Exhausted 429 → `LLMRateLimitError`. | `llm/gemini.py` |
+| Hard timeouts | The same trivial prompt took 1 s, 52 s and 153 s on different free-tier models, and 37 s once on the chosen one. Without a per-request timeout one call can stall a whole evaluation. | `GeminiClient(timeout_s=…)` |
+| Thinking models eat the output budget | Gemini counts hidden "thought" tokens inside `max_output_tokens`; a short limit yields `MAX_TOKENS` with partial text. `LLMResponse.truncated` makes it detectable; `thinking_budget` can switch it off where supported. | `LLMResponse`, `LLMRequest` |
+| Sliding-window rate limiter | At most N requests in any 60 s window, with an injectable clock so tests don't sleep. | `llm/ratelimit.py` |
+| Structured output with one repair | Ask for JSON (schema from a pydantic model), validate, and on failure re-prompt once with the model's own bad output and the error; then fail loudly (`LLMOutputError`). | `generate_json` |
+| Secrets hygiene | Key is a `SecretStr`, never logged, not in `repr`; a test asserts it. `.env` is git-ignored. | `config.py`, `tests/test_llm.py` |

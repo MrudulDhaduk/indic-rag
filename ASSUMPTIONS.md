@@ -33,4 +33,6 @@ Architecture-level trade-offs get a fuller write-up in `docs/DECISIONS.md`.
 | 26 | 2026-11-12 | The reranker window is 10 candidates built by round-robin interleaving of dense and BM25 lists; the standalone "hybrid" mode stays RRF. | Window recall 0.98 vs 0.82 for RRF at the same size (D14); 10 pairs ≈ 5 s cold on CPU. |
 | 27 | 2026-11-12 | Reranker scores are cached by (model, query, passage) in `data/cache/rerank_scores.sqlite`. | Deterministic and expensive; evaluations re-run often. |
 | 28 | 2026-11-12 | `eval/unanswerable_dev.jsonl` (25 hand-written questions: 10 off-topic, 15 near-topic, 5 Hindi) is a calibration aid only, to be folded into the M12 golden set. | Enough to see the score gap, too small to tune the final threshold. |
+| 29 | 2026-11-12 | LLM default is `gemini-3.5-flash-lite`, not the brief's example `gemini-2.5-flash`. | 2.5-flash is retired for new keys (404); 3.5-flash-lite was the only free-tier model that was both fast and free of hidden thinking tokens (D15). Setting: `INDIC_RAG_LLM_MODEL`. |
+| 30 | 2026-11-12 | Live LLM calls happen only in `slow` tests, `indic-rag llm-check`, and (from M10) generation/eval runs; the key comes from the environment/.env. | Free-tier quota is small; offline tests use `MockLLM`. |
 

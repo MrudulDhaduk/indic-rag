@@ -30,7 +30,11 @@ class Settings(BaseSettings):
         default=None,
         validation_alias=AliasChoices("LLM_API_KEY", "INDIC_RAG_LLM_API_KEY"),
     )
-    llm_model: str = "gemini-2.5-flash"
+    # gemini-2.5-flash is retired for new keys; 3.5-flash-lite answered in ~1 s while other
+    # free-tier models took 50-150 s (docs/DECISIONS.md D15).
+    llm_model: str = "gemini-3.5-flash-lite"
+    llm_backend: str = "gemini"  # "gemini" | "mock" (offline)
+    llm_timeout_s: float = 60.0
     llm_max_retries: int = 6
     llm_requests_per_minute: int = 8  # stay under the free-tier RPM limit
 

@@ -201,3 +201,23 @@ Format: **choice** — alternatives considered — why. Newest last.
 - **Known limits:** no calibration across languages yet (Hindi vs English score
   distributions may differ); near-topic unanswerable questions score up to 0.82
   (Governor, repo rate) so a score gate alone is insufficient.
+
+## D15. Gemini via google-genai, default `gemini-3.5-flash-lite`, cache everything (M9)
+- **Alternatives:** the brief's `gemini-2.5-flash` (now returns 404 "no longer available
+  to new users"); `gemini-3.8-flash` (recommended by the error message); OpenAI and other paid
+  APIs (paid, not allowed by the brief); a local LLM (no GPU).
+- **Measured on this key, same trivial prompt:** 3.5-flash-lite 0.7–1.0 s (once 37 s);
+  3.5-flash 1.7 s but 188 hidden thinking tokens; 3.1-flash-lite 52 s; 3.8-flash 153 s;
+  2.5-flash-lite 404. Latency on the free tier is clearly queue-dependent, so the
+  client has a hard timeout, retries and a disk cache, and the model is a setting.
+- **Chosen:** `gemini-3.5-flash-lite` — fastest, no hidden thinking, adequate for
+  grounded extractive answers and a yes/no judge. Quality is the trade-off; M13 will
+  measure answer faithfulness, and if the judge proves too lenient the
+  judge/answer model can be split with `INDIC_RAG_LLM_MODEL` per run.
+- **Rate limit:** 8 requests/min default (below the usual free-tier RPM); a 100-question
+  evaluation with one answer + one judge call per question ≈ 25 min cold, free when cached.
+- **Determinism:** temperature 0 and cached outputs make evaluation reruns identical;
+  cache entries are keyed on every input that can change the output.
+- **Known limits:** token counts are approximate for thinking models; the cache has no
+  TTL/eviction (fine for an eval harness, not for a long-running service); the SDK's own
+  internal retries are not disabled, so very bad outages can exceed `timeout × retries`.

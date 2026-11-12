@@ -260,3 +260,24 @@ smaller multilingual cross-encoder (~4×) and re-measure, or move reranking to a
 GPU/serverless endpoint. And skip it when the first stage is already
 confident (e.g. dense top-1 ≫ top-2) — a latency/quality trade-off I'd only adopt
 if the golden-set numbers show no loss.
+
+## LLM engineering
+**29. How do you make LLM calls reliable and cheap on a free tier?**
+Four layers in `indic_rag/llm`: a content-addressed disk cache (every distinct
+request hits the API once, ever — evaluation reruns are free and bit-identical at
+temperature 0); a sliding-window rate limiter that cache hits bypass; retry with
+exponential backoff and jitter on exactly the retryable errors (429/5xx/timeouts),
+honouring the server's `retryDelay`, and fast failure on 4xx; and a hard timeout
+per request, because I measured the same prompt taking 1 s, 52 s and 153 s on
+different models. Failures are typed (`LLMRateLimitError`, `LLMOutputError`) so
+callers decide what to do — the API returns a 503 with a message, the evaluator
+records the item as errored rather than aborting.
+
+**30. The brief said gemini-2.5-flash; it returned 404. What did you do?**
+Read the error (the model is retired for new users), listed the models the key can
+use, and measured latency and behaviour per candidate rather than taking the
+suggested replacement on faith: 3.8-flash took 153 s for "OK", 3.5-flash burns
+tokens on hidden thinking and hits `MAX_TOKENS`, 3.5-flash-lite answered in ~1 s.
+I made the model a setting, documented the measurement (D15), and added a
+`truncated` flag so thinking-token truncation is detectable instead of silently
+producing half answers.
