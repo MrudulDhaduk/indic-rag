@@ -11,7 +11,7 @@ work is committed and pushed to `build`.
 - [x] **M3 — Parsing.** Page-level PDF text extraction (PyMuPDF), cleaning
       (headers/footers, hyphenation, Unicode/Devanagari normalisation),
       language detection, parse-quality report; scanned pages flagged.
-- [ ] **M4 — Chunking.** Page-aware, structure-aware chunks with metadata
+- [x] **M4 — Chunking.** Page-aware, structure-aware chunks with metadata
       (doc id, title, regulator, date, page span, language) → JSONL.
 - [ ] **M5 — BM25 index.** Sparse index with an Indic-aware tokenizer
       (Devanagari normalisation, no English-only stemming), persistence.

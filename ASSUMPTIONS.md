@@ -21,3 +21,7 @@ Architecture-level trade-offs get a fuller write-up in `docs/DECISIONS.md`.
 | 14 | 2026-11-12 | Cited page numbers are 1-based PDF page indexes, not printed page numbers. | Unambiguous, always available, and what PDF viewers' "go to page" uses. |
 | 15 | 2026-11-12 | Tables are flattened to reading-order text for now. | Table-structure extraction is a rabbit hole; will be revisited only if failure analysis (M13/M16) shows table questions failing. |
 | 16 | 2026-11-12 | In English RBI documents the Hindi letterhead on page 1 goes through the same hybrid OCR path (1 page per document). | One code path; cost is ~3 s per document, cached. |
+| 17 | 2026-11-12 | Chunk sizes (target 1,100 / min 350 / max 1,700 chars, 160 overlap on intra-paragraph splits) are character-based, not token-based. | No tokenizer dependency at ingest; chars track tokens well enough for bge-m3 (8k window) and the reranker's 512 tokens; revisit with M7 hit@k. |
+| 18 | 2026-11-12 | Numeric lines ("5. Notes …") count as headings only if ≤10 words, no comma, no final punctuation; roman-numeral sub-items "(i) …" are never headings. | Precision over recall: a missed heading costs a little context, a false heading splits a rule from its text. |
+| 19 | 2026-11-12 | Chunks are regenerated every run (cheap, ~2 s) with no cache, and `data/chunks/` stays git-ignored; only `eval/chunk_report.json` is committed. | Deterministic and fast, so a cache would only add staleness bugs. |
+

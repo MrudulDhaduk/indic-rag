@@ -32,3 +32,15 @@ read the code right after the idea. Sections are added as milestones land.
 | Layout clean-up | Running headers/footers found by digit-masked repetition across pages; hard-wrapped lines reflowed into paragraphs using list/FAQ markers (English and Hindi). | `find_repeated_margin_lines()`, `reflow_lines()` |
 | Caching expensive steps | OCR output (raw TSV) cached per page; parsed docs cached by `(sha256, PARSER_VERSION)`. First parse ≈ 5 min, re-parse ≈ 9 s. | `parse_corpus()`, `ocr_page_words()` |
 | Graceful degradation | No Tesseract → page is kept with raw text, flagged `*_failed`, counted in the report; batch never crashes. | `parse_page()`, `tests/test_parse.py` |
+
+## 3. Chunking (M4)
+| Concept | What to understand | File |
+|---|---|---|
+| Chunk = unit of retrieval *and* of citation | A chunk records the exact pages it draws text from (`page_start`/`page_end`), its heading path and doc metadata, so the UI can cite "doc, p. 17" and the gold set can be scored on pages. | `src/indic_rag/chunking/chunker.py` (`Chunk`) |
+| Pages → paragraphs → atoms → chunks | Paragraphs are joined across page breaks, then become atoms (a paragraph, or the sentences of an oversized one) that each know their pages and heading path; a greedy packer fills chunks to ~1,100 chars. | `build_blocks`, `build_atoms`, `pack_atoms` |
+| Structure beats fixed windows | Regulatory text is hierarchical (Chapter → A. → 5.). Fixed 512-token windows cut rules from their qualifying conditions; here headings flush chunks, never dangle at a chunk end, and become a breadcrumb. | `_heading_level`, `pack_atoms` |
+| Contextual index text | What is embedded/BM25-indexed is `title > chapter > section` + text (`Chunk.index_text`), while the cited text stays verbatim. Short chunks ("No.") are otherwise unretrievable. | `Chunk.index_text` |
+| FAQ entries as atomic units | `Q 8.` / `प्रश्न 8.` / `8.` markers open an entry; a running-number guard rejects numbered list items inside answers; a too-long answer is split by sentence and the question is restated in every piece. | `_faq_number`, `pack_atoms` |
+| Overlap only where it helps | Splits *inside* a paragraph overlap by ~160 chars; splits at paragraph/section boundaries do not (would only duplicate text and inflate hit counts). | `pack_atoms` |
+| Chunk fingerprint | Hash of ids + index text; later index builds store it to detect a stale index after re-chunking. | `chunk_fingerprint` |
+

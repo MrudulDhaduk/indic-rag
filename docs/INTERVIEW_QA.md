@@ -19,7 +19,6 @@ that shouldn't know about HTTP. Contextvars are per-task in asyncio and
 copied into threads started via `asyncio.to_thread`, so concurrent requests
 don't bleed into each other the way a module global would.
 
-_(Questions 3–30 are added with the milestones they depend on.)_
 
 ## Ingestion
 **3. How do you make document ingestion reliable against flaky government websites?**
@@ -75,3 +74,44 @@ If it is a real mismatch: open `data/parsed/<doc>.jsonl` at that page to see
 whether text was attributed to the right page (page records are produced one
 PDF page at a time, so this layer can't shift), then check the chunker's page
 span for a chunk straddling a page break, then the citation validator.
+
+## Chunking
+**7. How did you chunk the documents, and why not fixed-size windows?**
+Regulatory text is hierarchical (Chapter → section → numbered rule) and rules
+are qualified by their neighbours, so I chunk on that structure: paragraphs are
+the atoms, headings flush a chunk and are never left dangling at its end, FAQ
+entries are atomic, and only an oversized paragraph is split (by sentence, with
+a 160-char overlap). Each chunk keeps its page span and heading path. Fixed
+windows would have cut mid-sentence and mixed unrelated FAQ answers, which hurts
+both precision and citation accuracy. Size was set by inspection (median ~900
+chars) and is a single config object to tune against hit@k in M7.
+
+**8. A rule starts at the bottom of page 17 and ends on page 18. What does your citation say?**
+Paragraphs are joined across page breaks (when the page ends mid-sentence and
+the next starts lowercase/Devanagari, not with a marker), and each atom records
+the pages its characters came from. The chunk therefore has `page_start=17,
+page_end=18` and the answer cites "p. 17–18". When an oversized paragraph is
+split, each sentence gets only the pages it actually touches.
+
+**9. Why prepend the title and section path before embedding but not in what you show the user?**
+A chunk reading "No. The customer may submit it later." is meaningless to an
+embedder; with "Master Direction – KYC > Chapter VI > A. CDD for individuals" in
+front it is retrievable. But citations must be verbatim source text, so context
+lives only in `index_text`.
+
+**10. How do you stop numbered list items inside an FAQ answer being treated as new questions?**
+A running-number guard: a bare `N.` line opens an entry only if N follows the
+previous question number (or restarts at 1) *and* the line looks like a question
+(a `?` early on, or short with no final period). Prefixed markers (`Q 8.`,
+`प्रश्न 8.`, `प्र.8.`) are trusted. Covered by `test_chunking.py`.
+
+**11. You found a bug in your own pipeline while chunking. Walk me through it.**
+Reading Hindi chunks I saw "रह रह रहा" and "में में". Counting adjacent repeats
+gave 876 in 30k Hindi words, nearly all function words. Root cause was in the OCR
+merge: a clean text-layer word sitting slightly off its OCR twin counted as
+"uncovered" and was re-added. I added a regression test, required the layer word
+to be almost uncovered (<15%), bumped the parser version, re-ran from the OCR
+cache (9 s): 876 → 52 repeats. Lesson: eyeball real output at every stage;
+aggregate metrics (98% word accuracy) hid duplicates because the aligner
+ignores insertions.
+

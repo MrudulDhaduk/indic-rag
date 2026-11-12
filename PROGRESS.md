@@ -3,6 +3,24 @@
 Newest entries first. (When the project is finished, the first line of this
 file becomes `DONE`.)
 
+## 2026-11-12 — Session 2
+- **M4 done.** `indic-rag chunk` → `data/chunks/<doc>.jsonl` (+ `eval/chunk_report.json`):
+  2,411 chunks (304 Hindi) from 1,180 pages, median 909 chars, max 1,699, none
+  lost (every parsed line appears in a chunk). Page-aware (a paragraph across a
+  page break keeps both pages), heading-path breadcrumb in `index_text`, FAQ
+  entries atomic (English `Q 8.`/`8.`, Hindi `प्रश्न 8.`/`प्र.8.`), TOC lines
+  dropped. 19 new tests (55 total + 1 slow), ruff clean.
+- **Bug found while eyeballing Hindi chunks:** the OCR merge duplicated words
+  ("रह रह रहा", 876 adjacent repeats in 30k words). Fixed in `merge_words`
+  (parser v4, re-parsed from the OCR cache in 9 s): 876 → 52. Regression test added.
+- Docs updated: LEARN §3, DECISIONS D10, INTERVIEW_QA Q7–Q11, ASSUMPTIONS 17–19.
+- **Heads-up for M6:** `BAAI/bge-m3` is ~2.3 GB from Hugging Face. If the
+  container cannot reach HF, fall back to a smaller multilingual model
+  (`intfloat/multilingual-e5-small`), record it in ASSUMPTIONS, and add exact
+  steps to `docs/TODO_FOR_ME.md`. Tests must keep using a fake embedder.
+- **Next:** M5 — BM25 index with an Indic-aware tokenizer over `data/chunks/`
+  (use `Chunk.index_text`; persist; deterministic tests on tiny fixtures).
+
 ## 2026-11-12 — Session 1
 - Created PLAN.md (16 milestones), ASSUMPTIONS.md,
   PROGRESS.md; branch `build` created from `main`.

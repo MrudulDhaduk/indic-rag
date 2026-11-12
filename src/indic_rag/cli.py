@@ -79,5 +79,21 @@ def parse(
         raise typer.Exit(code=1)
 
 
+@app.command()
+def chunk() -> None:
+    """Split parsed pages into page-aware chunks (data/chunks/<doc>.jsonl)."""
+    import json
+
+    from indic_rag.chunking import chunk_corpus
+    from indic_rag.corpus.manifest import load_manifest
+
+    settings = get_settings()
+    manifest = load_manifest(settings.manifest_path)
+    report = chunk_corpus(manifest, settings.parsed_dir, settings.chunks_dir)
+    path = settings.chunks_dir / "chunk_report.json"
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    typer.echo(f"{report['totals']} -> {path}")
+
+
 if __name__ == "__main__":
     app()

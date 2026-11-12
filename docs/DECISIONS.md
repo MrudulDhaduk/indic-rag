@@ -70,3 +70,23 @@ Format: **choice** — alternatives considered — why. Newest last.
 - **Why:** the corpus has exactly two languages in two different scripts, so
   "≥30% of letters are Devanagari" is exact, free and explainable. It would not
   survive adding Marathi (same script) — noted as a scaling limit.
+
+## D10. Structure-aware, page-tracked chunking, ~1,100 chars (M4)
+- **Alternatives:** fixed-size token windows with overlap (LangChain default);
+  semantic chunking (split where embedding similarity drops); one chunk per page;
+  parent-document retrieval (small chunks to match, big ones to answer).
+- **Why:** pages are too coarse (a page mixes 3–4 topics) and too arbitrary
+  (answers span page breaks); fixed windows ignore the Chapter/section/FAQ
+  structure that makes regulatory text interpretable; semantic chunking needs
+  embeddings at ingest and is hard to explain and to test deterministically.
+  The chosen scheme is deterministic, fast (2,400 chunks in ~2 s) and testable.
+- **Sizes:** target 1,100 / min 350 / max 1,700 characters. Median 909 chars
+  (≈ 150 English words, ≈ 300–400 tokens for Devanagari); fits the 512-token
+  reranker window. Tuned by inspection, to be revisited with retrieval metrics
+  in M7 — the config is one dataclass.
+- **Context in the index, not in the citation:** the title and heading path are
+  prepended only for embedding/BM25 (`index_text`); displayed/cited text is verbatim.
+- **Known limits:** numeric headings are heuristic (≤10 words, no comma, no final
+  punctuation) so a wrapped fragment can occasionally be mistaken for one; tables
+  are flattened text; a rule split mid-paragraph relies on 160-char overlap.
+

@@ -22,6 +22,7 @@ indic-rag info
 sudo apt-get install -y tesseract-ocr tesseract-ocr-hin   # only needed for `parse`
 indic-rag download      # fetch the 37 public PDFs listed in data/manifest.json (see docs/CORPUS.md)
 indic-rag parse         # page-level text -> data/parsed/ (Hindi pages via hybrid OCR)
+indic-rag chunk         # page-aware chunks with metadata -> data/chunks/
 pytest
 ```
 
@@ -32,4 +33,5 @@ pytest
 | Corpus | 37 PDFs, 1,180 pages (9 Hindi docs) | `data/manifest.json` |
 | Hindi word accuracy, PDF text layer → hybrid OCR merge | 71.9% → **98.2%** | `eval/hindi_extraction.json` |
 | Hindi number-token accuracy, OCR only → hybrid | 59.0% → **95.7%** | same |
-
+| Chunks | 2,411 (304 Hindi); median 909 chars, max 1,699; every chunk cites a page span | `eval/chunk_report.json` |
+| Hindi adjacent duplicate words after merge fix | 876 → 52 (of ~30k words) | `tests/test_ocr_merge.py` |
