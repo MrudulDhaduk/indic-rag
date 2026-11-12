@@ -1,4 +1,4 @@
-from indic_rag.answering.factory import answer_config, build_pipeline
+from indic_rag.answering.factory import answer_config, build_pipeline, trace_store
 from indic_rag.answering.pipeline import (
     REFUSAL_REASONS,
     Answer,
@@ -11,4 +11,4 @@ from indic_rag.answering.validate import Validation, validate_answer
 
 __all__ = ["REFUSAL_MESSAGES", "REFUSAL_REASONS", "SYSTEM_PROMPT", "Answer", "AnswerConfig",
            "AnswerPipeline", "Citation", "ModelAnswer", "Validation", "answer_config",
-           "build_pipeline", "build_request", "validate_answer"]
+           "build_pipeline", "build_request", "trace_store", "validate_answer"]

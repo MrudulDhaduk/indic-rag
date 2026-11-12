@@ -38,4 +38,6 @@ Architecture-level trade-offs get a fuller write-up in `docs/DECISIONS.md`.
 | 31 | 2026-11-12 | Gate-1 refusal threshold 0.3 on the top reranker probability; sources below 0.05 are not shown to the LLM; strict citation mode off. | Mid-point of the D14 operating range; final values tuned on the golden set (M13). |
 | 32 | 2026-11-12 | The answer language follows the question's script (Devanagari ≥ 30% → Hindi), overridable per request. | Users expect replies in the language they asked in; the corpus supports both. |
 | 33 | 2026-11-12 | One LLM call per question (plus at most one JSON-repair call); no online self-verification call. | Free-tier quota; faithfulness is measured offline by the M13 judge (D16). |
+| 34 | 2026-11-12 | Traces are on by default, one JSONL file per UTC day under `data/traces/` (git-ignored), including question and answer text; `INDIC_RAG_TRACE_STORE_TEXT=false` keeps only a hash, `INDIC_RAG_TRACE_ENABLED=false` turns tracing off. | The corpus is public but real users' questions may not be; text is what makes a trace debuggable, so the privacy switch is explicit. |
+| 35 | 2026-11-12 | Tracing is in-repo JSONL, not OpenTelemetry/Langfuse. | No new dependency or service; the span shape maps onto OTel if export is wanted later. |
 

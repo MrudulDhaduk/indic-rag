@@ -3,6 +3,19 @@
 Newest entries first. (When the project is finished, the first line of this
 file becomes `DONE`.)
 
+## 2026-11-12 — Session 4
+- **M11 done.** `indic_rag/tracing.py`: `TraceStore` appends one JSON line per question to
+  `data/traces/traces-YYYY-MM-DD.jsonl` (spans retrieve/gate/llm/validate with offsets,
+  every retrieved passage with score + per-retriever ranks + `in_prompt`/`cited`, prompt and
+  response hashes, tokens, cache hit, validation, status/refusal reason). `AnswerPipeline.answer()`
+  now binds a request id to the logging contextvar (visible in every log line), stamps it on
+  `Answer.request_id`, and records the trace; tracer errors are swallowed. `indic-rag ask`
+  prints the request id; new `indic-rag trace [id|prefix] [--last N] [--json]`. Settings
+  `trace_enabled`, `trace_store_text` (privacy switch). 12 new tests; live run verified
+  (log lines carry the id, trace viewer renders). D17, ASSUMPTIONS 34-35, LEARN §10, Q36.
+- **Next:** M12 golden set (100 questions: answerable EN / HI / cross-lingual / multi-hop /
+  unanswerable, each with gold doc + page + reference answer, validated against the corpus).
+
 ## 2026-11-12 — Session 3
 - **M10 done.** `indic_rag/answering/`: `AnswerPipeline` (retrieve → gate 1 on top reranker
   probability ≥ 0.3, skipped for uncalibrated baseline scores → drop sources < 0.05 → numbered

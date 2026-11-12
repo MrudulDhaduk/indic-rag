@@ -311,3 +311,14 @@ stripped and an answer with no valid citation is refused. The residual risk is a
 poisoned document that is itself retrieved and cited; the mitigation there is corpus
 provenance (only official RBI/SEBI URLs with pinned sha256 in the manifest).
 
+## Observability
+**36. A user says "it gave me a wrong answer yesterday". How do you debug it?**
+Every answer carries a request id that is in each log line and in a JSONL trace.
+`indic-rag trace <id>` shows the question, stage timings, every retrieved passage with
+its reranker score and per-retriever ranks (BM25 vs dense), which passages reached the
+prompt, which were cited, the gate outcome, validation findings, and the prompt/response
+hashes that locate the exact cached LLM call. That separates the failure classes in
+minutes: gold passage not retrieved (retrieval), retrieved but cut (reranker/threshold),
+in the prompt but misread (generation), or cited but unsupported (validation). Then I
+add the case to the golden set so it can't regress silently.
+

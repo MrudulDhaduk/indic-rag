@@ -248,3 +248,26 @@ Format: **choice** — alternatives considered — why. Newest last.
 - **Known limits:** lexical support cannot catch a paraphrase that flips meaning ("not
   mandatory" → "mandatory" keeps most words) — the M13 faithfulness judge measures that;
   single-digit numbers are not checked; no conversation memory (each question stands alone).
+
+## D17. Tracing: in-repo JSONL, request-id contextvar, trace built from the Answer (M11)
+- **Choice.** `AnswerPipeline.answer()` binds a request id (given or generated) to the
+  logging contextvar for the whole call, stamps it on the `Answer`, and hands the finished
+  `Answer` to a `TraceSink`. `TraceStore` writes one JSON line per request to
+  `data/traces/traces-YYYY-MM-DD.jsonl`: spans (retrieve, gate, llm, validate) with offsets
+  and durations; every retrieved passage with score, per-retriever ranks and whether it
+  reached the prompt / was cited; prompt and response hashes (match the LLM disk cache);
+  tokens, cache hit, validation findings, status, refusal reason. `indic-rag trace [id]`
+  lists/inspects; `/traces` arrives with the API (M14).
+- **Why derive it from the Answer.** The pipeline already measures everything; a second
+  instrumentation layer would drift from it. Spans are sequential, which is all this
+  pipeline has.
+- **Failure isolation.** A tracer exception is logged and swallowed: observability must
+  never turn a good answer into an error. Corrupt lines (crash mid-write) are skipped on
+  read. Each append is one write under a lock.
+- **Alternatives.** OpenTelemetry/Langfuse/LangSmith: richer, but a service or SDK for a
+  single-process app. Logging only: cannot answer "which passages did the model see for
+  request X?".
+- **Privacy.** `trace_store_text=false` keeps only a hash of the question/answer.
+  Retention = delete old day-files.
+- **Known limit.** Rerank time sits inside the `retrieve` span; splitting it would mean
+  changing the `Retriever` protocol, not worth it.

@@ -230,6 +230,7 @@ def ask(
     if as_json:
         typer.echo(ans.model_dump_json(indent=2))
         return
+    typer.echo(f"request {ans.request_id}  (inspect: indic-rag trace {ans.request_id})")
     typer.echo(f"[{ans.status}{' / ' + ans.refusal_reason if ans.refusal_reason else ''}] "
                f"top_score={ans.top_score:.3f}\n\n{ans.answer}\n")
     for c in ans.citations:
@@ -241,6 +242,33 @@ def ask(
     if ans.error:
         typer.echo(f"  error: {ans.error}", err=True)
         raise typer.Exit(code=1)
+
+
+@app.command()
+def trace(
+    request_id: str = typer.Argument("", help="Request id (or unique prefix). Empty: list recent."),
+    last: int = typer.Option(10, "--last", "-n", help="How many recent traces to list."),
+    as_json: bool = typer.Option(False, "--json", help="Print raw JSON."),
+) -> None:
+    """Inspect request traces written by `ask` / the API (data/traces/*.jsonl)."""
+    import json as _json
+
+    from indic_rag.answering import trace_store
+    from indic_rag.tracing import render_trace
+
+    store = trace_store(get_settings())
+    if request_id:
+        t = store.get(request_id)
+        if t is None:
+            typer.echo(f"no trace found for {request_id!r}", err=True)
+            raise typer.Exit(code=1)
+        typer.echo(_json.dumps(t.to_dict(), ensure_ascii=False, indent=2) if as_json
+                   else render_trace(t))
+        return
+    for t in store.recent(last):
+        q = (t.question or f"<sha {t.question_sha}>")[:60]
+        typer.echo(f"{t.request_id}  {t.ts}  {t.status:<8} {t.total_ms:>7.0f} ms  "
+                   f"{t.refusal_reason or '':<26} {q}")
 
 
 @app.command("llm-check")

@@ -26,7 +26,7 @@ work is committed and pushed to `build`.
 - [x] **M10 — Grounded answering.** Prompt with numbered sources, page-level
       citations, citation validation, two-stage refusal (retrieval score
       gate + model abstention), Hindi/English answer language.
-- [ ] **M11 — Tracing.** Per-request trace (stage spans, latencies, retrieved
+- [x] **M11 — Tracing.** Per-request trace (stage spans, latencies, retrieved
       ids, scores, prompt/response hashes, token counts) to JSONL; trace viewer
       endpoint; request ids in logs.
 - [ ] **M12 — Golden set.** 100 questions: answerable EN, answerable HI,

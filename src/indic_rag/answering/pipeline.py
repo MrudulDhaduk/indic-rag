@@ -18,10 +18,13 @@ silently gated on an uncalibrated scale.
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import time
+import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import Protocol
 
 from pydantic import BaseModel, Field
 
@@ -30,6 +33,7 @@ from indic_rag.answering.validate import Validation, remove_invalid_refs, valida
 from indic_rag.chunking import Chunk
 from indic_rag.ingest.clean import detect_language
 from indic_rag.llm import LLMClient, LLMError, generate_json_full
+from indic_rag.logging_utils import request_id_var
 from indic_rag.retrieval import ChunkFilter, Hit
 from indic_rag.retrieval.hybrid import Retriever
 
@@ -50,9 +54,11 @@ class Citation(BaseModel):
     source_url: str
     score: float  # retrieval score of this passage
     snippet: str  # opening of the passage, for the UI
+    ranks: dict[str, int] = Field(default_factory=dict)  # per-retriever rank, for tracing
 
 
 class Answer(BaseModel):
+    request_id: str = ""  # joins this answer to its log lines and its trace
     question: str
     language: str  # language of the answer ("en" | "hi")
     status: str  # "answered" | "refused" | "error"
@@ -89,6 +95,7 @@ class AnswerPipeline:
     llm: LLMClient
     chunks: Sequence[Chunk]
     config: AnswerConfig = field(default_factory=AnswerConfig)
+    tracer: TraceSink | None = None  # records one trace per answer() call when set
 
     def __post_init__(self) -> None:
         self._by_id = {c.chunk_id: c for c in self.chunks}
@@ -96,7 +103,25 @@ class AnswerPipeline:
     # ----------------------------------------------------------------- answer
 
     def answer(self, question: str, *, flt: ChunkFilter | None = None,
-               language: str | None = None) -> Answer:
+               language: str | None = None, request_id: str | None = None) -> Answer:
+        """Answer one question. The request id (given, or generated) is bound to the logging
+        context for the whole call and written into the Answer and its trace."""
+        current = request_id_var.get()
+        rid = request_id or (current if current != "-" else uuid.uuid4().hex[:12])
+        token = request_id_var.set(rid)
+        try:
+            ans = self._answer(question, flt, language)
+            ans.request_id = rid
+            if self.tracer is not None:
+                try:
+                    self.tracer.record(ans, flt=flt)
+                except Exception:  # tracing must never break answering
+                    log.exception("failed to record trace")
+            return ans
+        finally:
+            request_id_var.reset(token)
+
+    def _answer(self, question: str, flt: ChunkFilter | None, language: str | None) -> Answer:
         question = question.strip()
         lang = language if language in REFUSAL_MESSAGES else detect_language(question)
         timings: dict[str, float] = {}
@@ -142,13 +167,17 @@ class AnswerPipeline:
             "cached": all(r.cached for r in responses),
             "prompt_tokens": sum(r.prompt_tokens for r in responses),
             "completion_tokens": sum(r.completion_tokens for r in responses),
-            "attempts": sum(r.attempts for r in responses)}
+            "attempts": sum(r.attempts for r in responses),
+            "prompt_sha": _sha(request.system, request.prompt),
+            "response_sha": _sha(responses[-1].text)}
 
         if not parsed.answerable or not parsed.answer.strip():  # GATE 2
             return self._refuse(base, "model_abstained")
 
         raw = parsed.answer.strip()
+        t2 = time.perf_counter()
         validation = validate_answer(raw, chunks, question)
+        timings["validate"] = _ms(t2)
         text = _tidy(remove_invalid_refs(raw, len(chunks)), lang)
         warnings = _warnings(validation)
         extra = {"warnings": warnings, "validation": validation.to_dict()}
@@ -168,7 +197,7 @@ class AnswerPipeline:
         return Citation(n=n, chunk_id=c.chunk_id, doc_id=c.doc_id, title=c.title,
                         regulator=c.regulator, page_start=c.page_start, page_end=c.page_end,
                         source_url=c.source_url, score=round(hit.score, 4),
-                        snippet=c.text[:240])
+                        snippet=c.text[:240], ranks=dict(hit.ranks))
 
     @staticmethod
     def _refuse(base: dict, reason: str, **extra) -> Answer:
@@ -181,6 +210,14 @@ def _tidy(text: str, lang: str) -> str:
     """Cosmetic fixes for small-model output: a CJK full stop ("。") has been observed
     from gemini-3.5-flash-lite at the end of Hindi answers."""
     return text.replace("。", "।" if lang == "hi" else ".").strip()
+
+
+def _sha(*parts: str) -> str:
+    return hashlib.sha256("\x00".join(p or "" for p in parts).encode()).hexdigest()[:16]
+
+
+class TraceSink(Protocol):
+    def record(self, answer: Answer, *, flt: ChunkFilter | None = None) -> None: ...
 
 
 def _ms(start: float) -> float:
