@@ -350,3 +350,11 @@ def test_run_arm_leaves_out_cases_when_the_daily_quota_runs_out(fail_tag):
 
     rows, finished = arm_run(MockLLM(respond), [case(id="a"), case(id="b"), case(id="c")])
     assert not finished and [r["id"] for r in rows] == ["a"]  # no error rows for b, c
+
+
+def test_unjudged_arm_reports_no_correctness_instead_of_zero():
+    rows = [{"id": "a", "answerable": True, "status": "answered"},
+            {"id": "b", "answerable": True, "status": "refused", "correctness": 0.0}]
+    assert R.STATS["answer_correctness"](rows) is None
+    rows[0]["correctness"] = 1.0
+    assert R.STATS["answer_correctness"](rows) == 0.5

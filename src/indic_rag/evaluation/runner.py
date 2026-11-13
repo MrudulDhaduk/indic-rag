@@ -231,11 +231,19 @@ def _avg(field: str, select: Callable[[Sequence[dict]], list[dict]]) -> M.Stat:
     return lambda rows: M.mean([r.get(field) for r in select(rows)])
 
 
+def _end_to_end_correctness(rows: Sequence[dict]) -> float | None:
+    """Mean correctness over all answerable questions, a refusal counting 0. Undefined
+    for an arm that was not judged: its refusals alone would average to a false 0."""
+    if all(r.get("correctness") is None for r in _answered(rows)):
+        return None
+    return M.mean([r.get("correctness") for r in _answerable(rows)])
+
+
 # name -> statistic over rows. Scope is part of the definition:
 #   end-to-end  = all answerable questions (a refusal scores 0)
 #   answered    = answerable questions the system chose to answer
 STATS: dict[str, M.Stat] = {
-    "answer_correctness": _avg("correctness", _answerable),  # end-to-end
+    "answer_correctness": lambda rows: _end_to_end_correctness(rows),
     "correctness_when_answered": _avg("correctness", _answered),
     "faithfulness": _avg("faithfulness", _answered),
     "answer_relevancy": _avg("relevancy", _answered),
