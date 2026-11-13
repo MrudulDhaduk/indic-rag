@@ -12,7 +12,9 @@ from indic_rag.retrieval.embedder import SentenceTransformerEmbedder
 from indic_rag.retrieval.hybrid import HybridRetriever, Retriever
 from indic_rag.retrieval.reranker import CrossEncoderReranker, RerankedRetriever, ScoreCache
 
-MODES = ("bm25", "dense", "hybrid", "rerank")  # rerank = hybrid -> cross-encoder
+# rerank = BM25 + dense -> cross-encoder; dense_rerank = dense -> cross-encoder (the default
+# for answering: BM25 candidates lowered every metric on the golden set, see D19)
+MODES = ("bm25", "dense", "hybrid", "rerank", "dense_rerank")
 
 
 def make_embedder(settings: Settings) -> SentenceTransformerEmbedder:
@@ -30,7 +32,7 @@ def load_retriever(settings: Settings, mode: str, chunks: Sequence[Chunk]) -> Re
     hybrid_modes = ("hybrid", "rerank")
     bm25 = BM25Index.load(settings.index_dir, chunks) if mode in ("bm25", *hybrid_modes) else None
     dense = (DenseIndex.load(settings.index_dir / "dense", make_embedder(settings), chunks)
-             if mode in ("dense", *hybrid_modes) else None)
+             if mode != "bm25" else None)
     if mode == "bm25":
         return bm25  # type: ignore[return-value]
     if mode == "dense":
@@ -39,7 +41,8 @@ def load_retriever(settings: Settings, mode: str, chunks: Sequence[Chunk]) -> Re
     if mode == "hybrid":
         return HybridRetriever(bm25, dense, rrf_k=settings.rrf_k, depth=depth)  # type: ignore[arg-type]
     # the reranker re-orders its window, so the window is built for recall (D14)
-    candidates = HybridRetriever(bm25, dense, depth=depth, fusion="interleave")  # type: ignore[arg-type]
+    candidates = dense if mode == "dense_rerank" else HybridRetriever(
+        bm25, dense, depth=depth, fusion="interleave")  # type: ignore[arg-type]
     reranker = CrossEncoderReranker(settings.reranker_model, settings.models_dir,
                                     batch_size=settings.reranker_batch_size,
                                     max_length=settings.reranker_max_length)

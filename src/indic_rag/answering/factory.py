@@ -17,12 +17,12 @@ def answer_config(settings: Settings) -> AnswerConfig:
                         strict_citations=settings.strict_citations)
 
 
-def build_pipeline(settings: Settings, *, mode: str = "rerank",
+def build_pipeline(settings: Settings, *, mode: str | None = None,
                    llm: LLMClient | None = None) -> AnswerPipeline:
     chunks = load_chunks(settings.chunks_dir)
     if not chunks:
         raise RuntimeError("no chunks found; run `indic-rag chunk` and build the indexes first")
-    return AnswerPipeline(retriever=load_retriever(settings, mode, chunks),
+    return AnswerPipeline(retriever=load_retriever(settings, mode or settings.answer_mode, chunks),
                           llm=llm or build_llm(settings), chunks=chunks,
                           config=answer_config(settings),
                           tracer=trace_store(settings) if settings.trace_enabled else None)

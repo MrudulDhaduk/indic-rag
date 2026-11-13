@@ -210,7 +210,8 @@ def eval_retrieval(
 @app.command()
 def ask(
     question: str = typer.Argument(..., help="Question in English or Hindi."),
-    mode: str = typer.Option("rerank", help="Retriever: bm25 | dense | hybrid | rerank."),
+    mode: str = typer.Option("", help="Retriever: bm25 | dense | hybrid | rerank | dense_rerank "
+                                      "(default: INDIC_RAG_ANSWER_MODE)."),
     regulator: str = typer.Option("", help="Restrict to RBI or SEBI."),
     as_json: bool = typer.Option(False, "--json", help="Print the full Answer as JSON."),
 ) -> None:
@@ -221,7 +222,7 @@ def ask(
 
     settings = get_settings()
     try:
-        pipeline = build_pipeline(settings, mode=mode)
+        pipeline = build_pipeline(settings, mode=mode or None)
     except LLMUnavailableError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(code=2) from exc
