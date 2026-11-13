@@ -15,3 +15,18 @@ faster:
 
 Check current usage at https://ai.dev/rate-limit.
 
+## 2. Re-check a sample of judge verdicts yourself (30 minutes)
+
+The LLM judge is the same model as the generator. I hand-checked 15 verdicts of the `dense`
+arm and agreed with all 15 correctness calls; an interviewer may ask whether *you* checked.
+
+1. Open `eval/results/dense.jsonl` (one JSON object per question) and `eval/golden.jsonl`.
+2. For 10 rows with `"status": "answered"`, compare `answer` with the `reference` of the
+   same `id` in the golden set and decide correct / partial / incorrect yourself.
+3. Compare with `correctness_verdict.verdict`. Also read `claims` and check any claim marked
+   `"supported": false` against the passage it cites (`indic-rag search` finds it).
+4. Note disagreements in `docs/DECISIONS.md` under D19 "Known limits".
+
+Cases worth reading: `mh-08` (faithfulness flag I think is too strict), `hi-cbdc-03`
+(graded correct in `dense.jsonl`, partial in `rerank.jsonl` for almost the same answer),
+`xl-en2hi-01` in `rerank.jsonl` (the ₹5,00,000 → ₹5,000,000 error).

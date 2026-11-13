@@ -2,7 +2,7 @@
   "golden_set": "eval/golden.jsonl",
   "llm_model": "gemini-3.5-flash-lite",
   "baseline": "dense",
-  "final": "rerank",
+  "shipped_default": "dense",
   "arms": {
     "bm25": {
       "description": "BM25 only",
@@ -801,78 +801,340 @@
       "incomplete_cases": 0
     }
   },
-  "final_vs_baseline": {
-    "answer_correctness": {
-      "diff": -0.04,
-      "ci95": [
-        -0.089,
-        0.0
-      ],
-      "significant": false
+  "vs_baseline": {
+    "bm25": {
+      "answer_correctness": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "faithfulness": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "answer_relevancy": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "citation_judged": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "citation_precision": {
+        "diff": 0.0016,
+        "ci95": [
+          -0.0792,
+          0.0818
+        ],
+        "significant": false
+      },
+      "context_precision": {
+        "diff": -0.3129,
+        "ci95": [
+          -0.404,
+          -0.2296
+        ],
+        "significant": true
+      },
+      "context_recall": {
+        "diff": -0.28,
+        "ci95": [
+          -0.3841,
+          -0.1857
+        ],
+        "significant": true
+      },
+      "refusal_precision": {
+        "diff": -0.2931,
+        "ci95": [
+          -0.4324,
+          -0.1773
+        ],
+        "significant": true
+      },
+      "refusal_recall": {
+        "diff": 0.08,
+        "ci95": [
+          0.0,
+          0.2105
+        ],
+        "significant": false
+      }
     },
-    "faithfulness": {
-      "diff": -0.0201,
-      "ci95": [
-        -0.0556,
-        0.0
-      ],
-      "significant": false
+    "hybrid": {
+      "answer_correctness": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "faithfulness": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "answer_relevancy": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "citation_judged": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "citation_precision": {
+        "diff": -0.0038,
+        "ci95": [
+          -0.0617,
+          0.0495
+        ],
+        "significant": false
+      },
+      "context_precision": {
+        "diff": -0.1451,
+        "ci95": [
+          -0.2228,
+          -0.0801
+        ],
+        "significant": true
+      },
+      "context_recall": {
+        "diff": -0.0933,
+        "ci95": [
+          -0.1645,
+          -0.0316
+        ],
+        "significant": true
+      },
+      "refusal_precision": {
+        "diff": -0.1166,
+        "ci95": [
+          -0.2299,
+          -0.0275
+        ],
+        "significant": true
+      },
+      "refusal_recall": {
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "significant": false
+      }
     },
-    "answer_relevancy": {
-      "diff": -0.0072,
-      "ci95": [
-        -0.0226,
-        0.007
-      ],
-      "significant": false
+    "dense_rerank": {
+      "answer_correctness": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "faithfulness": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "answer_relevancy": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "citation_judged": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "citation_precision": {
+        "diff": -0.0283,
+        "ci95": [
+          -0.0786,
+          0.0165
+        ],
+        "significant": false
+      },
+      "context_precision": {
+        "diff": -0.0248,
+        "ci95": [
+          -0.0697,
+          0.0188
+        ],
+        "significant": false
+      },
+      "context_recall": {
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "significant": false
+      },
+      "refusal_precision": {
+        "diff": 0.0069,
+        "ci95": [
+          -0.1058,
+          0.1179
+        ],
+        "significant": false
+      },
+      "refusal_recall": {
+        "diff": 0.04,
+        "ci95": [
+          0.0,
+          0.1364
+        ],
+        "significant": false
+      }
     },
-    "citation_judged": {
-      "diff": -0.0201,
-      "ci95": [
-        -0.0556,
-        0.0
-      ],
-      "significant": false
+    "rerank_nogate": {
+      "answer_correctness": {
+        "diff": -0.0133,
+        "ci95": [
+          -0.0411,
+          0.0119
+        ],
+        "significant": false
+      },
+      "faithfulness": {
+        "diff": -0.0193,
+        "ci95": [
+          -0.0533,
+          0.0
+        ],
+        "significant": false
+      },
+      "answer_relevancy": {
+        "diff": -0.0105,
+        "ci95": [
+          -0.0252,
+          0.0025
+        ],
+        "significant": false
+      },
+      "citation_judged": {
+        "diff": -0.0193,
+        "ci95": [
+          -0.0533,
+          0.0
+        ],
+        "significant": false
+      },
+      "citation_precision": {
+        "diff": -0.0123,
+        "ci95": [
+          -0.061,
+          0.0336
+        ],
+        "significant": false
+      },
+      "context_precision": {
+        "diff": -0.0403,
+        "ci95": [
+          -0.0858,
+          0.003
+        ],
+        "significant": false
+      },
+      "context_recall": {
+        "diff": -0.0067,
+        "ci95": [
+          -0.0221,
+          0.0
+        ],
+        "significant": false
+      },
+      "refusal_precision": {
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "significant": false
+      },
+      "refusal_recall": {
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "significant": false
+      }
     },
-    "citation_precision": {
-      "diff": -0.0092,
-      "ci95": [
-        -0.0597,
-        0.0375
-      ],
-      "significant": false
-    },
-    "context_precision": {
-      "diff": -0.0398,
-      "ci95": [
-        -0.0853,
-        0.003
-      ],
-      "significant": false
-    },
-    "context_recall": {
-      "diff": -0.0067,
-      "ci95": [
-        -0.0221,
-        0.0
-      ],
-      "significant": false
-    },
-    "refusal_precision": {
-      "diff": -0.0431,
-      "ci95": [
-        -0.125,
-        0.0137
-      ],
-      "significant": false
-    },
-    "refusal_recall": {
-      "diff": 0.04,
-      "ci95": [
-        0.0,
-        0.1364
-      ],
-      "significant": false
+    "rerank": {
+      "answer_correctness": {
+        "diff": -0.04,
+        "ci95": [
+          -0.089,
+          0.0
+        ],
+        "significant": false
+      },
+      "faithfulness": {
+        "diff": -0.0201,
+        "ci95": [
+          -0.0556,
+          0.0
+        ],
+        "significant": false
+      },
+      "answer_relevancy": {
+        "diff": -0.0072,
+        "ci95": [
+          -0.0226,
+          0.007
+        ],
+        "significant": false
+      },
+      "citation_judged": {
+        "diff": -0.0201,
+        "ci95": [
+          -0.0556,
+          0.0
+        ],
+        "significant": false
+      },
+      "citation_precision": {
+        "diff": -0.0092,
+        "ci95": [
+          -0.0597,
+          0.0375
+        ],
+        "significant": false
+      },
+      "context_precision": {
+        "diff": -0.0398,
+        "ci95": [
+          -0.0853,
+          0.003
+        ],
+        "significant": false
+      },
+      "context_recall": {
+        "diff": -0.0067,
+        "ci95": [
+          -0.0221,
+          0.0
+        ],
+        "significant": false
+      },
+      "refusal_precision": {
+        "diff": -0.0431,
+        "ci95": [
+          -0.125,
+          0.0137
+        ],
+        "significant": false
+      },
+      "refusal_recall": {
+        "diff": 0.04,
+        "ci95": [
+          0.0,
+          0.1364
+        ],
+        "significant": false
+      }
     }
   },
   "gate1_threshold_sweep": {

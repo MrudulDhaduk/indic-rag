@@ -12,8 +12,8 @@ from indic_rag.retrieval.embedder import SentenceTransformerEmbedder
 from indic_rag.retrieval.hybrid import HybridRetriever, Retriever
 from indic_rag.retrieval.reranker import CrossEncoderReranker, RerankedRetriever, ScoreCache
 
-# rerank = BM25 + dense -> cross-encoder; dense_rerank = dense -> cross-encoder (the default
-# for answering: BM25 candidates lowered every metric on the golden set, see D19)
+# rerank = BM25 + dense -> cross-encoder; dense_rerank = dense -> cross-encoder.
+# The answering default is settings.answer_mode (dense; see D19 for the ablation).
 MODES = ("bm25", "dense", "hybrid", "rerank", "dense_rerank")
 
 

@@ -354,3 +354,47 @@ passage. The honest conclusion is that one benchmark was too easy and too narrow
 the component on its own — which is why the final ablation runs on the golden set, and why the
 first-stage recall (0.987 at k=10) matters more than the reranker's ordering.
 
+## Evaluation results
+**40. Your final pipeline is just dense retrieval. Why did you build hybrid search and a reranker?**
+Because I expected them to help and the only way to know was to measure. On a 100-question
+hand-labelled set, dense-only scored 0.913 answer correctness and 0.993 faithfulness; hybrid
+plus reranker plus a refusal gate scored 0.873 and 0.973, a difference inside the noise
+(paired 95% interval −0.089 to 0.000). The ablation says why: BM25 finds none of the 14
+cross-lingual questions at rank 1, so fusing it with a strong multilingual embedder mostly adds
+wrong candidates (context recall −0.093, outside noise), and the cross-encoder prefers a
+same-language distractor over a correct passage in the other language. I shipped the simpler
+system and kept the others as modes with their measured trade-off.
+
+**41. How do you evaluate a RAG system without trusting an LLM judge blindly?**
+Three things. First, every metric that can be computed from labels is: context precision and
+recall, citation precision and recall and refusal precision and recall all come from gold
+pages, with no model involved. Second, the judged metrics (faithfulness, correctness,
+relevancy) are narrow, structured questions with JSON output, and the judge for correctness
+compares against a reference I wrote. Third, I hand-checked 15 verdicts: all 15 correctness
+calls were right, one faithfulness flag was too strict, and one answer was graded differently
+in two arms. I report that next to the scores, and I say that judge and generator are the
+same model, so errors both share are invisible.
+
+**42. Two systems score 0.91 and 0.87 on 100 questions. Is the first one better?**
+Not on that evidence. The bootstrap interval on each score is about ±0.06. I use a paired
+bootstrap — resample the same questions for both systems — which removes the variance that
+comes from some questions being hard for everyone; the interval of the difference was
+−0.089 to 0.000, which includes zero. To separate 4 points reliably I would need several
+hundred questions.
+
+**43. Where does your system fail?**
+Multi-hop questions: 6 of 11 answered. In every refusal only one of the two needed passages
+was retrieved, and the model declined to answer half a question — the right behaviour on the
+wrong input. The fix is query decomposition. Second, a false-premise question ("when was the
+new ₹5,000 note issued?") gets a true-but-misleading answer in every arm. Third, one answer
+translated ₹5,00,000 as ₹5,000,000, which the citation validator cannot see because it checks
+that citations exist, not that numbers match.
+
+**44. Your evaluation hit a rate limit halfway. What did you change?**
+The free tier allows 500 requests a day and a judged arm costs about 310. My retry logic
+treated the daily-quota 429 like a per-minute one and slept through ten retries per call; a
+run burned two hours that way. I now read the quota id from the error, raise a distinct error
+without retrying, save a row after every question and skip finished rows on the next run. I
+also found the code read the server's retry hint from an attribute the SDK does not have, so
+the hint had never been honoured — the test double had the same wrong shape, which is why
+tests passed. There is now a test against the real exception class.

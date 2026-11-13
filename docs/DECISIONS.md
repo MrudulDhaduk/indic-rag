@@ -301,3 +301,39 @@ Format: **choice** — alternatives considered — why. Newest last.
   and it is what the FAQ-twin benchmark (M7) already does at scale, but the questions
   inherit the chunk's vocabulary and the "gold" is only ever the chunk it was generated
   from, so retrieval scores come out inflated and cross-document cases never appear.
+
+## D19. Evaluation design, and shipping dense-only after the ablation (M13)
+- **Choice (metrics).** Two families, reported side by side. *Label metrics* need no LLM:
+  context precision (average precision over gold-page relevance), context recall, citation
+  precision/recall against gold pages, refusal precision/recall with "refuse" as the positive
+  class. *Judged metrics* use one cached LLM call each: faithfulness (answer split into
+  claims, each checked against the passages the generator saw), correctness against the
+  hand-written reference (correct 1 / partial 0.5 / incorrect 0) and answer relevancy
+  (the judge sees only the answer, writes the questions it would answer, and those are
+  embedded and compared with the real question). A refused answerable question scores 0 for
+  correctness end-to-end, otherwise a system could raise its score by refusing hard questions.
+- **Choice (statistics).** Percentile bootstrap intervals over questions and a *paired*
+  bootstrap for differences between arms (2,000 resamples, fixed seed). With 100 questions
+  the interval on correctness is about ±0.06, so a 4-point gap is not a finding.
+- **Choice (arms).** bm25, dense (baseline), hybrid, dense → reranker, hybrid → reranker
+  without gate 1, hybrid → reranker with gate 1. Each arm changes one thing, so a difference
+  has one cause.
+- **Result.** Dense-only is best or tied on every metric (`eval/results/RESULTS.md`).
+  Hybrid is significantly worse than dense on context precision and recall; the reranker
+  lowers hit@1 (0.867 → 0.813); gate 1 saves 27% of LLM calls and catches one more
+  unanswerable question but refuses two easy answerable ones.
+- **Decision.** `answer_mode = "dense"` is the shipped default. Gate 1 only applies to
+  calibrated reranker scores, so the default relies on gate 2 (the model's own abstention,
+  23 of 25 unanswerable refused) and citation validation. `rerank` and `dense_rerank` stay
+  as modes: on a 500-requests-a-day key, not spending a call on off-topic questions can
+  matter more than two false refusals.
+- **Why not keep the planned pipeline for the story.** "Hybrid + reranker" reads better on
+  a slide, but shipping a component that costs ~2 s of CPU per query and a 2 GB model for
+  no measured gain is the thing an evaluation exists to prevent.
+- **Alternatives rejected.** The RAGAS library (heavy dependency, OpenAI-shaped defaults,
+  prompts I could not explain line by line); a stronger judge model (not on the free tier;
+  the hand audit is the mitigation); tuning the gate threshold on the golden set (it was
+  calibrated on a separate dev set, D14 — the sweep on the golden set is reported, not used).
+- **Known limits.** Judge and generator are the same model, so shared blind spots are
+  invisible; three arms are unjudged because of the daily quota; 11 multi-hop and 5
+  false-premise questions are too few to rank fixes for those categories.

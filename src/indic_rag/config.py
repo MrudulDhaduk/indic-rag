@@ -59,8 +59,10 @@ class Settings(BaseSettings):
     strict_citations: bool = False  # True: numbers absent from cited sources => refuse
     trace_enabled: bool = True  # append one JSONL trace per answered question
     trace_store_text: bool = True  # False: keep only a hash of question/answer text
-    # default retriever for answering, chosen from the golden-set ablation (D19)
-    answer_mode: str = "dense_rerank"
+    # default retriever for answering, chosen from the golden-set ablation (D19): dense-only
+    # beat every reranked and hybrid variant; "rerank"/"dense_rerank" add gate 1 (fewer LLM
+    # calls, slightly fewer unsupported answers, more false refusals, ~2 s CPU per query)
+    answer_mode: str = "dense"
     golden_set: Path = Path("eval/golden.jsonl")  # the 100-question labelled set
 
     # --- logging -----------------------------------------------------------

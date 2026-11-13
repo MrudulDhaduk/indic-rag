@@ -8,9 +8,68 @@ Grounded question answering over **real, public Indian regulatory documents**
 > diagram and the failure analysis land here as the milestones complete —
 > nothing in this README is claimed before it is measured.
 
-Planned pipeline: PDF → page-level parsing → page-aware chunks → BM25 + dense
-(bge) hybrid retrieval with RRF → cross-encoder reranker → Gemini answer with
-page-level citations → refusal when the sources don't contain the answer.
+Pipeline: PDF → page-level parsing → page-aware chunks → dense retrieval (bge-m3) → Gemini
+answer with page-level citations → refusal when the sources don't contain the answer.
+BM25, hybrid RRF and a cross-encoder reranker with a pre-LLM refusal gate are built, tested and
+selectable (`--mode`), but the golden-set ablation below showed they do not beat dense-only
+retrieval on this corpus, so they are not the default.
+
+## Golden-set evaluation (M13)
+
+100 hand-labelled questions (75 answerable, 25 unanswerable), generator and judge
+`gemini-3.5-flash-lite`, 95% bootstrap intervals in brackets. Full table, all six arms and paired
+comparisons: [`eval/results/RESULTS.md`](eval/results/RESULTS.md); per-question rows:
+`eval/results/*.jsonl`.
+
+| Metric | Dense only (baseline, **shipped**) | BM25 + dense → reranker + gate 1 (planned final) | Difference (paired 95% CI) |
+|---|---:|---:|---|
+| Answer correctness, end-to-end (a refusal scores 0) | **0.913** [0.847, 0.973] | 0.873 [0.801, 0.941] | −0.040 [−0.089, 0.000] |
+| Faithfulness (claims supported by the shown passages) | **0.993** | 0.973 | −0.020 [−0.056, 0.000] |
+| Answer relevancy | 0.818 | 0.811 | −0.007 [−0.023, +0.007] |
+| Citation precision / recall against gold pages | 0.868 / 0.978 | 0.859 / 0.970 | −0.009 [−0.060, +0.037] (precision) |
+| Context precision / recall | 0.849 / 0.947 | 0.810 / 0.940 | −0.040 [−0.085, +0.003] (precision) |
+| Answerable questions answered | 69 / 75 | 67 / 75 | |
+| Unanswerable questions refused (refusal recall) | 23 / 25 | 24 / 25 | +0.040 [0.000, +0.136] |
+| Refusal precision | 0.793 | 0.750 | −0.043 [−0.125, +0.014] |
+| Generator LLM calls for 100 questions | 100 | 73 | |
+
+**What the numbers say.** The pipeline I planned to ship did not beat the baseline: every
+difference is inside the noise of a 100-question set, and most point the wrong way. So the
+shipped default is the baseline. The ablation explains why:
+
+- **BM25 hurts here.** Hybrid RRF vs dense: context recall −0.093 [−0.165, −0.032], context
+  precision −0.145 [−0.223, −0.080], both outside noise. BM25 finds 0 of 14 cross-lingual
+  questions at rank 1; fusing it with a dense retriever that is already strong mostly injects
+  wrong candidates.
+- **The reranker does not help.** hit@1 0.867 (dense) → 0.813 (dense → reranker); the loss is
+  in cross-lingual questions (0.79 → 0.64), where the cross-encoder prefers a same-language
+  distractor.
+- **Gate 1 is a cost control, not a quality gain.** It stopped 22 of 25 unanswerable
+  questions before any LLM call (27% fewer calls) and caught one more unsupported answer than
+  the model's own abstention, but refused two plainly answerable questions whose correct
+  passage scored 0.009 and 0.12 with the reranker.
+
+### Failure analysis
+
+- **Multi-hop is the weak spot: 6 of 11 answered.** In all five refusals only one of the two
+  needed passages reached the prompt (context recall 0.73) and the model, correctly, declined
+  to answer half a question. One retrieval query cannot serve two topics; query decomposition
+  is the fix and is not built.
+- **False premise leaks: 1 of 5.** "When did RBI issue the new ₹5,000 note?" is answered
+  "in 1954" in every arm — a true sentence that accepts a false premise. Neither gate sees it.
+- **Tangential evidence: 1 of 12 out-of-corpus questions answered** (digital-lending rules for
+  loan service providers) from a passage that only mentions them.
+- **One cross-lingual question is never retrieved** (`xl-en2hi-05`): the only answer is in a
+  Hindi FAQ and an English master direction on a nearby topic outranks it.
+- **A 10× numeric error in translation** (reranked arms): the Hindi source says ₹5,00,000
+  (five lakh) and the English answer says ₹5,000,000. The judge caught it; the deterministic
+  citation validator does not check numbers.
+- **The judge is the same small model as the generator.** I checked 15 of its verdicts by hand:
+  all 15 correctness verdicts were right, one faithfulness flag was over-strict, and one
+  near-identical answer was graded "correct" in one arm and "partial" in another. Scores of
+  0.97–0.99 mean "no error this judge can see", not "no error".
+- **Three arms are not judged** (bm25, hybrid, dense → reranker): the free tier allows 500
+  requests a day, so they carry label metrics only.
 
 ## Quick start (so far)
 
@@ -51,3 +110,4 @@ pytest
 | … dense (bge-m3) | **0.867** / 0.987 | same |
 | … hybrid RRF | 0.680 / 0.933 | same |
 | … hybrid + reranker | 0.800 / 0.987 | same |
+| Golden-set answers: correctness / faithfulness / refusal recall (dense, shipped) | **0.913 / 0.993 / 0.920** | `eval/results/RESULTS.md` |

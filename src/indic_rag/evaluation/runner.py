@@ -190,6 +190,7 @@ def run_arm(arm: Arm, pipeline: AnswerPipeline, cases: Sequence[GoldenCase],
     cases, because those whose calls are all in the disk cache complete for free."""
     done = {r["id"]: r for r in existing
             if is_complete(r) and (r.get("judged", True) or judge is None)}
+    fallback = {r["id"]: r for r in existing if is_complete(r)}  # e.g. unjudged rows
     rows: list[dict] = []
     skipped = 0
     for i, case in enumerate(cases, 1):
@@ -204,6 +205,8 @@ def run_arm(arm: Arm, pipeline: AnswerPipeline, cases: Sequence[GoldenCase],
                 skipped += 1
                 log.warning("arm %s: daily quota spent, %s left for the next run",
                             arm.name, case.id)
+                if case.id in fallback:  # never lose a row we already had
+                    rows.append(fallback[case.id])
                 continue
             row["judged"] = judge is not None
             rows.append(row)
@@ -363,20 +366,26 @@ def render_markdown(summaries: dict[str, dict], comparison: dict | None = None,
             str(summaries[a]["refusal"][key]) for a in arms) + " |")
     lines.append("| Generator LLM calls | " + " | ".join(
         str(summaries[a]["generator_calls"]) for a in arms) + " |")
+    return "\n".join(lines) + "\n" + render_comparison(summaries, comparison, baseline, final)
+
+
+def render_comparison(summaries: dict[str, dict], comparison: dict | None,
+                      baseline: str = BASELINE, final: str = "rerank") -> str:
+    lines: list[str] = []
     if comparison and baseline in summaries and final in summaries:
         lines += ["", f"**{final} vs {baseline}** (paired bootstrap, 95% CI of the difference)",
                   "", f"| Metric | {baseline} | {final} | diff | 95% CI | outside noise? |",
                   "|---|---:|---:|---:|---|---|"]
         for key, label in TABLE:
-            if key not in comparison:
+            c = comparison.get(key)
+            if c is None or c["diff"] is None:  # e.g. judged metrics of an unjudged arm
                 continue
-            c = comparison[key]
             ci = f"[{c['ci95'][0]:+.3f}, {c['ci95'][1]:+.3f}]" if c["ci95"] else "n/a"
             diff = "n/a" if c["diff"] is None else f"{c['diff']:+.3f}"
             lines.append(f"| {label} | {_fmt(summaries[baseline]['metrics'][key])} | "
                          f"{_fmt(summaries[final]['metrics'][key])} | {diff} | {ci} | "
                          f"{'yes' if c['significant'] else 'no'} |")
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines) + "\n" if lines else ""
 
 
 def save_rows(rows: Sequence[dict], path: Path) -> None:

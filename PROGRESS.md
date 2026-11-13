@@ -3,13 +3,40 @@
 Newest entries first. (When the project is finished, the first line of this
 file becomes `DONE`.)
 
+## 2026-11-13 — Session 6, continued
+- **M13 done.** All six arms ran on the golden set (`eval/results/*.jsonl`, `RESULTS.md`,
+  `summary.json`); dense, rerank and rerank_nogate are judged, the other three carry label
+  metrics only (A41). Dense baseline: correctness 0.913 [0.847, 0.973], faithfulness 0.993,
+  relevancy 0.818, context precision/recall 0.849/0.947, refusal precision/recall
+  0.793/0.920. Planned final (hybrid + reranker + gate 1): 0.873, 0.973, 0.811,
+  0.810/0.940, 0.750/0.960 — no difference outside noise, most of them negative.
+- **Decision (D19): ship dense-only.** `answer_mode` now defaults to `dense`; `ask` and
+  `build_pipeline` read it; `dense_rerank` added as a retriever mode. Hybrid is
+  significantly worse than dense on context precision and recall; the reranker lowers
+  hit@1; gate 1 saves 27% of LLM calls but refuses two easy answerable questions.
+- **Failure analysis written into the README:** multi-hop 6/11 answered (second passage
+  not retrieved), one false-premise leak, one tangential-evidence leak, one cross-lingual
+  question never retrieved, a 10× numeric translation error the validator cannot see.
+- **Judge audit:** 15 dense verdicts checked by hand; 15/15 correctness calls agreed, one
+  over-strict faithfulness flag, one cross-arm inconsistency. `docs/TODO_FOR_ME.md` item 2
+  asks the user to repeat a sample.
+- **Fixes on the way:** unjudged arms reported correctness 0.000 instead of n/a; a quota
+  stop while upgrading an unjudged arm dropped its existing rows; every arm is now compared
+  with the baseline in `RESULTS.md`. 221 tests pass, ruff clean.
+- **Carry into M16:** number check in the citation validator (amounts in the answer must
+  appear in a cited passage); false-premise instruction in the prompt; query decomposition
+  if quota allows; trim INTERVIEW_QA from 44 to 30; README status banner and diagram.
+- **Next:** M14 — FastAPI (`/ask`, `/search`, `/healthz`, `/traces`), streaming, single-page
+  UI with clickable page citations. The default pipeline no longer needs the reranker
+  model, which simplifies M15's image.
+
 ## 2026-11-12 — Session 6
 - **M13 in progress (not ticked).** Evaluation harness is complete and tested:
   `evaluation/metrics.py` (label metrics, refusal precision/recall, percentile and paired
   bootstrap CIs), `evaluation/judge.py` (faithfulness with per-claim citation check,
   correctness vs the reference, answer relevancy by reverse questions), `evaluation/runner.py`
   (six arms: bm25, dense = baseline, hybrid, dense_rerank, rerank_nogate, rerank) and
-  `indic-rag eval`. 228 tests pass, ruff clean.
+  `indic-rag eval`. 219 tests pass, ruff clean.
 - **Blocked by the free-tier daily quota, not by code.** `gemini-3.5-flash-lite` allows 500
   requests per day per project; one judged arm costs about 310 calls. The baseline arm (dense)
   is complete: correctness end-to-end 0.913, faithfulness 0.993, answer relevancy 0.818,

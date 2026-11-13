@@ -130,3 +130,20 @@ read the code right after the idea. Sections are added as milestones land.
 | Unanswerable ≠ unlikely | Each refusal topic was grepped for in the corpus before being labelled absent | `scripts/build_golden.py` |
 | Dev/test separation | The refusal threshold was tuned on a dev set; the golden set uses fresh unanswerables | D14, D18 |
 | Sanity-run the labels | Running all four retrievers over the set finds label errors and real hard cases | `eval/golden_retrieval.json` |
+
+## 12. Evaluating answers: label metrics, an LLM judge, and noise (M13)
+| Concept | What to understand | File |
+|---|---|---|
+| Context precision | Average precision of the passages shown to the LLM, relevance = overlaps a gold page. Rewards ranking relevant passages first | `evaluation/metrics.py` |
+| Context recall | Did the needed evidence reach the prompt? Any one gold source, or all of them for multi-hop | `evaluation/metrics.py` |
+| Citation precision / recall | Of the passages cited, how many are gold; of the gold sources, how many were cited | `evaluation/metrics.py` |
+| Refusal as a detector | Positive class = "refuse". Low precision = uselessly cautious; low recall = answers what it cannot support | `metrics.refusal_metrics` |
+| Faithfulness | Claims supported by the shown passages / all claims. Measures hallucination; never looks at the reference | `evaluation/judge.py` |
+| Answer correctness | Compared with the hand-written reference. The only metric that knows the right answer | `evaluation/judge.py` |
+| Answer relevancy | Reverse questions from the answer alone, embedded and compared with the real question | `evaluation/judge.py` |
+| End-to-end vs when-answered | A refusal of an answerable question scores 0 end-to-end; "when answered" hides refusals | `runner.STATS` |
+| Bootstrap confidence interval | Resample the questions with replacement, recompute, take the 2.5th and 97.5th percentiles | `metrics.bootstrap_ci` |
+| Paired comparison | Resample the same questions for both systems; removes shared question difficulty | `metrics.paired_bootstrap_diff` |
+| Ablation | One change per arm, so a difference has one cause | `runner.ARMS` |
+| Judge audit | Verdicts are model output, not truth: hand-check a sample and report what you found | README "Failure analysis" |
+| Quota-aware batch jobs | A daily-quota 429 is not retryable; save per case, resume the next day | `llm/gemini.py`, `runner.run_arm` |

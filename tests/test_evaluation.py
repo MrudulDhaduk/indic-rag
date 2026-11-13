@@ -358,3 +358,16 @@ def test_unjudged_arm_reports_no_correctness_instead_of_zero():
     assert R.STATS["answer_correctness"](rows) is None
     rows[0]["correctness"] = 1.0
     assert R.STATS["answer_correctness"](rows) == 0.5
+
+
+def test_quota_stop_keeps_rows_the_arm_already_had():
+    cases = [case(id="a"), case(id="b")]
+    pipe = AnswerPipeline(StubRetriever([("a:0001", 0.9)]), system_llm(), CHUNKS, AnswerConfig())
+    unjudged, _ = R.run_arm(R.ARMS["rerank"], pipe, cases, None, BY_ID)
+
+    def respond(req):
+        raise LLMDailyQuotaError("spent")
+
+    rows, finished = arm_run(MockLLM(respond), cases, existing=unjudged)
+    assert not finished and [r["id"] for r in rows] == ["a", "b"]
+    assert not any(r["judged"] for r in rows)

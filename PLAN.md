@@ -32,7 +32,7 @@ work is committed and pushed to `build`.
 - [x] **M12 — Golden set.** 100 questions: answerable EN, answerable HI,
       cross-lingual, multi-hop-ish, and unanswerable; each with gold doc/page
       and reference answer. Validated against the corpus.
-- [ ] **M13 — Evaluation.** RAGAS-style metrics implemented in-repo
+- [x] **M13 — Evaluation.** RAGAS-style metrics implemented in-repo
       (faithfulness, answer relevancy, context precision/recall, citation
       accuracy, refusal precision/recall). Baseline (dense-only, no rerank)
       vs final; ablation table; cached judge calls.
