@@ -364,3 +364,15 @@ def test_ui_never_writes_network_text_with_innerhtml():
     for banned in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
         assert banned not in js.replace("never innerHTML", "")
     assert "<script>" not in html and " style=" not in html and "onclick" not in html
+
+
+def test_without_an_llm_the_app_still_serves_search_and_ask_says_why(tmp_path):
+    from indic_rag.api.app import _NoLLM
+
+    st = settings(tmp_path)
+    pipeline = AnswerPipeline(StubRetriever(), _NoLLM(), CHUNKS, AnswerConfig())
+    client = TestClient(create_app(st, pipeline=pipeline))
+    assert client.get("/search", params={"q": "aadhaar"}).status_code == 200
+    r = client.post("/ask", json={"question": "Is Aadhaar mandatory?"})
+    assert r.status_code == 503 and "not configured" in r.json()["error"]
+    assert "LLM_API_KEY" not in r.text  # no configuration hints to the public

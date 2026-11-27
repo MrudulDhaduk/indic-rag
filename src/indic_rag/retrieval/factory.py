@@ -21,7 +21,8 @@ def make_embedder(settings: Settings) -> SentenceTransformerEmbedder:
     return SentenceTransformerEmbedder(
         settings.embedding_model, settings.models_dir,
         batch_size=settings.embedding_batch_size,
-        max_seq_length=settings.embedding_max_seq_length)
+        max_seq_length=settings.embedding_max_seq_length,
+        revision=settings.embedding_revision or None)
 
 
 def load_retriever(settings: Settings, mode: str, chunks: Sequence[Chunk]) -> Retriever:

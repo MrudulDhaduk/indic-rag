@@ -378,3 +378,48 @@ Format: **choice** — alternatives considered — why. Newest last.
   docs say so).
 - **Known limits.** In-memory limits reset on restart and are per worker; the SSE endpoint holds
   a worker thread for the length of the answer; no authentication on `/ask` (a public demo).
+
+## D21. Ship a pre-built data bundle; one image; verify the weights at build time (M15)
+- **Choice.** The runtime bundle — `data/chunks/` (3.6 MB), `data/index/` (BM25 1 MB + dense
+  vectors 9.9 MB), `data/manifest.json` — is **committed**. The Docker image copies it and never
+  sees a PDF, Tesseract or the ingestion code path. Everything else under `data/` (raw PDFs,
+  parsed text, caches, traces) stays git-ignored. This reverses the "indexes are git-ignored"
+  rule from the working notes for these two directories only.
+- **Why not build the index at image build time.** Embedding 2,417 chunks with bge-m3 on CPU took
+  27 minutes; a free Hugging Face build would repeat that on every rebuild, and ingestion would
+  also need the 37 PDFs fetched from RBI/SEBI (they move and rename files) plus OCR. A committed
+  bundle makes the image build deterministic and fast. The cost is ~14 MB in git, plus ~10 MB
+  of history each time the corpus is re-indexed, so re-indexing is a deliberate act.
+- **Why not Git LFS or a release asset.** LFS needs setup on every clone and CI; a release
+  asset adds a manual upload step to every deploy. 14 MB is below every platform limit.
+- **Three things can drift silently, so one command checks them** (`indic-rag verify-bundle`,
+  `indic_rag/bundle.py`): (1) the indexes were built from exactly these chunks (fingerprints);
+  (2) the runtime embedder is the model that built the vectors; (3) re-embedding five chunks
+  reproduces the stored vectors (cosine ≥ 0.995; measured 1.00000). The third catches what a name
+  check cannot: a model repo can change under the same name. The weights revision is therefore
+  pinned (`INDIC_RAG_EMBEDDING_REVISION`, the commit the index was built with). The Docker build
+  runs the check after baking the model, so a mismatched image fails to build instead of
+  answering with wrong neighbours. `tests/test_bundle.py` also checks the committed files.
+- **Image.** Multi-stage: CPU-only torch first (the default wheel adds ~2 GB of CUDA), then the
+  package; the runtime stage copies the venv, runs as uid 1000 (what Hugging Face Spaces uses),
+  bakes bge-m3 (`BAKE_MODEL=0` skips it for a slim image that downloads on first start), has a
+  health check and listens on 7860. The reranker is not baked: the shipped default is dense-only
+  (D19), so the image saves ~2 GB and the cross-encoder modes need `BAKE_RERANKER`-style work
+  only if the default changes.
+- **Without an LLM key the app still starts**: `/search` and the UI work and `/ask` answers 503
+  ("not configured") instead of the whole service failing to load.
+- **Hugging Face Space.** `deploy/hf_space/README.md` carries the Space's YAML front matter
+  (`sdk: docker`, `app_port: 7860`); `scripts/deploy_hf_space.sh` stages exactly what the
+  Dockerfile needs, swaps that README in and uploads through the Hub API (handles large files
+  without git-lfs). The GitHub README stays free of front matter.
+- **CI.** A `docker-smoke` job builds the image (verification included), starts it and runs
+  `scripts/smoke_test.sh`: health, UI, static files, English and Hindi search, `/ask` shape,
+  `/traces` closed. The same script checks a deployed Space by URL.
+- **Alternatives rejected.** Building indexes on first start (a 30-minute cold start and a
+  second failure mode in production); one image per mode (the mode is a setting); distroless or
+  Alpine (torch and faiss wheels are glibc); baking the Gemini key (secrets belong to the
+  platform, never in a layer).
+- **Known limits.** The model is downloaded once per build, so a rebuild needs Hugging Face to
+  be reachable; the free CPU Space is slow for the first request after sleeping; the rate limit
+  and trace store are per container and lost on a rebuild unless a volume is mounted (compose
+  mounts both).

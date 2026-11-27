@@ -15,8 +15,7 @@ dist/
 # heavy / regenerable artefacts
 data/raw/
 data/parsed/
-data/chunks/
-data/index/
+# data/chunks/ and data/index/ are committed: the runtime bundle (docs/DECISIONS.md D21)
 data/cache/
 data/traces/
 models/

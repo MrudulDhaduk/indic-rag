@@ -91,6 +91,19 @@ Limits (all `INDIC_RAG_API_*`): 1,000-character questions, 10 requests per minut
 4 answers in flight. Behind a reverse proxy set `INDIC_RAG_API_TRUST_PROXY=true` so the limit
 applies per visitor and not to the proxy.
 
+## Docker and deployment
+
+```bash
+docker compose up --build        # http://localhost:8000 (set LLM_API_KEY in .env)
+scripts/smoke_test.sh http://localhost:8000
+HF_TOKEN=... scripts/deploy_hf_space.sh <user>/indic-rag   # Hugging Face Docker Space
+```
+
+The image ships a pre-built index bundle (14 MB, committed) and the bge-m3 weights, runs as a
+non-root user and refuses to build if the weights do not reproduce the stored vectors
+(`indic-rag verify-bundle`). CI builds it and smoke-tests it. Steps that need an account are in
+[docs/TODO_FOR_ME.md](docs/TODO_FOR_ME.md).
+
 ## Quick start (so far)
 
 ```bash

@@ -63,8 +63,10 @@ class SentenceTransformerEmbedder:
     this module (and running the CLI's other commands) stays fast."""
 
     def __init__(self, model_name: str, cache_folder: Path, *, batch_size: int = 16,
-                 max_seq_length: int = 512, device: str | None = None) -> None:
+                 max_seq_length: int = 512, device: str | None = None,
+                 revision: str | None = None) -> None:
         self.name = model_name
+        self._revision = revision or None
         self.batch_size, self.max_seq_length = batch_size, max_seq_length
         self._cache_folder, self._device = str(cache_folder), device
         self._model = None
@@ -78,7 +80,7 @@ class SentenceTransformerEmbedder:
 
             log.info("loading embedding model %s", self.name)
             self._model = SentenceTransformer(self.name, cache_folder=self._cache_folder,
-                                              device=self._device)
+                                              device=self._device, revision=self._revision)
             self._model.max_seq_length = self.max_seq_length
             get_dim = (getattr(self._model, "get_embedding_dimension", None)
                        or self._model.get_sentence_embedding_dimension)

@@ -129,7 +129,8 @@ def index_dense(
         raise typer.Exit(code=1)
     embedder = SentenceTransformerEmbedder(
         model or settings.embedding_model, settings.models_dir,
-        batch_size=settings.embedding_batch_size, max_seq_length=settings.embedding_max_seq_length)
+        batch_size=settings.embedding_batch_size, max_seq_length=settings.embedding_max_seq_length,
+        revision=None if model else settings.embedding_revision or None)
     cache = EmbeddingCache(settings.cache_dir / "embeddings.sqlite")
     started = time.monotonic()
 
@@ -431,6 +432,27 @@ def serve(
     uvicorn.run("indic_rag.api.app:app_from_env", factory=True,
                 host=host or settings.api_host, port=port or settings.api_port,
                 log_config=None, timeout_graceful_shutdown=10)
+
+
+@app.command("verify-bundle")
+def verify_bundle_cmd(
+    samples: int = typer.Option(5, help="Chunks to re-embed and compare with stored vectors."),
+    no_model: bool = typer.Option(False, help="Only check fingerprints (no model download)."),
+) -> None:
+    """Check that chunks, BM25 index, dense index and embedding weights all agree."""
+    from indic_rag.bundle import verify_bundle
+    from indic_rag.retrieval.factory import make_embedder
+
+    settings = get_settings()
+    report = verify_bundle(settings, None if no_model else make_embedder(settings),
+                           samples=samples)
+    cosine = "n/a" if report.min_cosine is None else f"{report.min_cosine:.5f}"
+    typer.echo(f"chunks={report.chunks}  sampled={report.sampled}  min_cosine={cosine}")
+    for problem in report.problems:
+        typer.echo(f"PROBLEM: {problem}", err=True)
+    if not report.ok:
+        raise typer.Exit(code=1)
+    typer.echo("bundle OK")
 
 
 @app.command("llm-check")

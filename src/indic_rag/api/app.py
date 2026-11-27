@@ -150,10 +150,28 @@ class AppState:
             return self._retrievers[mode]
 
 
+class _NoLLM:
+    """Stands in when no API key is configured: the app still starts, /search and the UI work,
+    and /ask answers 503 with a clear message instead of the whole service failing to load."""
+
+    model = "unconfigured"
+
+    def generate(self, request):
+        from indic_rag.llm import LLMUnavailableError
+
+        raise LLMUnavailableError("the answer service is not configured on this server")
+
+
 def _default_loader(settings: Settings) -> AnswerPipeline:
     from indic_rag.answering import build_pipeline
+    from indic_rag.llm import LLMUnavailableError, build_llm
 
-    return build_pipeline(settings)
+    try:
+        llm = build_llm(settings)
+    except LLMUnavailableError as exc:
+        log.warning("%s; /ask will answer 503, /search still works", exc)
+        llm = _NoLLM()
+    return build_pipeline(settings, llm=llm)
 
 
 def _default_retriever_loader(settings, mode, chunks):

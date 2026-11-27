@@ -421,3 +421,26 @@ It is off unless an admin token is configured, requires a bearer token compared 
 time, and returns 403 versus 401 so a misconfiguration is visible. Separately, a setting stores
 only hashes of questions and answers. The corpus is public but the questions people type may
 not be, which is why the default is closed rather than open with a warning.
+
+**48. Why did you commit the search indexes to git? Isn't that an anti-pattern?**
+Usually yes; here the build-time alternative is worse. Embedding 2,417 chunks on a CPU took 27
+minutes and ingestion needs 37 PDFs from sites that rename files, plus OCR. A 14 MB bundle makes
+the image build deterministic. The risk is drift between the bundle and the code, so I added a
+check that ties them together: fingerprints for chunks versus indexes, and a re-embedding of five
+chunks that must reproduce the stored vectors to cosine 0.995. It runs in the Docker build and in
+a unit test, so a stale bundle fails before it ships. If the corpus grew past ~100 MB of vectors I
+would move them to object storage and keep the verification.
+
+**49. How do you know the model in production produces the same vectors as the one that built the index?**
+A name check is not enough because a Hugging Face repo can change under the same name, so I pin
+the commit and verify numerically: embed a few indexed chunks with the runtime model and compare
+with the stored vectors. My measured minimum cosine is 1.00000. A wrong revision or tokenizer
+change would show up as a visible drop, and the Docker build fails.
+
+**50. What breaks first if this goes from a demo to real traffic?**
+The shared LLM quota (500 requests a day on the free tier) well before CPU. Then in order: the
+per-process rate limit and trace files, which assume one container; retrieval serialised behind a
+lock, fine at a few requests a second but not at fifty; and the SSE endpoint holding a thread per
+in-flight answer. The fixes are known: a paid key with batching and a cache, Redis or the gateway
+for limits, a vector database with a read replica instead of an in-process FAISS index, and an
+async LLM client so waiting costs a coroutine instead of a thread.

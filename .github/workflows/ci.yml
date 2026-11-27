@@ -15,3 +15,24 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: pytest
+
+  docker-smoke:
+    # builds the real image (bakes bge-m3, and `indic-rag verify-bundle` fails the build if the
+    # weights do not reproduce the committed vectors), starts it, and probes it black-box
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: indic-rag:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - run: docker run -d --name app -p 8000:7860 indic-rag:ci
+      - run: scripts/smoke_test.sh http://127.0.0.1:8000 300
+      - if: failure()
+        run: docker logs app

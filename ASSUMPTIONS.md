@@ -55,3 +55,8 @@ Architecture-level trade-offs get a fuller write-up in `docs/DECISIONS.md`.
 | 48 | 2026-11-27 | `/ask/stream` streams stages (sources, status, validated answer), not tokens. | Citation validation needs the full answer before it may be shown (D20). |
 | 49 | 2026-11-27 | Defaults: 10 requests/min per client, 4 concurrent answers, 1,000-character questions, `/traces` disabled without `INDIC_RAG_API_ADMIN_TOKEN`. | Protects the shared free-tier quota and user questions on a public demo. |
 | 50 | 2026-11-27 | Citation links open `source_url#page=N` (PDF open parameter); not every browser or the RBI server honours the fragment. | Best portable way to land on the cited page without hosting copies of the PDFs. |
+| 51 | 2026-11-27 | `data/chunks/` and `data/index/` are committed (14 MB); other `data/` subfolders stay ignored. | A deterministic, fast image build without PDFs, OCR or a 27-minute embedding job (D21). |
+| 52 | 2026-11-27 | The embedding model revision is pinned to the commit the committed index was built with, and `verify-bundle` re-embeds five chunks and requires cosine >= 0.995. | A model repo can change under the same name; vectors from other weights are silently incomparable. |
+| 53 | 2026-11-27 | The image bakes bge-m3 but not the reranker. | The shipped default is dense-only (D19); saves ~2 GB. |
+| 54 | 2026-11-27 | Image listens on 7860 as uid 1000 and the Space README lives in `deploy/hf_space/`, swapped in by the deploy script. | Hugging Face Docker Spaces convention; keeps the GitHub README free of front matter. |
+| 55 | 2026-11-27 | With no LLM key the app starts and `/ask` returns 503. | A misconfigured secret must not take the whole service (and `/search`) down. |

@@ -162,3 +162,18 @@ read the code right after the idea. Sections are added as milestones land.
 | Admin endpoints | Disabled by default, bearer token, constant-time compare | `require_admin` |
 | XSS defence | `textContent` only, CSP without inline script, a test that greps for `innerHTML` | `static/app.js`, `tests/test_api.py` |
 | Thread safety | SQLite connections are per thread unless told otherwise; a lock around shared state | `retrieval/reranker.py` |
+
+## 14. Packaging and deploying (M15)
+| Concept | What to understand | File |
+|---|---|---|
+| Multi-stage build | Build tools and wheels stay in the builder stage; the runtime image copies only the venv | `Dockerfile` |
+| CPU-only torch | The default wheel bundles CUDA libraries; install the CPU wheel first | `Dockerfile` |
+| Non-root container | uid 1000 is what Hugging Face Spaces runs; files must be owned by it | `Dockerfile` |
+| Baked vs downloaded weights | Baking makes cold start fast and the build network-dependent; `BAKE_MODEL=0` flips it | `Dockerfile` ARG |
+| Artefact consistency | Fingerprints tie indexes to chunks; a cosine check ties vectors to model weights | `bundle.py` |
+| Pinned model revision | A model repo can change under the same name; pin the commit | `config.embedding_revision` |
+| Build-time verification | Fail the build, not production, when the bundle and model disagree | `Dockerfile`, `verify-bundle` |
+| Health check semantics | `loading` is healthy (still starting), `error` is not | `HEALTHCHECK`, `/healthz` |
+| Black-box smoke test | The same script checks CI, a local container and a deployed Space | `scripts/smoke_test.sh` |
+| Space config | YAML front matter in the Space's README selects the Docker SDK and port | `deploy/hf_space/README.md` |
+| Secrets vs variables | The API key is a platform secret, never an image layer or a committed file | `docker-compose.yml`, Space settings |

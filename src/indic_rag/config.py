@@ -40,6 +40,10 @@ class Settings(BaseSettings):
 
     # --- models (local, open source) --------------------------------------
     embedding_model: str = "BAAI/bge-m3"
+    # Hugging Face commit of the weights the committed dense index was built with. Pinned
+    # because the repo can change under the same name, and vectors from different weights
+    # are silently incomparable; `indic-rag verify-bundle` proves the match.
+    embedding_revision: str = "5617a9f61b028005a4858fdac845db406aefb181"
     embedding_batch_size: int = 16
     embedding_max_seq_length: int = 512
     models_dir: Path = Path("models")  # Hugging Face weights are cached here (git-ignored)
