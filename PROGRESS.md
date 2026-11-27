@@ -1,7 +1,29 @@
+DONE
+
 # PROGRESS
 
 Newest entries first. (When the project is finished, the first line of this
 file becomes `DONE`.)
+
+## 2026-11-27 — Session 8: final review (M16)
+- **M16 done; project complete.** Reviewed the repository as a skeptical interviewer and fixed
+  what that found:
+  - **Multi-hop weakness addressed and measured.** Query decomposition
+    (`answering/decompose.py`, D22): correctness 0.913 → 0.927 (+0.013 [0.000, +0.034]), multi-hop
+    6 → 7 of 11, no other question changed; 2× LLM calls, so it ships opt-in.
+  - **Bug: literal `\u20b9` escapes** in model answers showed in the UI and garbled the amount
+    check; now decoded before validation.
+  - **Wrong claim corrected:** the README said the validator does not check numbers; it does
+    (as a warning).
+  - **UI:** two passages from the same page now show as one citation.
+  - **Docs:** final README (Mermaid diagram, results, ablation, failure analysis, run/deploy
+    instructions), INTERVIEW_QA trimmed to 30 (20 more in `INTERVIEW_QA_MORE.md`) with stale
+    answers updated, RESUME bullets with real numbers, D22, LEARN §15, ASSUMPTIONS 56-57.
+  - **Latency measured** from 459 uncached generation calls: generation p50 1.06 s / p90 1.68 s;
+    retrieval p50 160 ms.
+- **Tests:** 266 passed, ruff clean. UI re-checked in Chromium (citation grouping).
+- **Still needs the user** (`docs/TODO_FOR_ME.md`): Hugging Face login to deploy; optional
+  re-check of a sample of judge verdicts. The CI Docker job runs on the next push to GitHub.
 
 ## 2026-11-27 — Session 7
 - **M14 done.** `indic-rag serve` runs a FastAPI app (`src/indic_rag/api/`): `POST /ask`,

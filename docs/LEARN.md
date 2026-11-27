@@ -177,3 +177,11 @@ read the code right after the idea. Sections are added as milestones land.
 | Black-box smoke test | The same script checks CI, a local container and a deployed Space | `scripts/smoke_test.sh` |
 | Space config | YAML front matter in the Space's README selects the Docker SDK and port | `deploy/hf_space/README.md` |
 | Secrets vs variables | The API key is a platform secret, never an image layer or a committed file | `docker-compose.yml`, Space settings |
+
+## 15. Query decomposition and the final review (M16)
+| Concept | What to understand | File |
+|---|---|---|
+| Multi-hop retrieval | One embedding cannot sit near two topics; split the question, retrieve per fact | `answering/decompose.py` |
+| Round-robin merge | Each sub-query gets a slot; the original question's top hit stays first | `decompose.multi_search` |
+| Measure, then decide the default | A real but small gain can still lose to its cost | D22 |
+| Output repair | Small models double-escape inside JSON; repair before validating | `pipeline._unescape` |

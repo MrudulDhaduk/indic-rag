@@ -41,7 +41,7 @@ work is committed and pushed to `build`.
 - [x] **M15 — Docker + deploy.** Dockerfile (CPU, non-root, models baked or
       cached), docker-compose, Hugging Face Spaces config, index build at
       image build time; smoke test in CI.
-- [ ] **M16 — Final review.** README with Mermaid diagram + real eval numbers
+- [x] **M16 — Final review.** README with Mermaid diagram + real eval numbers
       + failure analysis; finish all `/docs`; skeptical-interviewer review and
       fixes; write `DONE` on the first line of PROGRESS.md.
 

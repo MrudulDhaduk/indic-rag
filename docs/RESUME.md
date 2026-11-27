@@ -1,13 +1,16 @@
 # RESUME bullets
 
-Three bullets with **real** metrics from `eval/results/` (golden set of 100 hand-labelled
-questions). The third is still pending M15.
+Three bullets with real, reproducible numbers (`eval/results/`, golden set of 100
+hand-labelled questions).
 
-- Built a bilingual (English/Hindi) RAG system over 37 RBI/SEBI regulatory PDFs (1,180 pages)
-  with page-level citations and refusal; on a 100-question hand-labelled set it reaches 0.91
-  answer correctness and 0.99 faithfulness, and refuses 23 of 25 unanswerable questions.
-- Designed a six-arm ablation with paired bootstrap confidence intervals (in-repo RAGAS-style
-  metrics plus an audited LLM judge); it showed hybrid BM25 + reranking did not beat dense
-  retrieval (context recall −0.09 for hybrid), so shipped the simpler pipeline and cut the
-  per-query reranking cost.
-- _pending M15:_ latency, cost (free tier) and deployment bullet.
+- Built a bilingual (English/Hindi) RAG system over 37 RBI/SEBI regulatory PDFs (1,180 pages,
+  Hindi OCR repair 72% → 98% word accuracy) with page-level citations and refusal: 0.91 answer
+  correctness, 0.99 faithfulness and 23/25 unanswerable questions refused on a 100-question
+  hand-labelled golden set.
+- Ran a seven-arm ablation with paired bootstrap confidence intervals (in-repo RAGAS-style metrics
+  plus a hand-audited LLM judge); it showed hybrid BM25 + cross-encoder reranking did not beat dense
+  retrieval (hybrid context recall −0.09, outside noise), so shipped the simpler pipeline and
+  measured query decomposition as the fix for multi-hop questions (6 → 7 of 11).
+- Shipped it as a FastAPI service with a streaming UI in a non-root Docker image with build-time
+  index/model verification and a CI smoke test; ~1.2 s p50 end-to-end on CPU at $0 (free-tier LLM
+  behind a disk cache, retries, per-client rate limits and daily-quota handling).

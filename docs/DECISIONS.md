@@ -423,3 +423,25 @@ Format: **choice** — alternatives considered — why. Newest last.
   be reachable; the free CPU Space is slow for the first request after sleeping; the rate limit
   and trace store are per container and lost on a rebuild unless a volume is mounted (compose
   mounts both).
+
+## D22. Query decomposition: built, measured, shipped opt-in (M16)
+- **Problem.** Multi-hop questions were the weakest category (6 of 11 answered). The failure
+  analysis showed it is retrieval: for 4 of the 5 failures the second needed passage was not in
+  the top 20 for the whole question, so more context (k) could not help.
+- **Choice.** `answering/decompose.py`: one LLM call returns 1–3 search queries; a single-topic
+  question comes back as one query and nothing changes. Otherwise retrieval runs per sub-query
+  and the lists are merged round-robin (the original question first, so its top hit stays first),
+  giving each fact a slot among the six passages. The sub-queries are in the answer and the trace.
+  A failed call falls back to plain retrieval; only an exhausted daily quota propagates.
+- **Result** (`dense_decompose` arm): correctness 0.913 → 0.927, paired diff +0.013 [0.000,
+  +0.034]; multi-hop 6 → 7 of 11 answered (`mh-11` now answered, `mh-03` partial → correct);
+  16 of 100 questions were split; no other question changed status or score.
+- **Decision.** Opt-in (`INDIC_RAG_DECOMPOSE_QUERIES=true`), not the default: the gain is inside
+  the noise and it doubles LLM calls (200 vs 100 per 100 questions) plus ~1 s, on a free tier of
+  500 requests a day shared by every visitor. With a paid key the trade flips.
+- **Alternatives rejected.** Raising k (the missing passages are beyond rank 20); a keyword
+  heuristic to decide when to split (brittle across English and Hindi); HyDE (a hypothetical
+  answer is a liability in a domain where exact amounts matter).
+- **Found on the way.** The model sometimes writes literal `\u20b9` escapes inside its JSON, so the
+  decoded answer contained the text `\u20b9` instead of "₹": it showed in the UI and made the
+  number check misread amounts. Now decoded before validation (`pipeline._unescape`), with a test.

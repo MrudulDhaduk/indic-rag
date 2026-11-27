@@ -60,3 +60,5 @@ Architecture-level trade-offs get a fuller write-up in `docs/DECISIONS.md`.
 | 53 | 2026-11-27 | The image bakes bge-m3 but not the reranker. | The shipped default is dense-only (D19); saves ~2 GB. |
 | 54 | 2026-11-27 | Image listens on 7860 as uid 1000 and the Space README lives in `deploy/hf_space/`, swapped in by the deploy script. | Hugging Face Docker Spaces convention; keeps the GitHub README free of front matter. |
 | 55 | 2026-11-27 | With no LLM key the app starts and `/ask` returns 503. | A misconfigured secret must not take the whole service (and `/search`) down. |
+| 56 | 2026-11-27 | Query decomposition ships opt-in (`INDIC_RAG_DECOMPOSE_QUERIES`), off by default. | +0.013 correctness inside the noise, at 2× LLM calls on a shared free tier (D22). |
+| 57 | 2026-11-27 | The final system is the baseline (dense-only); the README reports the planned final and the decomposition arm against it. | The evaluation, not the plan, chose the default. |

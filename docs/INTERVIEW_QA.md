@@ -210,13 +210,14 @@ embarrasses you stops measuring anything.
 ## Evaluation results
 **21. Your final pipeline is just dense retrieval. Why did you build hybrid search and a reranker?**
 Because I expected them to help and the only way to know was to measure. On a 100-question
-hand-labelled set, dense-only scored 0.913 answer correctness and 0.993 faithfulness; hybrid
-plus reranker plus a refusal gate scored 0.873 and 0.973, a difference inside the noise
-(paired 95% interval −0.089 to 0.000). The ablation says why: BM25 finds none of the 14
-cross-lingual questions at rank 1, so fusing it with a strong multilingual embedder mostly adds
-wrong candidates (context recall −0.093, outside noise), and the cross-encoder prefers a
-same-language distractor over a correct passage in the other language. I shipped the simpler
-system and kept the others as modes with their measured trade-off.
+hand-labelled set, dense-only scored 0.913 answer correctness and 0.993 faithfulness; hybrid plus
+reranker plus a refusal gate scored 0.873 and 0.973, a difference inside the noise (paired 95%
+interval −0.089 to 0.000). The ablation says why: BM25 finds none of the 14 cross-lingual
+questions at rank 1, so fusing it with a strong multilingual embedder mostly adds wrong candidates
+(context recall −0.093, outside noise), and the cross-encoder prefers a same-language distractor
+over a correct passage in the other language. I shipped the simpler system, kept the others as
+modes, and spent the effort on the real weakness instead — multi-hop retrieval, via query
+decomposition, which I also measured and shipped opt-in because of its cost.
 
 **22. How do you evaluate a RAG system without trusting an LLM judge blindly?**
 Three things. First, every metric that can be computed from labels is: context precision and
@@ -236,12 +237,15 @@ comes from some questions being hard for everyone; the interval of the differenc
 hundred questions.
 
 **24. Where does your system fail?**
-Multi-hop questions: 6 of 11 answered. In every refusal only one of the two needed passages
-was retrieved, and the model declined to answer half a question — the right behaviour on the
-wrong input. The fix is query decomposition. Second, a false-premise question ("when was the
-new ₹5,000 note issued?") gets a true-but-misleading answer in every arm. Third, one answer
-translated ₹5,00,000 as ₹5,000,000, which the citation validator cannot see because it checks
-that citations exist, not that numbers match.
+Multi-hop questions: 6 of 11 answered. In four of the five failures the second needed passage is
+not in the top 20 for the whole question, so the model declines to answer half a question — the
+right behaviour on the wrong input. I built query decomposition (one LLM call splits the question,
+retrieval runs per fact, lists merge round-robin): it answered one more and fixed a partial, changed
+nothing else, but doubles LLM calls, so it ships opt-in. Second, a false-premise question ("when
+was the new ₹5,000 note issued?") gets a true-but-misleading answer in every arm. Third, one
+reranked answer turned ₹5,00,000 into ₹5,000,000; the validator flags amounts missing from the
+cited passage, but only as a warning, and the model's habit of writing literal `₹` escapes
+had been garbling that check — fixed in the final review.
 
 **25. Your evaluation hit a rate limit halfway. What did you change?**
 The free tier allows 500 requests a day and a judged arm costs about 310. My retry logic
