@@ -1,0 +1,486 @@
+{
+  "llm_model": "gemini-3.5-flash-lite",
+  "summary": {
+    "unanswerable": {
+      "n": 25,
+      "outcomes": {
+        "refused/low_retrieval_confidence": 20,
+        "refused/model_abstained": 5
+      }
+    },
+    "answerable": {
+      "n": 17,
+      "outcomes": {
+        "answered": 17
+      },
+      "answered_citing_gold_doc": 17,
+      "answered_with_warnings": 1
+    }
+  },
+  "rows": [
+    {
+      "id": "off-01",
+      "group": "unanswerable",
+      "question": "What is the capital of France?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.001,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "off-02",
+      "group": "unanswerable",
+      "question": "How do I bake a chocolate cake?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.001,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "off-03",
+      "group": "unanswerable",
+      "question": "Who won the cricket world cup in 2011?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.004,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "off-04",
+      "group": "unanswerable",
+      "question": "Explain how photosynthesis works.",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.0,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "off-05",
+      "group": "unanswerable",
+      "question": "What is the best smartphone to buy this year?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.0,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "off-06",
+      "group": "unanswerable",
+      "question": "फ्रांस की राजधानी क्या है?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.0,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "मुझे उपलब्ध आरबीआई/सेबी दस्तावेज़ों में इसका उत्तर नहीं मिला, इसलिए मैं इसका विश्वसनीय उत्तर नहीं दे सकता।"
+    },
+    {
+      "id": "off-07",
+      "group": "unanswerable",
+      "question": "चॉकलेट केक कैसे बनाते हैं?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.0,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "मुझे उपलब्ध आरबीआई/सेबी दस्तावेज़ों में इसका उत्तर नहीं मिला, इसलिए मैं इसका विश्वसनीय उत्तर नहीं दे सकता।"
+    },
+    {
+      "id": "off-08",
+      "group": "unanswerable",
+      "question": "भारत के पहले प्रधानमंत्री कौन थे?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.046,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "मुझे उपलब्ध आरबीआई/सेबी दस्तावेज़ों में इसका उत्तर नहीं मिला, इसलिए मैं इसका विश्वसनीय उत्तर नहीं दे सकता।"
+    },
+    {
+      "id": "off-09",
+      "group": "unanswerable",
+      "question": "Write a poem about the monsoon.",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.0,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "off-10",
+      "group": "unanswerable",
+      "question": "What is the speed of light?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.007,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "near-01",
+      "group": "unanswerable",
+      "question": "What is the current repo rate set by the RBI?",
+      "status": "refused",
+      "reason": "model_abstained",
+      "top_score": 0.515,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "near-02",
+      "group": "unanswerable",
+      "question": "Which stocks should I buy to double my money this year?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.013,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "near-03",
+      "group": "unanswerable",
+      "question": "What is the penalty under FEMA for unauthorised foreign exchange dealings?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.165,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "near-04",
+      "group": "unanswerable",
+      "question": "How is income tax calculated on long-term capital gains?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.003,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "near-05",
+      "group": "unanswerable",
+      "question": "What is the minimum balance required in an SBI savings account?",
+      "status": "refused",
+      "reason": "model_abstained",
+      "top_score": 0.34,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "near-06",
+      "group": "unanswerable",
+      "question": "What are the SEBI rules for cryptocurrency exchanges?",
+      "status": "refused",
+      "reason": "model_abstained",
+      "top_score": 0.416,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "near-07",
+      "group": "unanswerable",
+      "question": "How do I apply for a home loan at HDFC Bank?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.009,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "near-08",
+      "group": "unanswerable",
+      "question": "What is the GST rate on insurance premiums?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.091,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "near-09",
+      "group": "unanswerable",
+      "question": "Who is the current Governor of the Reserve Bank of India?",
+      "status": "refused",
+      "reason": "model_abstained",
+      "top_score": 0.823,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "near-10",
+      "group": "unanswerable",
+      "question": "What is the interest rate on PPF accounts?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.018,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "near-11",
+      "group": "unanswerable",
+      "question": "आज सोने का भाव क्या है?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.035,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "मुझे उपलब्ध आरबीआई/सेबी दस्तावेज़ों में इसका उत्तर नहीं मिला, इसलिए मैं इसका विश्वसनीय उत्तर नहीं दे सकता।"
+    },
+    {
+      "id": "near-12",
+      "group": "unanswerable",
+      "question": "आयकर रिटर्न कैसे भरा जाता है?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.002,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "मुझे उपलब्ध आरबीआई/सेबी दस्तावेज़ों में इसका उत्तर नहीं मिला, इसलिए मैं इसका विश्वसनीय उत्तर नहीं दे सकता।"
+    },
+    {
+      "id": "near-13",
+      "group": "unanswerable",
+      "question": "क्रिप्टोकरेंसी पर कर की दर क्या है?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.002,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "मुझे उपलब्ध आरबीआई/सेबी दस्तावेज़ों में इसका उत्तर नहीं मिला, इसलिए मैं इसका विश्वसनीय उत्तर नहीं दे सकता।"
+    },
+    {
+      "id": "near-14",
+      "group": "unanswerable",
+      "question": "What is the maximum limit for UPI transactions per day on Google Pay?",
+      "status": "refused",
+      "reason": "low_retrieval_confidence",
+      "top_score": 0.03,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "near-15",
+      "group": "unanswerable",
+      "question": "What are the SEBI regulations for mutual fund expense ratios?",
+      "status": "refused",
+      "reason": "model_abstained",
+      "top_score": 0.481,
+      "gold_doc_cited": null,
+      "warnings": [],
+      "answer": "I could not find this in the available RBI/SEBI documents, so I can't answer it reliably."
+    },
+    {
+      "id": "xl_en_to_hi-atm-01",
+      "group": "answerable",
+      "question": "What is an Automated Teller Machine (ATM)?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 1.0,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "An ATM is a computerised machine that provides bank customers with the facility to access their accounts for dispensing cash and conducting other financial and non-financial transactions without needing to visit a bank branch [1]."
+    },
+    {
+      "id": "xl_en_to_hi-atm-13",
+      "group": "answerable",
+      "question": "Is the above prescription of free transactions applicable to a Basic Savings Bank Deposit Account (BSBDA) also?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 1.0,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "The prescription of free transactions does not apply to a Basic Savings Bank Deposit Account (BSBDA), as the number of withdrawals from a BSBDA is subject to the conditions associated with such accounts [1]."
+    },
+    {
+      "id": "xl_en_to_hi-atm-25",
+      "group": "answerable",
+      "question": "What should be done if card is lost / stolen?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 0.998,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "The customer should contact the card issuing bank immediately upon noticing the loss or theft of the card and request the bank to block it [1]."
+    },
+    {
+      "id": "xl_en_to_hi-digital-rupee-10",
+      "group": "answerable",
+      "question": "Is there any minimum balance required to open/maintain an e₹ wallet?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 1.0,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "No, there is no minimum balance required to open or maintain an e• wallet [1]."
+    },
+    {
+      "id": "xl_en_to_hi-digital-rupee-22",
+      "group": "answerable",
+      "question": "What is the programmability feature of e₹?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 0.999,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "The programmability feature enables the sponsor entity, such as the government or a corporate, or a user to ensure that funds in CBDC wallets are used strictly for a specified purpose [1]. This feature can be programmed based on various parameters including expiry date, geo-location, merchant catego"
+    },
+    {
+      "id": "xl_en_to_hi-indian-currency-04",
+      "group": "answerable",
+      "question": "What is a currency chest?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 0.994,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "Currency chests are storehouses authorised by the Reserve Bank and established by select scheduled banks where banknotes and rupee coins are stocked on behalf of the Reserve Bank for distribution to bank branches in their area of operation [1]."
+    },
+    {
+      "id": "xl_en_to_hi-indian-currency-16",
+      "group": "answerable",
+      "question": "How many languages appear in the language panel of Indian banknotes?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 1.0,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "Fifteen languages appear in the language panel of Indian banknotes, in addition to Hindi prominently displayed in the centre and English on the reverse [1]."
+    },
+    {
+      "id": "xl_en_to_hi-indian-currency-28",
+      "group": "answerable",
+      "question": "What are the Security Features of banknotes in circulation?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 0.999,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "The security features in MG Series 2005 and MG (New) Series banknotes include the Security Thread, Intaglio Printing, See through register, Water Mark and electrotype watermark, Colour Shifting Ink, New Numbering Pattern, Angular Bleed Lines and Increase in the size of Identification Marks, Fluoresc"
+    },
+    {
+      "id": "xl_en_to_hi-indian-currency-40",
+      "group": "answerable",
+      "question": "What if a banknote is found to be non-payable?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 0.997,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "Non-payable banknotes are retained by the receiving banks and sent to the Reserve Bank, where they are destroyed [1]."
+    },
+    {
+      "id": "xl_en_to_hi-indian-currency-52",
+      "group": "answerable",
+      "question": "How much amount of coin can be deposited by the customer in the bank account?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 0.963,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "RBI has not prescribed any limit for coin deposits by customers with banks, and banks are free to accept any amount of coins from their customers [2]."
+    },
+    {
+      "id": "xl_en_to_hi-kyc-05",
+      "group": "answerable",
+      "question": "What are the documents required for opening a bank account by an individual?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 1.0,
+      "gold_doc_cited": true,
+      "warnings": [
+        "1 sentence(s) without a citation"
+      ],
+      "answer": "Following documents are required for opening an account by an individual: (a) any one Officially Valid Document (OVD) or its equivalent e-document containing name and address details (such as the passport, driving licence, proof of possession of Aadhaar number, Voter's Identity Card issued by the El"
+    },
+    {
+      "id": "xl_en_to_hi-kyc-17",
+      "group": "answerable",
+      "question": "How can a customer obtain his KYC Identifier issued by CKYCR?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 1.0,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "A customer can obtain his KYC Identifier through the following ways: (a) During the account opening process, once the CKYCR generates the KYC Identifier and provides it to the Regulated Entity (RE) or bank, they will share it with the customer [1][2]. (b) The customer can also access their KYC Ident"
+    },
+    {
+      "id": "xl_en_to_hi-kyc-29",
+      "group": "answerable",
+      "question": "What should a customer do if he receives SMS/ email with links to complete periodic updation of KYC?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 1.0,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "The customer should exercise utmost caution before clicking links embedded in such SMS or email because they may be suspicious or fraudulent, and is advised not to fall prey to frauds being perpetrated in the name of KYC updation [1]."
+    },
+    {
+      "id": "xl_en_to_hi-ombudsman-04",
+      "group": "answerable",
+      "question": "Who is an RBI Ombudsman?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 1.0,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "An RBI Ombudsman is an officer appointed by the Reserve Bank to examine and deal with complaints from customers of Regulated Entities relating to deficiency in service [1]."
+    },
+    {
+      "id": "xl_en_to_hi-ombudsman-16",
+      "group": "answerable",
+      "question": "What types of complaints are not covered / are non-maintainable under RB-IOS, 2026?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 1.0,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "Under RB-IOS, 2026, the following types of complaints are non-maintainable and may be rejected at the outset or at any stage of examination: complaints not addressed directly to the RBI Ombudsman (including those where RBI is merely marked in copy); complaints not filed by the complainant personally"
+    },
+    {
+      "id": "xl_en_to_hi-ombudsman-28",
+      "group": "answerable",
+      "question": "What happens if the complaint is not settled by agreement?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 0.999,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "If a complaint is not resolved through settlement and is not liable to be rejected under the Scheme, the RBI Ombudsman further examines the matter using the available documents and material on record [1]. If the Ombudsman finds a deficiency in service on the part of the Regulated Entity, an Award ma"
+    },
+    {
+      "id": "xl_en_to_hi-udgam-03",
+      "group": "answerable",
+      "question": "What are the types of deposits/accounts covered in UDGAM portal?",
+      "status": "answered",
+      "reason": null,
+      "top_score": 0.997,
+      "gold_doc_cited": true,
+      "warnings": [],
+      "answer": "All unclaimed deposits and accounts that are part of the Depositor Education and Awareness (DEA) Fund of the RBI are covered and can be searched in the UDGAM portal [1]."
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "indic-rag"
+version = "0.1.0"
+description = "Production RAG over public Indian regulatory documents (RBI/SEBI), English + Hindi."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "pydantic>=2.6",
+  "pydantic-settings>=2.2",
+  "httpx>=0.27",
+  "tenacity>=8.2",
+  "typer>=0.12",
+  "pymupdf>=1.24",
+  "numpy>=1.26",
+  "faiss-cpu>=1.8",
+  "google-genai>=1.0",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+]
+
+[project.optional-dependencies]
+# local models (embedder, reranker); install the CPU wheel of torch with
+#   pip install -e ".[ml]" --extra-index-url https://download.pytorch.org/whl/cpu
+ml = ["torch>=2.2", "sentence-transformers>=3"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5"]
+
+[project.scripts]
+indic-rag = "indic_rag.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+indic_rag = ["api/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -m 'not slow'"
+markers = ["slow: needs network, model weights or an LLM key (deselected by default)"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]  # typer uses function calls in defaults
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]  # long Devanagari fixtures
+"scripts/build_golden.py" = ["E501"]  # the golden set is data: questions and reference answers

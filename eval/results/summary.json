@@ -1,0 +1,1427 @@
+{
+  "golden_set": "eval/golden.jsonl",
+  "llm_model": "gemini-3.5-flash-lite",
+  "baseline": "dense",
+  "shipped_default": "dense",
+  "arms": {
+    "bm25": {
+      "description": "BM25 only",
+      "n": 100,
+      "answerable": 75,
+      "unanswerable": 25,
+      "answered": 50,
+      "errors": 0,
+      "metrics": {
+        "answer_correctness": null,
+        "correctness_when_answered": null,
+        "faithfulness": null,
+        "answer_relevancy": null,
+        "citation_judged": null,
+        "citation_precision": 0.87,
+        "citation_recall": 0.93,
+        "context_precision": 0.5365,
+        "context_recall": 0.6667,
+        "hit@1": 0.4933,
+        "answer_rate": 0.6667,
+        "refusal_precision": 0.5,
+        "refusal_recall": 1.0
+      },
+      "ci95": {
+        "answer_correctness": null,
+        "faithfulness": null,
+        "answer_relevancy": null,
+        "citation_judged": null,
+        "citation_precision": [
+          0.7917,
+          0.9407
+        ],
+        "context_precision": [
+          0.4434,
+          0.6226
+        ],
+        "context_recall": [
+          0.5633,
+          0.7667
+        ],
+        "refusal_precision": [
+          0.3585,
+          0.6415
+        ],
+        "refusal_recall": [
+          1.0,
+          1.0
+        ]
+      },
+      "refusal": {
+        "refusal_precision": 0.5,
+        "refusal_recall": 1.0,
+        "refusal_f1": 0.6667,
+        "refused": 50,
+        "false_refusals": 25,
+        "answered_unanswerable": 0
+      },
+      "refusal_reasons": {
+        "answerable": {
+          "model_abstained": 25
+        },
+        "unanswerable": {
+          "model_abstained": 25
+        }
+      },
+      "generator_calls": 100,
+      "judged": false,
+      "retrieve_ms_p50": 0.8,
+      "by_category": {
+        "answerable_en": {
+          "n": 32,
+          "answered": 27,
+          "refused": 5,
+          "answer_correctness": null,
+          "faithfulness": null,
+          "citation_precision": 0.8796,
+          "context_recall": 0.875,
+          "hit@1": 0.5938
+        },
+        "answerable_hi": {
+          "n": 18,
+          "answered": 18,
+          "refused": 0,
+          "answer_correctness": null,
+          "faithfulness": null,
+          "citation_precision": 0.875,
+          "context_recall": 0.9444,
+          "hit@1": 0.8333
+        },
+        "cross_lingual": {
+          "n": 14,
+          "answered": 1,
+          "refused": 13,
+          "answer_correctness": null,
+          "faithfulness": null,
+          "citation_precision": 0.0,
+          "context_recall": 0.0,
+          "hit@1": 0.0
+        },
+        "multi_hop": {
+          "n": 11,
+          "answered": 4,
+          "refused": 7,
+          "answer_correctness": null,
+          "faithfulness": null,
+          "citation_precision": 1.0,
+          "context_recall": 0.4545,
+          "hit@1": 0.2727
+        },
+        "unanswerable_false_premise": {
+          "n": 5,
+          "answered": 0,
+          "refused": 5
+        },
+        "unanswerable_offtopic": {
+          "n": 8,
+          "answered": 0,
+          "refused": 8
+        },
+        "unanswerable_outside_corpus": {
+          "n": 12,
+          "answered": 0,
+          "refused": 12
+        }
+      },
+      "incomplete_cases": 0
+    },
+    "dense": {
+      "description": "dense only (bge-m3) - baseline",
+      "n": 100,
+      "answerable": 75,
+      "unanswerable": 25,
+      "answered": 71,
+      "errors": 0,
+      "metrics": {
+        "answer_correctness": 0.9133,
+        "correctness_when_answered": 0.9928,
+        "faithfulness": 0.9928,
+        "answer_relevancy": 0.8184,
+        "citation_judged": 0.9928,
+        "citation_precision": 0.8684,
+        "citation_recall": 0.9783,
+        "context_precision": 0.8494,
+        "context_recall": 0.9467,
+        "hit@1": 0.8667,
+        "answer_rate": 0.92,
+        "refusal_precision": 0.7931,
+        "refusal_recall": 0.92
+      },
+      "ci95": {
+        "answer_correctness": [
+          0.8472,
+          0.9733
+        ],
+        "faithfulness": [
+          0.9766,
+          1.0
+        ],
+        "answer_relevancy": [
+          0.8012,
+          0.835
+        ],
+        "citation_judged": [
+          0.9766,
+          1.0
+        ],
+        "citation_precision": [
+          0.8161,
+          0.9179
+        ],
+        "context_precision": [
+          0.7955,
+          0.8979
+        ],
+        "context_recall": [
+          0.9041,
+          0.9812
+        ],
+        "refusal_precision": [
+          0.6296,
+          0.9333
+        ],
+        "refusal_recall": [
+          0.7895,
+          1.0
+        ]
+      },
+      "refusal": {
+        "refusal_precision": 0.7931,
+        "refusal_recall": 0.92,
+        "refusal_f1": 0.8519,
+        "refused": 29,
+        "false_refusals": 6,
+        "answered_unanswerable": 2
+      },
+      "refusal_reasons": {
+        "answerable": {
+          "model_abstained": 6
+        },
+        "unanswerable": {
+          "model_abstained": 23
+        }
+      },
+      "generator_calls": 100,
+      "judged": true,
+      "retrieve_ms_p50": 160.5,
+      "by_category": {
+        "answerable_en": {
+          "n": 32,
+          "answered": 32,
+          "refused": 0,
+          "answer_correctness": 1.0,
+          "faithfulness": 1.0,
+          "citation_precision": 0.8594,
+          "context_recall": 1.0,
+          "hit@1": 0.9688
+        },
+        "answerable_hi": {
+          "n": 18,
+          "answered": 18,
+          "refused": 0,
+          "answer_correctness": 1.0,
+          "faithfulness": 1.0,
+          "citation_precision": 0.963,
+          "context_recall": 1.0,
+          "hit@1": 1.0
+        },
+        "cross_lingual": {
+          "n": 14,
+          "answered": 13,
+          "refused": 1,
+          "answer_correctness": 0.9286,
+          "faithfulness": 1.0,
+          "citation_precision": 0.859,
+          "context_recall": 0.9286,
+          "hit@1": 0.7857
+        },
+        "multi_hop": {
+          "n": 11,
+          "answered": 6,
+          "refused": 5,
+          "answer_correctness": 0.5,
+          "faithfulness": 0.9167,
+          "citation_precision": 0.6528,
+          "context_recall": 0.7273,
+          "hit@1": 0.4545
+        },
+        "unanswerable_false_premise": {
+          "n": 5,
+          "answered": 1,
+          "refused": 4
+        },
+        "unanswerable_offtopic": {
+          "n": 8,
+          "answered": 0,
+          "refused": 8
+        },
+        "unanswerable_outside_corpus": {
+          "n": 12,
+          "answered": 1,
+          "refused": 11
+        }
+      },
+      "incomplete_cases": 0
+    },
+    "hybrid": {
+      "description": "BM25 + dense, RRF",
+      "n": 100,
+      "answerable": 75,
+      "unanswerable": 25,
+      "answered": 66,
+      "errors": 0,
+      "metrics": {
+        "answer_correctness": null,
+        "correctness_when_answered": null,
+        "faithfulness": null,
+        "answer_relevancy": null,
+        "citation_judged": null,
+        "citation_precision": 0.8646,
+        "citation_recall": 0.9453,
+        "context_precision": 0.7042,
+        "context_recall": 0.8533,
+        "hit@1": 0.68,
+        "answer_rate": 0.8533,
+        "refusal_precision": 0.6765,
+        "refusal_recall": 0.92
+      },
+      "ci95": {
+        "answer_correctness": null,
+        "faithfulness": null,
+        "answer_relevancy": null,
+        "citation_judged": null,
+        "citation_precision": [
+          0.7949,
+          0.9273
+        ],
+        "context_precision": [
+          0.6176,
+          0.7789
+        ],
+        "context_recall": [
+          0.7708,
+          0.9221
+        ],
+        "refusal_precision": [
+          0.5135,
+          0.8333
+        ],
+        "refusal_recall": [
+          0.7895,
+          1.0
+        ]
+      },
+      "refusal": {
+        "refusal_precision": 0.6765,
+        "refusal_recall": 0.92,
+        "refusal_f1": 0.7797,
+        "refused": 34,
+        "false_refusals": 11,
+        "answered_unanswerable": 2
+      },
+      "refusal_reasons": {
+        "answerable": {
+          "model_abstained": 11
+        },
+        "unanswerable": {
+          "model_abstained": 23
+        }
+      },
+      "generator_calls": 100,
+      "judged": false,
+      "retrieve_ms_p50": 1.9,
+      "by_category": {
+        "answerable_en": {
+          "n": 32,
+          "answered": 32,
+          "refused": 0,
+          "answer_correctness": null,
+          "faithfulness": null,
+          "citation_precision": 0.8906,
+          "context_recall": 0.9688,
+          "hit@1": 0.7812
+        },
+        "answerable_hi": {
+          "n": 18,
+          "answered": 18,
+          "refused": 0,
+          "answer_correctness": null,
+          "faithfulness": null,
+          "citation_precision": 0.9352,
+          "context_recall": 1.0,
+          "hit@1": 0.9444
+        },
+        "cross_lingual": {
+          "n": 14,
+          "answered": 9,
+          "refused": 5,
+          "answer_correctness": null,
+          "faithfulness": null,
+          "citation_precision": 0.7037,
+          "context_recall": 0.5714,
+          "hit@1": 0.2857
+        },
+        "multi_hop": {
+          "n": 11,
+          "answered": 5,
+          "refused": 6,
+          "answer_correctness": null,
+          "faithfulness": null,
+          "citation_precision": 0.7333,
+          "context_recall": 0.6364,
+          "hit@1": 0.4545
+        },
+        "unanswerable_false_premise": {
+          "n": 5,
+          "answered": 1,
+          "refused": 4
+        },
+        "unanswerable_offtopic": {
+          "n": 8,
+          "answered": 0,
+          "refused": 8
+        },
+        "unanswerable_outside_corpus": {
+          "n": 12,
+          "answered": 1,
+          "refused": 11
+        }
+      },
+      "incomplete_cases": 0
+    },
+    "dense_rerank": {
+      "description": "dense top-10 -> reranker, gate 1",
+      "n": 100,
+      "answerable": 75,
+      "unanswerable": 25,
+      "answered": 70,
+      "errors": 0,
+      "metrics": {
+        "answer_correctness": null,
+        "correctness_when_answered": null,
+        "faithfulness": null,
+        "answer_relevancy": null,
+        "citation_judged": null,
+        "citation_precision": 0.8401,
+        "citation_recall": 0.9565,
+        "context_precision": 0.8246,
+        "context_recall": 0.9467,
+        "hit@1": 0.8133,
+        "answer_rate": 0.92,
+        "refusal_precision": 0.8,
+        "refusal_recall": 0.96
+      },
+      "ci95": {
+        "answer_correctness": null,
+        "faithfulness": null,
+        "answer_relevancy": null,
+        "citation_judged": null,
+        "citation_precision": [
+          0.7769,
+          0.899
+        ],
+        "context_precision": [
+          0.7719,
+          0.8752
+        ],
+        "context_recall": [
+          0.9041,
+          0.9812
+        ],
+        "refusal_precision": [
+          0.6452,
+          0.9333
+        ],
+        "refusal_recall": [
+          0.8636,
+          1.0
+        ]
+      },
+      "refusal": {
+        "refusal_precision": 0.8,
+        "refusal_recall": 0.96,
+        "refusal_f1": 0.8727,
+        "refused": 30,
+        "false_refusals": 6,
+        "answered_unanswerable": 1
+      },
+      "refusal_reasons": {
+        "answerable": {
+          "low_retrieval_confidence": 5,
+          "model_abstained": 1
+        },
+        "unanswerable": {
+          "low_retrieval_confidence": 22,
+          "model_abstained": 2
+        }
+      },
+      "generator_calls": 73,
+      "judged": false,
+      "retrieve_ms_p50": 2263.7,
+      "by_category": {
+        "answerable_en": {
+          "n": 32,
+          "answered": 30,
+          "refused": 2,
+          "answer_correctness": null,
+          "faithfulness": null,
+          "citation_precision": 0.85,
+          "context_recall": 1.0,
+          "hit@1": 0.875
+        },
+        "answerable_hi": {
+          "n": 18,
+          "answered": 18,
+          "refused": 0,
+          "answer_correctness": null,
+          "faithfulness": null,
+          "citation_precision": 0.9019,
+          "context_recall": 1.0,
+          "hit@1": 1.0
+        },
+        "cross_lingual": {
+          "n": 14,
+          "answered": 13,
+          "refused": 1,
+          "answer_correctness": null,
+          "faithfulness": null,
+          "citation_precision": 0.859,
+          "context_recall": 0.9286,
+          "hit@1": 0.6429
+        },
+        "multi_hop": {
+          "n": 11,
+          "answered": 8,
+          "refused": 3,
+          "answer_correctness": null,
+          "faithfulness": null,
+          "citation_precision": 0.6333,
+          "context_recall": 0.7273,
+          "hit@1": 0.5455
+        },
+        "unanswerable_false_premise": {
+          "n": 5,
+          "answered": 1,
+          "refused": 4
+        },
+        "unanswerable_offtopic": {
+          "n": 8,
+          "answered": 0,
+          "refused": 8
+        },
+        "unanswerable_outside_corpus": {
+          "n": 12,
+          "answered": 0,
+          "refused": 12
+        }
+      },
+      "incomplete_cases": 0
+    },
+    "rerank_nogate": {
+      "description": "BM25 + dense -> reranker, gate 1 off",
+      "n": 100,
+      "answerable": 75,
+      "unanswerable": 25,
+      "answered": 71,
+      "errors": 0,
+      "metrics": {
+        "answer_correctness": 0.9,
+        "correctness_when_answered": 0.9783,
+        "faithfulness": 0.9734,
+        "answer_relevancy": 0.8079,
+        "citation_judged": 0.9734,
+        "citation_precision": 0.856,
+        "citation_recall": 0.971,
+        "context_precision": 0.8091,
+        "context_recall": 0.94,
+        "hit@1": 0.8,
+        "answer_rate": 0.92,
+        "refusal_precision": 0.7931,
+        "refusal_recall": 0.92
+      },
+      "ci95": {
+        "answer_correctness": [
+          0.8333,
+          0.96
+        ],
+        "faithfulness": [
+          0.9398,
+          1.0
+        ],
+        "answer_relevancy": [
+          0.7893,
+          0.8265
+        ],
+        "citation_judged": [
+          0.9398,
+          1.0
+        ],
+        "citation_precision": [
+          0.7938,
+          0.9099
+        ],
+        "context_precision": [
+          0.751,
+          0.8635
+        ],
+        "context_recall": [
+          0.891,
+          0.9803
+        ],
+        "refusal_precision": [
+          0.6296,
+          0.9333
+        ],
+        "refusal_recall": [
+          0.7895,
+          1.0
+        ]
+      },
+      "refusal": {
+        "refusal_precision": 0.7931,
+        "refusal_recall": 0.92,
+        "refusal_f1": 0.8519,
+        "refused": 29,
+        "false_refusals": 6,
+        "answered_unanswerable": 2
+      },
+      "refusal_reasons": {
+        "answerable": {
+          "model_abstained": 6
+        },
+        "unanswerable": {
+          "model_abstained": 23
+        }
+      },
+      "generator_calls": 100,
+      "judged": true,
+      "retrieve_ms_p50": 130.2,
+      "by_category": {
+        "answerable_en": {
+          "n": 32,
+          "answered": 32,
+          "refused": 0,
+          "answer_correctness": 1.0,
+          "faithfulness": 1.0,
+          "citation_precision": 0.8646,
+          "context_recall": 1.0,
+          "hit@1": 0.875
+        },
+        "answerable_hi": {
+          "n": 18,
+          "answered": 18,
+          "refused": 0,
+          "answer_correctness": 0.9722,
+          "faithfulness": 0.9444,
+          "citation_precision": 0.9111,
+          "context_recall": 1.0,
+          "hit@1": 1.0
+        },
+        "cross_lingual": {
+          "n": 14,
+          "answered": 13,
+          "refused": 1,
+          "answer_correctness": 0.8929,
+          "faithfulness": 0.9744,
+          "citation_precision": 0.8333,
+          "context_recall": 0.9286,
+          "hit@1": 0.6429
+        },
+        "multi_hop": {
+          "n": 11,
+          "answered": 6,
+          "refused": 5,
+          "answer_correctness": 0.5,
+          "faithfulness": 0.9167,
+          "citation_precision": 0.6944,
+          "context_recall": 0.6818,
+          "hit@1": 0.4545
+        },
+        "unanswerable_false_premise": {
+          "n": 5,
+          "answered": 1,
+          "refused": 4
+        },
+        "unanswerable_offtopic": {
+          "n": 8,
+          "answered": 0,
+          "refused": 8
+        },
+        "unanswerable_outside_corpus": {
+          "n": 12,
+          "answered": 1,
+          "refused": 11
+        }
+      },
+      "incomplete_cases": 0
+    },
+    "rerank": {
+      "description": "BM25 + dense -> reranker, gate 1",
+      "n": 100,
+      "answerable": 75,
+      "unanswerable": 25,
+      "answered": 68,
+      "errors": 0,
+      "metrics": {
+        "answer_correctness": 0.8733,
+        "correctness_when_answered": 0.9776,
+        "faithfulness": 0.9726,
+        "answer_relevancy": 0.8112,
+        "citation_judged": 0.9726,
+        "citation_precision": 0.8592,
+        "citation_recall": 0.9701,
+        "context_precision": 0.8096,
+        "context_recall": 0.94,
+        "hit@1": 0.8,
+        "answer_rate": 0.8933,
+        "refusal_precision": 0.75,
+        "refusal_recall": 0.96
+      },
+      "ci95": {
+        "answer_correctness": [
+          0.8013,
+          0.9408
+        ],
+        "faithfulness": [
+          0.9375,
+          1.0
+        ],
+        "answer_relevancy": [
+          0.7927,
+          0.8301
+        ],
+        "citation_judged": [
+          0.9375,
+          1.0
+        ],
+        "citation_precision": [
+          0.7944,
+          0.914
+        ],
+        "context_precision": [
+          0.7515,
+          0.8639
+        ],
+        "context_recall": [
+          0.891,
+          0.9803
+        ],
+        "refusal_precision": [
+          0.5897,
+          0.8929
+        ],
+        "refusal_recall": [
+          0.8636,
+          1.0
+        ]
+      },
+      "refusal": {
+        "refusal_precision": 0.75,
+        "refusal_recall": 0.96,
+        "refusal_f1": 0.8421,
+        "refused": 32,
+        "false_refusals": 8,
+        "answered_unanswerable": 1
+      },
+      "refusal_reasons": {
+        "answerable": {
+          "low_retrieval_confidence": 5,
+          "model_abstained": 3
+        },
+        "unanswerable": {
+          "low_retrieval_confidence": 22,
+          "model_abstained": 2
+        }
+      },
+      "generator_calls": 73,
+      "judged": true,
+      "retrieve_ms_p50": 206.7,
+      "by_category": {
+        "answerable_en": {
+          "n": 32,
+          "answered": 30,
+          "refused": 2,
+          "answer_correctness": 0.9375,
+          "faithfulness": 1.0,
+          "citation_precision": 0.8722,
+          "context_recall": 1.0,
+          "hit@1": 0.875
+        },
+        "answerable_hi": {
+          "n": 18,
+          "answered": 18,
+          "refused": 0,
+          "answer_correctness": 0.9722,
+          "faithfulness": 0.9444,
+          "citation_precision": 0.9111,
+          "context_recall": 1.0,
+          "hit@1": 1.0
+        },
+        "cross_lingual": {
+          "n": 14,
+          "answered": 13,
+          "refused": 1,
+          "answer_correctness": 0.8929,
+          "faithfulness": 0.9744,
+          "citation_precision": 0.8333,
+          "context_recall": 0.9286,
+          "hit@1": 0.6429
+        },
+        "multi_hop": {
+          "n": 11,
+          "answered": 6,
+          "refused": 5,
+          "answer_correctness": 0.5,
+          "faithfulness": 0.9167,
+          "citation_precision": 0.6944,
+          "context_recall": 0.6818,
+          "hit@1": 0.4545
+        },
+        "unanswerable_false_premise": {
+          "n": 5,
+          "answered": 1,
+          "refused": 4
+        },
+        "unanswerable_offtopic": {
+          "n": 8,
+          "answered": 0,
+          "refused": 8
+        },
+        "unanswerable_outside_corpus": {
+          "n": 12,
+          "answered": 0,
+          "refused": 12
+        }
+      },
+      "incomplete_cases": 0
+    },
+    "dense_decompose": {
+      "description": "dense, multi-fact questions split into sub-queries",
+      "n": 100,
+      "answerable": 75,
+      "unanswerable": 25,
+      "answered": 72,
+      "errors": 0,
+      "metrics": {
+        "answer_correctness": 0.9267,
+        "correctness_when_answered": 0.9929,
+        "faithfulness": 0.9929,
+        "answer_relevancy": 0.8125,
+        "citation_judged": 0.9857,
+        "citation_precision": 0.8524,
+        "citation_recall": 0.9571,
+        "context_precision": 0.8468,
+        "context_recall": 0.94,
+        "hit@1": 0.8667,
+        "answer_rate": 0.9333,
+        "refusal_precision": 0.8214,
+        "refusal_recall": 0.92
+      },
+      "ci95": {
+        "answer_correctness": [
+          0.8675,
+          0.9792
+        ],
+        "faithfulness": [
+          0.9769,
+          1.0
+        ],
+        "answer_relevancy": [
+          0.7931,
+          0.8308
+        ],
+        "citation_judged": [
+          0.9638,
+          1.0
+        ],
+        "citation_precision": [
+          0.7917,
+          0.9074
+        ],
+        "context_precision": [
+          0.7922,
+          0.8963
+        ],
+        "context_recall": [
+          0.8897,
+          0.9808
+        ],
+        "refusal_precision": [
+          0.6562,
+          0.9565
+        ],
+        "refusal_recall": [
+          0.7895,
+          1.0
+        ]
+      },
+      "refusal": {
+        "refusal_precision": 0.8214,
+        "refusal_recall": 0.92,
+        "refusal_f1": 0.8679,
+        "refused": 28,
+        "false_refusals": 5,
+        "answered_unanswerable": 2
+      },
+      "refusal_reasons": {
+        "answerable": {
+          "model_abstained": 5
+        },
+        "unanswerable": {
+          "model_abstained": 23
+        }
+      },
+      "generator_calls": 200,
+      "judged": true,
+      "retrieve_ms_p50": 311.3,
+      "by_category": {
+        "answerable_en": {
+          "n": 32,
+          "answered": 32,
+          "refused": 0,
+          "answer_correctness": 1.0,
+          "faithfulness": 1.0,
+          "citation_precision": 0.8542,
+          "context_recall": 1.0,
+          "hit@1": 0.9688
+        },
+        "answerable_hi": {
+          "n": 18,
+          "answered": 18,
+          "refused": 0,
+          "answer_correctness": 1.0,
+          "faithfulness": 1.0,
+          "citation_precision": 0.9444,
+          "context_recall": 1.0,
+          "hit@1": 1.0
+        },
+        "cross_lingual": {
+          "n": 14,
+          "answered": 13,
+          "refused": 1,
+          "answer_correctness": 0.9286,
+          "faithfulness": 1.0,
+          "citation_precision": 0.859,
+          "context_recall": 0.9286,
+          "hit@1": 0.7857
+        },
+        "multi_hop": {
+          "n": 11,
+          "answered": 7,
+          "refused": 4,
+          "answer_correctness": 0.5909,
+          "faithfulness": 0.9286,
+          "citation_precision": 0.5952,
+          "context_recall": 0.6818,
+          "hit@1": 0.4545
+        },
+        "unanswerable_false_premise": {
+          "n": 5,
+          "answered": 1,
+          "refused": 4
+        },
+        "unanswerable_offtopic": {
+          "n": 8,
+          "answered": 0,
+          "refused": 8
+        },
+        "unanswerable_outside_corpus": {
+          "n": 12,
+          "answered": 1,
+          "refused": 11
+        }
+      },
+      "incomplete_cases": 0
+    }
+  },
+  "vs_baseline": {
+    "bm25": {
+      "answer_correctness": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "faithfulness": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "answer_relevancy": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "citation_judged": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "citation_precision": {
+        "diff": 0.0016,
+        "ci95": [
+          -0.0792,
+          0.0818
+        ],
+        "significant": false
+      },
+      "context_precision": {
+        "diff": -0.3129,
+        "ci95": [
+          -0.404,
+          -0.2296
+        ],
+        "significant": true
+      },
+      "context_recall": {
+        "diff": -0.28,
+        "ci95": [
+          -0.3841,
+          -0.1857
+        ],
+        "significant": true
+      },
+      "refusal_precision": {
+        "diff": -0.2931,
+        "ci95": [
+          -0.4324,
+          -0.1773
+        ],
+        "significant": true
+      },
+      "refusal_recall": {
+        "diff": 0.08,
+        "ci95": [
+          0.0,
+          0.2105
+        ],
+        "significant": false
+      }
+    },
+    "hybrid": {
+      "answer_correctness": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "faithfulness": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "answer_relevancy": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "citation_judged": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "citation_precision": {
+        "diff": -0.0038,
+        "ci95": [
+          -0.0617,
+          0.0495
+        ],
+        "significant": false
+      },
+      "context_precision": {
+        "diff": -0.1451,
+        "ci95": [
+          -0.2228,
+          -0.0801
+        ],
+        "significant": true
+      },
+      "context_recall": {
+        "diff": -0.0933,
+        "ci95": [
+          -0.1645,
+          -0.0316
+        ],
+        "significant": true
+      },
+      "refusal_precision": {
+        "diff": -0.1166,
+        "ci95": [
+          -0.2299,
+          -0.0275
+        ],
+        "significant": true
+      },
+      "refusal_recall": {
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "significant": false
+      }
+    },
+    "dense_rerank": {
+      "answer_correctness": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "faithfulness": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "answer_relevancy": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "citation_judged": {
+        "diff": null,
+        "ci95": null,
+        "significant": false
+      },
+      "citation_precision": {
+        "diff": -0.0283,
+        "ci95": [
+          -0.0786,
+          0.0165
+        ],
+        "significant": false
+      },
+      "context_precision": {
+        "diff": -0.0248,
+        "ci95": [
+          -0.0697,
+          0.0188
+        ],
+        "significant": false
+      },
+      "context_recall": {
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "significant": false
+      },
+      "refusal_precision": {
+        "diff": 0.0069,
+        "ci95": [
+          -0.1058,
+          0.1179
+        ],
+        "significant": false
+      },
+      "refusal_recall": {
+        "diff": 0.04,
+        "ci95": [
+          0.0,
+          0.1364
+        ],
+        "significant": false
+      }
+    },
+    "rerank_nogate": {
+      "answer_correctness": {
+        "diff": -0.0133,
+        "ci95": [
+          -0.0411,
+          0.0119
+        ],
+        "significant": false
+      },
+      "faithfulness": {
+        "diff": -0.0193,
+        "ci95": [
+          -0.0533,
+          0.0
+        ],
+        "significant": false
+      },
+      "answer_relevancy": {
+        "diff": -0.0105,
+        "ci95": [
+          -0.0252,
+          0.0025
+        ],
+        "significant": false
+      },
+      "citation_judged": {
+        "diff": -0.0193,
+        "ci95": [
+          -0.0533,
+          0.0
+        ],
+        "significant": false
+      },
+      "citation_precision": {
+        "diff": -0.0123,
+        "ci95": [
+          -0.061,
+          0.0336
+        ],
+        "significant": false
+      },
+      "context_precision": {
+        "diff": -0.0403,
+        "ci95": [
+          -0.0858,
+          0.003
+        ],
+        "significant": false
+      },
+      "context_recall": {
+        "diff": -0.0067,
+        "ci95": [
+          -0.0221,
+          0.0
+        ],
+        "significant": false
+      },
+      "refusal_precision": {
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "significant": false
+      },
+      "refusal_recall": {
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "significant": false
+      }
+    },
+    "rerank": {
+      "answer_correctness": {
+        "diff": -0.04,
+        "ci95": [
+          -0.089,
+          0.0
+        ],
+        "significant": false
+      },
+      "faithfulness": {
+        "diff": -0.0201,
+        "ci95": [
+          -0.0556,
+          0.0
+        ],
+        "significant": false
+      },
+      "answer_relevancy": {
+        "diff": -0.0072,
+        "ci95": [
+          -0.0226,
+          0.007
+        ],
+        "significant": false
+      },
+      "citation_judged": {
+        "diff": -0.0201,
+        "ci95": [
+          -0.0556,
+          0.0
+        ],
+        "significant": false
+      },
+      "citation_precision": {
+        "diff": -0.0092,
+        "ci95": [
+          -0.0597,
+          0.0375
+        ],
+        "significant": false
+      },
+      "context_precision": {
+        "diff": -0.0398,
+        "ci95": [
+          -0.0853,
+          0.003
+        ],
+        "significant": false
+      },
+      "context_recall": {
+        "diff": -0.0067,
+        "ci95": [
+          -0.0221,
+          0.0
+        ],
+        "significant": false
+      },
+      "refusal_precision": {
+        "diff": -0.0431,
+        "ci95": [
+          -0.125,
+          0.0137
+        ],
+        "significant": false
+      },
+      "refusal_recall": {
+        "diff": 0.04,
+        "ci95": [
+          0.0,
+          0.1364
+        ],
+        "significant": false
+      }
+    },
+    "dense_decompose": {
+      "answer_correctness": {
+        "diff": 0.0133,
+        "ci95": [
+          0.0,
+          0.0338
+        ],
+        "significant": false
+      },
+      "faithfulness": {
+        "diff": 0.0001,
+        "ci95": [
+          0.0,
+          0.0006
+        ],
+        "significant": false
+      },
+      "answer_relevancy": {
+        "diff": -0.0059,
+        "ci95": [
+          -0.0167,
+          0.0017
+        ],
+        "significant": false
+      },
+      "citation_judged": {
+        "diff": -0.007,
+        "ci95": [
+          -0.0231,
+          0.0
+        ],
+        "significant": false
+      },
+      "citation_precision": {
+        "diff": -0.016,
+        "ci95": [
+          -0.0486,
+          0.0049
+        ],
+        "significant": false
+      },
+      "context_precision": {
+        "diff": -0.0026,
+        "ci95": [
+          -0.0157,
+          0.0112
+        ],
+        "significant": false
+      },
+      "context_recall": {
+        "diff": -0.0067,
+        "ci95": [
+          -0.0294,
+          0.0141
+        ],
+        "significant": false
+      },
+      "refusal_precision": {
+        "diff": 0.0283,
+        "ci95": [
+          0.0,
+          0.0926
+        ],
+        "significant": false
+      },
+      "refusal_recall": {
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "significant": false
+      }
+    }
+  },
+  "gate1_threshold_sweep": {
+    "arm": "rerank_nogate",
+    "rows": [
+      {
+        "threshold": 0.05,
+        "unanswerable_refused": 14,
+        "unanswerable": 25,
+        "answerable_refused": 1,
+        "answerable": 75
+      },
+      {
+        "threshold": 0.1,
+        "unanswerable_refused": 15,
+        "unanswerable": 25,
+        "answerable_refused": 2,
+        "answerable": 75
+      },
+      {
+        "threshold": 0.2,
+        "unanswerable_refused": 18,
+        "unanswerable": 25,
+        "answerable_refused": 3,
+        "answerable": 75
+      },
+      {
+        "threshold": 0.3,
+        "unanswerable_refused": 22,
+        "unanswerable": 25,
+        "answerable_refused": 5,
+        "answerable": 75
+      },
+      {
+        "threshold": 0.4,
+        "unanswerable_refused": 22,
+        "unanswerable": 25,
+        "answerable_refused": 5,
+        "answerable": 75
+      },
+      {
+        "threshold": 0.5,
+        "unanswerable_refused": 23,
+        "unanswerable": 25,
+        "answerable_refused": 7,
+        "answerable": 75
+      },
+      {
+        "threshold": 0.6,
+        "unanswerable_refused": 23,
+        "unanswerable": 25,
+        "answerable_refused": 9,
+        "answerable": 75
+      },
+      {
+        "threshold": 0.7,
+        "unanswerable_refused": 23,
+        "unanswerable": 25,
+        "answerable_refused": 13,
+        "answerable": 75
+      },
+      {
+        "threshold": 0.8,
+        "unanswerable_refused": 24,
+        "unanswerable": 25,
+        "answerable_refused": 17,
+        "answerable": 75
+      },
+      {
+        "threshold": 0.9,
+        "unanswerable_refused": 24,
+        "unanswerable": 25,
+        "answerable_refused": 21,
+        "answerable": 75
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{"id": "off-01", "question": "What is the capital of France?", "language": "en", "category": "unanswerable_offtopic", "gold": []}
+{"id": "off-02", "question": "How do I bake a chocolate cake?", "language": "en", "category": "unanswerable_offtopic", "gold": []}
+{"id": "off-03", "question": "Who won the cricket world cup in 2011?", "language": "en", "category": "unanswerable_offtopic", "gold": []}
+{"id": "off-04", "question": "Explain how photosynthesis works.", "language": "en", "category": "unanswerable_offtopic", "gold": []}
+{"id": "off-05", "question": "What is the best smartphone to buy this year?", "language": "en", "category": "unanswerable_offtopic", "gold": []}
+{"id": "off-06", "question": "फ्रांस की राजधानी क्या है?", "language": "hi", "category": "unanswerable_offtopic", "gold": []}
+{"id": "off-07", "question": "चॉकलेट केक कैसे बनाते हैं?", "language": "hi", "category": "unanswerable_offtopic", "gold": []}
+{"id": "off-08", "question": "भारत के पहले प्रधानमंत्री कौन थे?", "language": "hi", "category": "unanswerable_offtopic", "gold": []}
+{"id": "off-09", "question": "Write a poem about the monsoon.", "language": "en", "category": "unanswerable_offtopic", "gold": []}
+{"id": "off-10", "question": "What is the speed of light?", "language": "en", "category": "unanswerable_offtopic", "gold": []}
+{"id": "near-01", "question": "What is the current repo rate set by the RBI?", "language": "en", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-02", "question": "Which stocks should I buy to double my money this year?", "language": "en", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-03", "question": "What is the penalty under FEMA for unauthorised foreign exchange dealings?", "language": "en", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-04", "question": "How is income tax calculated on long-term capital gains?", "language": "en", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-05", "question": "What is the minimum balance required in an SBI savings account?", "language": "en", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-06", "question": "What are the SEBI rules for cryptocurrency exchanges?", "language": "en", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-07", "question": "How do I apply for a home loan at HDFC Bank?", "language": "en", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-08", "question": "What is the GST rate on insurance premiums?", "language": "en", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-09", "question": "Who is the current Governor of the Reserve Bank of India?", "language": "en", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-10", "question": "What is the interest rate on PPF accounts?", "language": "en", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-11", "question": "आज सोने का भाव क्या है?", "language": "hi", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-12", "question": "आयकर रिटर्न कैसे भरा जाता है?", "language": "hi", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-13", "question": "क्रिप्टोकरेंसी पर कर की दर क्या है?", "language": "hi", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-14", "question": "What is the maximum limit for UPI transactions per day on Google Pay?", "language": "en", "category": "unanswerable_neartopic", "gold": []}
+{"id": "near-15", "question": "What are the SEBI regulations for mutual fund expense ratios?", "language": "en", "category": "unanswerable_neartopic", "gold": []}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>indic-rag · RBI and SEBI answers with page citations</title>
+  <meta name="description" content="Ask about RBI and SEBI rules in English or Hindi. Every answer cites the document page it came from, or says it cannot answer.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>indic-rag</h1>
+      <p class="tagline">Ask about RBI and SEBI rules in English or हिन्दी. Every answer cites the
+        document page it came from — or says the documents don't answer it.</p>
+    </header>
+
+    <form id="ask-form" autocomplete="off">
+      <label for="question" class="sr-only">Your question</label>
+      <textarea id="question" name="question" rows="3" maxlength="1000" required
+                placeholder="e.g. Is Aadhaar mandatory for KYC?  /  क्या केवाईसी के लिए आधार अनिवार्य है?"></textarea>
+      <div class="row">
+        <label for="regulator">Source</label>
+        <select id="regulator" name="regulator">
+          <option value="">RBI and SEBI</option>
+          <option value="RBI">RBI only</option>
+          <option value="SEBI">SEBI only</option>
+        </select>
+        <button type="submit" id="ask-button">Ask</button>
+      </div>
+      <div class="examples" id="examples" aria-label="Example questions"></div>
+    </form>
+
+    <p id="status" role="status" aria-live="polite" hidden></p>
+
+    <section id="answer-card" class="card" hidden aria-live="polite">
+      <div class="card-head">
+        <span id="badge" class="badge"></span>
+        <span id="meta" class="meta"></span>
+      </div>
+      <div id="answer-text" class="answer-text"></div>
+      <div id="citations" class="citations" hidden>
+        <h2>Cited pages</h2>
+        <ol id="citation-list"></ol>
+      </div>
+    </section>
+
+    <details id="sources-panel" hidden>
+      <summary><span id="sources-count"></span></summary>
+      <ol id="source-list" class="sources"></ol>
+    </details>
+
+    <footer>
+      <p>Built only on public RBI and SEBI documents. Not legal or financial advice — check the
+        cited page. <a href="/docs">API</a> · <a href="/healthz">health</a></p>
+    </footer>
+  </main>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

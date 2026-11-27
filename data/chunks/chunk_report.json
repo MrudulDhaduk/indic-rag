@@ -1,0 +1,279 @@
+{
+  "chunker_version": 1,
+  "config": {
+    "target_chars": 1100,
+    "min_chars": 350,
+    "max_chars": 1700,
+    "overlap_chars": 160
+  },
+  "documents": {
+    "rbi-kyc-directions-2025": {
+      "chunks": 219,
+      "chars_min": 377,
+      "chars_p50": 946,
+      "chars_p90": 1083,
+      "chars_max": 1699
+    },
+    "rbi-credit-debit-cards-2025": {
+      "chunks": 77,
+      "chars_min": 370,
+      "chars_p50": 913,
+      "chars_p90": 1066,
+      "chars_max": 1140
+    },
+    "rbi-interest-rate-deposits-2025": {
+      "chunks": 51,
+      "chars_min": 253,
+      "chars_p50": 933,
+      "chars_p90": 1066,
+      "chars_max": 1100
+    },
+    "rbi-internal-ombudsman-2026": {
+      "chunks": 32,
+      "chars_min": 152,
+      "chars_p50": 893,
+      "chars_p90": 1044,
+      "chars_max": 1087
+    },
+    "rbi-responsible-business-conduct-2025": {
+      "chunks": 319,
+      "chars_min": 310,
+      "chars_p50": 965,
+      "chars_p90": 1091,
+      "chars_max": 1672
+    },
+    "rbi-wilful-defaulters-2025": {
+      "chunks": 56,
+      "chars_min": 375,
+      "chars_p50": 939,
+      "chars_p90": 1066,
+      "chars_max": 1095
+    },
+    "rbi-fraud-risk-management-2026": {
+      "chunks": 44,
+      "chars_min": 417,
+      "chars_p50": 851,
+      "chars_p90": 1066,
+      "chars_max": 1095
+    },
+    "rbi-outsourcing-risks-2025": {
+      "chunks": 82,
+      "chars_min": 385,
+      "chars_p50": 962,
+      "chars_p90": 1075,
+      "chars_max": 1100
+    },
+    "rbi-priority-sector-lending-2025": {
+      "chunks": 100,
+      "chars_min": 169,
+      "chars_p50": 968,
+      "chars_p90": 1101,
+      "chars_max": 1432
+    },
+    "rbi-exchange-notes-coins": {
+      "chunks": 30,
+      "chars_min": 557,
+      "chars_p50": 1015,
+      "chars_p90": 1087,
+      "chars_max": 1116
+    },
+    "rbi-counterfeit-notes": {
+      "chunks": 53,
+      "chars_min": 362,
+      "chars_p50": 1021,
+      "chars_p90": 1251,
+      "chars_max": 1605
+    },
+    "rbi-e-mandate-framework-2026": {
+      "chunks": 10,
+      "chars_min": 367,
+      "chars_p50": 769,
+      "chars_p90": 1004,
+      "chars_max": 1004
+    },
+    "rbi-payment-aggregators": {
+      "chunks": 52,
+      "chars_min": 395,
+      "chars_p50": 897,
+      "chars_p90": 1078,
+      "chars_max": 1213
+    },
+    "rbi-prepaid-payment-instruments": {
+      "chunks": 106,
+      "chars_min": 354,
+      "chars_p50": 986,
+      "chars_p90": 1093,
+      "chars_max": 1560
+    },
+    "rbi-faq-kyc-en": {
+      "chunks": 39,
+      "chars_min": 174,
+      "chars_p50": 426,
+      "chars_p90": 951,
+      "chars_max": 1009
+    },
+    "rbi-faq-ombudsman-en": {
+      "chunks": 40,
+      "chars_min": 179,
+      "chars_p50": 492,
+      "chars_p90": 1011,
+      "chars_max": 1066
+    },
+    "rbi-faq-digital-rupee-en": {
+      "chunks": 33,
+      "chars_min": 44,
+      "chars_p50": 348,
+      "chars_p90": 677,
+      "chars_max": 1070
+    },
+    "rbi-faq-indian-currency-en": {
+      "chunks": 72,
+      "chars_min": 25,
+      "chars_p50": 510,
+      "chars_p90": 1011,
+      "chars_max": 1281
+    },
+    "rbi-faq-atm-en": {
+      "chunks": 29,
+      "chars_min": 162,
+      "chars_p50": 338,
+      "chars_p90": 814,
+      "chars_max": 997
+    },
+    "rbi-faq-udgam-en": {
+      "chunks": 7,
+      "chars_min": 250,
+      "chars_p50": 400,
+      "chars_p90": 1092,
+      "chars_max": 1092
+    },
+    "rbi-faq-kyc-hi": {
+      "chunks": 39,
+      "chars_min": 95,
+      "chars_p50": 473,
+      "chars_p90": 934,
+      "chars_max": 1078
+    },
+    "rbi-faq-ombudsman-hi": {
+      "chunks": 40,
+      "chars_min": 158,
+      "chars_p50": 496,
+      "chars_p90": 978,
+      "chars_max": 1039
+    },
+    "rbi-faq-digital-rupee-hi": {
+      "chunks": 32,
+      "chars_min": 113,
+      "chars_p50": 371,
+      "chars_p90": 664,
+      "chars_max": 1168
+    },
+    "rbi-faq-indian-currency-hi": {
+      "chunks": 71,
+      "chars_min": 98,
+      "chars_p50": 513,
+      "chars_p90": 1029,
+      "chars_max": 1171
+    },
+    "rbi-faq-atm-hi": {
+      "chunks": 28,
+      "chars_min": 187,
+      "chars_p50": 346,
+      "chars_p90": 793,
+      "chars_max": 1044
+    },
+    "rbi-faq-udgam-hi": {
+      "chunks": 7,
+      "chars_min": 243,
+      "chars_p50": 510,
+      "chars_p90": 718,
+      "chars_max": 718
+    },
+    "rbi-faq-priority-sector-hi": {
+      "chunks": 44,
+      "chars_min": 147,
+      "chars_p50": 547,
+      "chars_p90": 1068,
+      "chars_max": 1356
+    },
+    "rbi-faq-microfinance-hi": {
+      "chunks": 30,
+      "chars_min": 81,
+      "chars_p50": 722,
+      "chars_p90": 1093,
+      "chars_max": 1585
+    },
+    "rbi-faq-cheque-hi": {
+      "chunks": 19,
+      "chars_min": 316,
+      "chars_p50": 575,
+      "chars_p90": 971,
+      "chars_max": 974
+    },
+    "sebi-mc-investment-advisers-2026": {
+      "chunks": 174,
+      "chars_min": 374,
+      "chars_p50": 957,
+      "chars_p90": 1082,
+      "chars_max": 1103
+    },
+    "sebi-mc-research-analysts-2026": {
+      "chunks": 202,
+      "chars_min": 176,
+      "chars_p50": 949,
+      "chars_p90": 1075,
+      "chars_max": 1638
+    },
+    "sebi-mc-portfolio-managers-2025": {
+      "chunks": 232,
+      "chars_min": 102,
+      "chars_p50": 1001,
+      "chars_p90": 1088,
+      "chars_max": 1674
+    },
+    "sebi-accredited-investors-review-2026": {
+      "chunks": 11,
+      "chars_min": 515,
+      "chars_p50": 745,
+      "chars_p90": 1063,
+      "chars_max": 1068
+    },
+    "sebi-kyc-proi-clients-2026": {
+      "chunks": 16,
+      "chars_min": 576,
+      "chars_p50": 1017,
+      "chars_p90": 1351,
+      "chars_max": 1479
+    },
+    "sebi-credit-risk-o-meter-2026": {
+      "chunks": 11,
+      "chars_min": 489,
+      "chars_p50": 907,
+      "chars_p90": 1058,
+      "chars_max": 1129
+    },
+    "sebi-project-jagrook-2026": {
+      "chunks": 4,
+      "chars_min": 629,
+      "chars_p50": 970,
+      "chars_p90": 1052,
+      "chars_max": 1052
+    },
+    "sebi-ra-call-records-2026": {
+      "chunks": 6,
+      "chars_min": 653,
+      "chars_p50": 964,
+      "chars_p90": 1166,
+      "chars_max": 1166
+    }
+  },
+  "totals": {
+    "chunks": 2417,
+    "chars_min": 25,
+    "chars_p50": 908,
+    "chars_p90": 1080,
+    "chars_max": 1699,
+    "documents": 37,
+    "hindi_chunks": 310
+  }
+}

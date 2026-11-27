@@ -1,0 +1,57 @@
+{
+  "cases_file": "eval/retrieval_xl_pairs.jsonl",
+  "stride": 3,
+  "n_cases": 131,
+  "chunks": 2417,
+  "retrievers": {
+    "rerank": {
+      "n": 131,
+      "overall": {
+        "mrr": 0.9376,
+        "hit@1": 0.916,
+        "recall@1": 0.916,
+        "hit@3": 0.9542,
+        "recall@3": 0.9542,
+        "hit@5": 0.9618,
+        "recall@5": 0.9618,
+        "hit@10": 0.9771,
+        "recall@10": 0.9771
+      },
+      "by_category": {
+        "xl_en_to_hi": {
+          "n": 66,
+          "mrr": 0.9064,
+          "hit@1": 0.8636,
+          "recall@1": 0.8636,
+          "hit@3": 0.9394,
+          "recall@3": 0.9394,
+          "hit@5": 0.9545,
+          "recall@5": 0.9545,
+          "hit@10": 0.9848,
+          "recall@10": 0.9848
+        },
+        "xl_hi_to_en": {
+          "n": 65,
+          "mrr": 0.9692,
+          "hit@1": 0.9692,
+          "recall@1": 0.9692,
+          "hit@3": 0.9692,
+          "recall@3": 0.9692,
+          "hit@5": 0.9692,
+          "recall@5": 0.9692,
+          "hit@10": 0.9692,
+          "recall@10": 0.9692
+        }
+      },
+      "latency_ms": {
+        "p50": 570.8,
+        "p95": 3940.9
+      },
+      "missed_at_kmax": [
+        "xl_en_to_hi-atm-22",
+        "xl_hi_to_en-indian-currency-02",
+        "xl_hi_to_en-indian-currency-50"
+      ]
+    }
+  }
+}

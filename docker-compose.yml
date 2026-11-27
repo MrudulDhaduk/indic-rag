@@ -1,0 +1,19 @@
+# docker compose up --build        ->  http://localhost:8000
+services:
+  app:
+    build: .
+    image: indic-rag
+    ports:
+      - "8000:7860"
+    environment:
+      # Google AI Studio key (free tier). Without it search works and /ask answers 503.
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      # set a token to enable GET /traces (they contain users' questions)
+      INDIC_RAG_API_ADMIN_TOKEN: ${INDIC_RAG_API_ADMIN_TOKEN:-}
+    volumes:
+      - traces:/app/data/traces   # request traces survive restarts
+      - llm-cache:/app/data/cache # cached LLM answers: repeated questions cost no quota
+    restart: unless-stopped
+volumes:
+  traces:
+  llm-cache:

@@ -1,0 +1,22 @@
+.git
+.github
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.env
+.env.*
+!.env.example
+# only the runtime bundle goes into the image (see Dockerfile)
+data/raw
+data/parsed
+data/cache
+data/traces
+models
+tests
+docs
+eval
+scripts
+deploy
+*.md
+!README.md
