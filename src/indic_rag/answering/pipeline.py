@@ -1,7 +1,8 @@
 """Grounded question answering with two-stage refusal and citation validation.
 
     question
-      -> retrieve (hybrid candidates -> cross-encoder rerank)
+      -> (optional) decompose into one search query per fact     (multi-hop questions)
+      -> retrieve (dense by default; per sub-query, merged round-robin)
       -> GATE 1  top reranker probability < threshold?        -> refuse (no LLM call)
       -> drop near-irrelevant sources, number the rest [1..n]
       -> LLM, JSON {"answerable", "answer"}
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 import time
 import uuid
 from collections.abc import Callable, Sequence
@@ -28,6 +30,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, Field
 
+from indic_rag.answering.decompose import decompose, multi_search
 from indic_rag.answering.prompt import REFUSAL_MESSAGES, ModelAnswer, build_request
 from indic_rag.answering.validate import Validation, remove_invalid_refs, validate_answer
 from indic_rag.chunking import Chunk
@@ -70,6 +73,7 @@ class Answer(BaseModel):
     sources: list[Citation] = Field(default_factory=list)  # every passage shown to the LLM
     retrieved: list[Citation] = Field(default_factory=list)  # all hits, before filtering
     top_score: float = 0.0
+    sub_queries: list[str] = Field(default_factory=list)  # search queries used besides the question
     gate: dict = Field(default_factory=dict)  # gate-1 diagnostics
     warnings: list[str] = Field(default_factory=list)
     validation: dict = Field(default_factory=dict)
@@ -89,6 +93,7 @@ class AnswerConfig:
     context_chunks: int = 6
     strict_citations: bool = False
     max_output_tokens: int = 700
+    decompose: bool = False  # one extra LLM call: split multi-fact questions into sub-queries
 
 
 @dataclass
@@ -144,12 +149,23 @@ class AnswerPipeline:
             return Answer(question=question, language=lang, status="refused",
                           refusal_reason="no_sources", answer=REFUSAL_MESSAGES[lang])
 
+        subs: list[str] = []
+        llm_info: dict = {}
+        if self.config.decompose:
+            td = time.perf_counter()
+            subs = decompose(self.llm, question)  # [] = single-topic, or the call failed
+            timings["decompose"] = _ms(td)
+            llm_info["decompose_calls"] = 1
+
         t0 = time.perf_counter()
-        hits = self.retriever.search(question, self.config.context_chunks, flt)
+        k = self.config.context_chunks
+        hits = (multi_search(self.retriever, [question, *subs], k, flt) if subs
+                else self.retriever.search(question, k, flt))
         timings["retrieve"] = _ms(t0)
         retrieved = [self._cite(i, h) for i, h in enumerate(hits, 1)]
         base = {"question": question, "language": lang, "retrieved": retrieved,
-                "top_score": hits[0].score if hits else 0.0, "timings_ms": timings}
+                "top_score": hits[0].score if hits else 0.0, "timings_ms": timings,
+                "sub_queries": subs, "llm": llm_info}
         stage("retrieved", retrieved)
         if not hits:
             return self._refuse(base, "no_sources")
@@ -180,7 +196,8 @@ class AnswerPipeline:
                           error=f"{type(exc).__name__}: {str(exc)[:300]}")
         timings["llm"] = _ms(t1)
         base["llm"] = {
-            "model": responses[-1].model, "calls": len(responses),
+            **llm_info, "model": responses[-1].model,
+            "calls": len(responses) + llm_info.get("decompose_calls", 0),
             "cached": all(r.cached for r in responses),
             "prompt_tokens": sum(r.prompt_tokens for r in responses),
             "completion_tokens": sum(r.completion_tokens for r in responses),
@@ -191,7 +208,7 @@ class AnswerPipeline:
         if not parsed.answerable or not parsed.answer.strip():  # GATE 2
             return self._refuse(base, "model_abstained")
 
-        raw = parsed.answer.strip()
+        raw = _unescape(parsed.answer.strip())
         t2 = time.perf_counter()
         validation = validate_answer(raw, chunks, question)
         timings["validate"] = _ms(t2)
@@ -221,6 +238,16 @@ class AnswerPipeline:
         log.info("refused reason=%s top_score=%.3f", reason, base.get("top_score", 0.0))
         return Answer(**base, status="refused", refusal_reason=reason,
                       answer=REFUSAL_MESSAGES[base["language"]], **extra)
+
+
+_LITERAL_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
+
+
+def _unescape(text: str) -> str:
+    """The model sometimes double-escapes inside its JSON, so the decoded answer contains the
+    six characters `\\u20b9` instead of "₹". That shows up in the UI and breaks the number
+    check ("\\u20b950,000" parses as 20 and 950000). Decode such literal escapes."""
+    return _LITERAL_ESCAPE.sub(lambda m: chr(int(m.group(1), 16)), text)
 
 
 def _tidy(text: str, lang: str) -> str:

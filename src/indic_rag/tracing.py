@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-SPAN_ORDER = ("retrieve", "gate", "llm", "validate")
+SPAN_ORDER = ("decompose", "retrieve", "gate", "llm", "validate")
 
 
 @dataclass
@@ -89,7 +89,8 @@ def build_trace(ans: Answer, *, flt: ChunkFilter | None = None, store_text: bool
     gate_attrs = dict(ans.gate)
     gate_attrs["outcome"] = ("refused" if ans.refusal_reason == "low_retrieval_confidence"
                              else "passed" if ans.gate.get("applied") else "skipped")
-    plan = [("retrieve", t.get("retrieve"), {"hits": len(ans.retrieved)}),
+    plan = [("decompose", t.get("decompose"), {"sub_queries": list(ans.sub_queries)}),
+            ("retrieve", t.get("retrieve"), {"hits": len(ans.retrieved)}),
             ("gate", 0.0 if ans.gate else None, gate_attrs),
             ("llm", t.get("llm"), {k: ans.llm[k] for k in
                                    ("model", "calls", "cached", "prompt_tokens",

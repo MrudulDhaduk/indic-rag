@@ -14,7 +14,8 @@ def answer_config(settings: Settings) -> AnswerConfig:
     return AnswerConfig(refusal_threshold=settings.refusal_threshold,
                         min_source_score=settings.min_source_score,
                         context_chunks=settings.rerank_top_n,
-                        strict_citations=settings.strict_citations)
+                        strict_citations=settings.strict_citations,
+                        decompose=settings.decompose_queries)
 
 
 def build_pipeline(settings: Settings, *, mode: str | None = None,

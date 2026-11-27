@@ -12,6 +12,7 @@ const EXAMPLES = [
   "क्या केवाईसी के लिए आधार संख्या अनिवार्य है?",
   "ओम्बड्समैन के अधिनिर्णय के खिलाफ अपील की समय सीमा क्या है?",
 ];
+const citeTarget = new Map();  // [n] -> id of the list item that shows its page
 const REASONS = {
   no_sources: "No passage in the documents matched the question.",
   low_retrieval_confidence: "The closest passages were not relevant enough to answer from.",
@@ -71,7 +72,7 @@ function renderAnswerText(text, citations) {
     const n = Number(m[1]);
     if (known.has(n)) {
       const b = el("button", { type: "button", text: String(n), "aria-label": `Show source ${n}` });
-      b.addEventListener("click", () => flash(`cite-${n}`));
+      b.addEventListener("click", () => flash(citeTarget.get(n) || `cite-${n}`));
       box.append(el("sup", { class: "cite" }, b));
     } else {
       box.append(m[0]);
@@ -110,12 +111,27 @@ function renderFinal(a, httpStatus) {
   }
   for (const w of a.warnings || []) $("answer-text").append(el("div", { class: "reason", text: `Note: ${w}` }));
 
+  // Two passages from the same page are one citation for a reader: group them, keep every
+  // [n] pointing at the group.
+  const groups = new Map();
+  for (const c of citations) {
+    const key = `${c.source_url}#${c.page_start}-${c.page_end}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(c);
+  }
+  citeTarget.clear();
   const list = $("citation-list");
-  list.replaceChildren(...citations.map((c) => {
-    const li = sourceItem(c, false);
-    li.id = `cite-${c.n}`;
-    li.value = c.n;
-    li.append(el("div", { class: "src-snippet", text: c.snippet + "…" }));
+  list.replaceChildren(...[...groups.values()].map((group) => {
+    const li = sourceItem(group[0], false);
+    li.id = `cite-${group[0].n}`;
+    li.value = group[0].n;
+    if (group.length > 1) {
+      li.querySelector("a").append(` [${group.map((c) => c.n).join(", ")}]`);
+    }
+    for (const c of group) {
+      citeTarget.set(c.n, li.id);
+      li.append(el("div", { class: "src-snippet", text: c.snippet + "…" }));
+    }
     return li;
   }));
   $("citations").hidden = citations.length === 0;

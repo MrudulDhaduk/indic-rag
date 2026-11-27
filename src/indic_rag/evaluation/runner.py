@@ -48,6 +48,7 @@ class Arm:
     retriever: str  # bm25 | dense | hybrid | dense_rerank | rerank
     gate1: bool
     description: str
+    decompose: bool = False
 
 
 ARMS: dict[str, Arm] = {a.name: a for a in (
@@ -57,6 +58,8 @@ ARMS: dict[str, Arm] = {a.name: a for a in (
     Arm("dense_rerank", "dense_rerank", True, "dense top-10 -> reranker, gate 1"),
     Arm("rerank_nogate", "rerank", False, "BM25 + dense -> reranker, gate 1 off"),
     Arm("rerank", "rerank", True, "BM25 + dense -> reranker, gate 1"),
+    Arm("dense_decompose", "dense", False, "dense, multi-fact questions split into sub-queries",
+        decompose=True),
 )}
 BASELINE = "dense"
 
@@ -101,7 +104,8 @@ def arm_pipeline(arm: Arm, retriever: Retriever, llm: LLMClient, chunks: Sequenc
     config = AnswerConfig(refusal_threshold=settings.refusal_threshold if arm.gate1 else None,
                           min_source_score=settings.min_source_score,
                           context_chunks=settings.rerank_top_n,
-                          strict_citations=settings.strict_citations)
+                          strict_citations=settings.strict_citations,
+                          decompose=arm.decompose)
     return AnswerPipeline(retriever=retriever, llm=llm, chunks=chunks, config=config)
 
 
@@ -133,6 +137,7 @@ def score_answer(ans: Answer, case: GoldenCase, judge: Judge | None,
         "generator": {k: ans.llm.get(k) for k in ("calls", "cached", "prompt_tokens",
                                                    "completion_tokens")} if ans.llm else {},
         "retrieve_ms": ans.timings_ms.get("retrieve"),
+        "sub_queries": ans.sub_queries,
     }
     if case.answerable:
         row["first_relevant_rank"] = M.first_relevant_rank(retrieved, case)
@@ -289,7 +294,8 @@ def summarise(rows: Sequence[dict], *, with_ci: bool = True) -> dict:
             reasons.setdefault(group, {}).setdefault(r["refusal_reason"], 0)
             reasons[group][r["refusal_reason"]] += 1
     out["refusal_reasons"] = reasons
-    out["generator_calls"] = sum(bool(r["generator"]) for r in rows)
+    # real LLM calls: generation, JSON repairs and query decomposition (cached or not)
+    out["generator_calls"] = sum((r["generator"] or {}).get("calls") or 0 for r in rows)
     out["judged"] = {f: sum(r.get(f) is not None for r in _answered(rows))
                      for f in ("faithfulness", "correctness", "relevancy")}
     lat = sorted(r["retrieve_ms"] for r in rows if r.get("retrieve_ms") is not None)
@@ -364,7 +370,7 @@ def render_markdown(summaries: dict[str, dict], comparison: dict | None = None,
                        ("false_refusals", "Answerable questions refused")):
         lines.append(f"| {label} | " + " | ".join(
             str(summaries[a]["refusal"][key]) for a in arms) + " |")
-    lines.append("| Generator LLM calls | " + " | ".join(
+    lines.append("| LLM calls (generation + decomposition) | " + " | ".join(
         str(summaries[a]["generator_calls"]) for a in arms) + " |")
     return "\n".join(lines) + "\n" + render_comparison(summaries, comparison, baseline, final)
 

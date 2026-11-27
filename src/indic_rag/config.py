@@ -60,6 +60,7 @@ class Settings(BaseSettings):
     # --- answering (M10) ---
     refusal_threshold: float = 0.3  # gate 1: min top reranker probability (D14, D16)
     min_source_score: float = 0.05  # drop reranked sources below this before prompting
+    decompose_queries: bool = False  # one extra LLM call per question (D22)
     strict_citations: bool = False  # True: numbers absent from cited sources => refuse
     trace_enabled: bool = True  # append one JSONL trace per answered question
     trace_store_text: bool = True  # False: keep only a hash of question/answer text
