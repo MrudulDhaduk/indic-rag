@@ -398,3 +398,26 @@ without retrying, save a row after every question and skip finished rows on the 
 also found the code read the server's retry hint from an attribute the SDK does not have, so
 the hint had never been honoured — the test double had the same wrong shape, which is why
 tests passed. There is now a test against the real exception class.
+
+## Serving
+**45. Your API streams the answer. How, and why not token by token?**
+Server-sent events by stage: `sources` as soon as retrieval finishes, a `status` when the model
+starts, and `final` with the validated answer. The model returns a JSON envelope and I refuse any
+draft without a valid citation, so token streaming would show text I might retract and cannot
+stream a JSON field cleanly anyway. Showing the retrieved passages during the 1-9 s of
+generation gives most of the perceived-latency benefit without that conflict.
+
+**46. Your demo will sit on a public URL with one free-tier API key. What stops one visitor
+from burning it?**
+A per-client sliding-window limit (10 a minute), a cap of four concurrent answers with a queue
+timeout, a 1,000-character question limit, and a distinct response when the LLM's daily quota is
+spent (503 with `Retry-After`, shown to the user instead of a spinner). The client identity is
+the socket address unless I run behind a trusted proxy, because `X-Forwarded-For` is
+attacker-controlled otherwise. The limits are in memory and per process, so with several workers
+the real limit multiplies; at that point I would move it to Redis or the gateway.
+
+**47. What did you do about the trace endpoint exposing user questions?**
+It is off unless an admin token is configured, requires a bearer token compared in constant
+time, and returns 403 versus 401 so a misconfiguration is visible. Separately, a setting stores
+only hashes of questions and answers. The corpus is public but the questions people type may
+not be, which is why the default is closed rather than open with a warning.

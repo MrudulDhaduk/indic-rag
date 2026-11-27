@@ -147,3 +147,18 @@ read the code right after the idea. Sections are added as milestones land.
 | Ablation | One change per arm, so a difference has one cause | `runner.ARMS` |
 | Judge audit | Verdicts are model output, not truth: hand-check a sample and report what you found | README "Failure analysis" |
 | Quota-aware batch jobs | A daily-quota 429 is not retryable; save per case, resume the next day | `llm/gemini.py`, `runner.run_arm` |
+
+## 13. Serving: API, streaming, limits, request ids (M14)
+| Concept | What to understand | File |
+|---|---|---|
+| App factory | `create_app(settings, pipeline=...)` lets tests inject a stub pipeline; production loads in a thread | `api/app.py` |
+| Readiness vs liveness | The port opens immediately; `/healthz` says `loading` until the index is ready | `api/app.py` |
+| Server-sent events | One-way text stream: `event:`/`data:` blocks separated by a blank line; works through proxies | `/ask/stream`, `static/app.js` |
+| Streaming by stage | Show sources first, the validated answer last; why raw token streaming conflicts with validation | D20 |
+| Sliding-window rate limit | Per client, no 2x burst at bucket boundaries, bounded memory | `api/ratelimit.py` |
+| Back-pressure | A semaphore caps in-flight LLM requests; waiting has a timeout, then 503 + Retry-After | `AppState.slots` |
+| Request id propagation | Header in, contextvar, log lines, trace, response body and header out | `request_context` middleware |
+| Untrusted header | `X-Forwarded-For` only counts behind a trusted proxy | `client_key` |
+| Admin endpoints | Disabled by default, bearer token, constant-time compare | `require_admin` |
+| XSS defence | `textContent` only, CSP without inline script, a test that greps for `innerHTML` | `static/app.js`, `tests/test_api.py` |
+| Thread safety | SQLite connections are per thread unless told otherwise; a lock around shared state | `retrieval/reranker.py` |

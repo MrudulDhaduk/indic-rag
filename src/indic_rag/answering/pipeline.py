@@ -22,7 +22,7 @@ import hashlib
 import logging
 import time
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -38,6 +38,8 @@ from indic_rag.retrieval import ChunkFilter, Hit
 from indic_rag.retrieval.hybrid import Retriever
 
 log = logging.getLogger(__name__)
+
+StageCallback = Callable[[str, object], None]
 
 REFUSAL_REASONS = ("no_sources", "low_retrieval_confidence", "model_abstained",
                    "no_valid_citation", "unsupported_claim")
@@ -103,14 +105,19 @@ class AnswerPipeline:
     # ----------------------------------------------------------------- answer
 
     def answer(self, question: str, *, flt: ChunkFilter | None = None,
-               language: str | None = None, request_id: str | None = None) -> Answer:
+               language: str | None = None, request_id: str | None = None,
+               on_stage: StageCallback | None = None) -> Answer:
         """Answer one question. The request id (given, or generated) is bound to the logging
-        context for the whole call and written into the Answer and its trace."""
+        context for the whole call and written into the Answer and its trace.
+
+        `on_stage(name, payload)` is called as the work progresses ("retrieved" with the hits,
+        "generating" with the passages sent to the LLM) so a UI can show sources while the
+        model is still running. A failing callback is logged and ignored."""
         current = request_id_var.get()
         rid = request_id or (current if current != "-" else uuid.uuid4().hex[:12])
         token = request_id_var.set(rid)
         try:
-            ans = self._answer(question, flt, language)
+            ans = self._answer(question, flt, language, on_stage)
             ans.request_id = rid
             if self.tracer is not None:
                 try:
@@ -121,7 +128,15 @@ class AnswerPipeline:
         finally:
             request_id_var.reset(token)
 
-    def _answer(self, question: str, flt: ChunkFilter | None, language: str | None) -> Answer:
+    def _answer(self, question: str, flt: ChunkFilter | None, language: str | None,
+                on_stage: StageCallback | None = None) -> Answer:
+        def stage(name: str, payload: object) -> None:
+            if on_stage is not None:
+                try:
+                    on_stage(name, payload)
+                except Exception:  # a broken consumer must not break answering
+                    log.exception("stage callback failed (%s)", name)
+
         question = question.strip()
         lang = language if language in REFUSAL_MESSAGES else detect_language(question)
         timings: dict[str, float] = {}
@@ -135,6 +150,7 @@ class AnswerPipeline:
         retrieved = [self._cite(i, h) for i, h in enumerate(hits, 1)]
         base = {"question": question, "language": lang, "retrieved": retrieved,
                 "top_score": hits[0].score if hits else 0.0, "timings_ms": timings}
+        stage("retrieved", retrieved)
         if not hits:
             return self._refuse(base, "no_sources")
 
@@ -151,6 +167,7 @@ class AnswerPipeline:
         chunks = [self._by_id[h.chunk_id] for h in kept]
         base["sources"] = [self._cite(i, h) for i, h in enumerate(kept, 1)]
 
+        stage("generating", base["sources"])
         request = build_request(question, chunks, lang,
                                 max_output_tokens=self.config.max_output_tokens)
         t1 = time.perf_counter()

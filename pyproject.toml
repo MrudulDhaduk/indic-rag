@@ -19,6 +19,8 @@ dependencies = [
   "numpy>=1.26",
   "faiss-cpu>=1.8",
   "google-genai>=1.0",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
 ]
 
 [project.optional-dependencies]
@@ -32,6 +34,9 @@ indic-rag = "indic_rag.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+indic_rag = ["api/static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

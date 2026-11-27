@@ -36,7 +36,7 @@ work is committed and pushed to `build`.
       (faithfulness, answer relevancy, context precision/recall, citation
       accuracy, refusal precision/recall). Baseline (dense-only, no rerank)
       vs final; ablation table; cached judge calls.
-- [ ] **M14 — API + UI.** FastAPI (`/ask`, `/search`, `/healthz`, `/traces`),
+- [x] **M14 — API + UI.** FastAPI (`/ask`, `/search`, `/healthz`, `/traces`),
       streaming answer, simple single-page UI with clickable page citations.
 - [ ] **M15 — Docker + deploy.** Dockerfile (CPU, non-root, models baked or
       cached), docker-compose, Hugging Face Spaces config, index build at

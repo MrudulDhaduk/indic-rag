@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import sqlite3
+import threading
 import time
 from collections.abc import Sequence
 from pathlib import Path
@@ -80,7 +81,9 @@ class ScoreCache:
 
     def __init__(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        self._db = sqlite3.connect(path)
+        # the API answers from a thread pool; one connection, guarded by a lock
+        self._db = sqlite3.connect(path, check_same_thread=False)
+        self._lock = threading.Lock()
         self._db.execute(
             "CREATE TABLE IF NOT EXISTS rr (key TEXT PRIMARY KEY, score REAL NOT NULL)")
         self._db.commit()
@@ -93,13 +96,15 @@ class ScoreCache:
         out: dict[str, float] = {}
         for i in range(0, len(keys), 500):
             part = keys[i:i + 500]
-            rows = self._db.execute(
-                f"SELECT key, score FROM rr WHERE key IN ({','.join('?' * len(part))})", part)
+            with self._lock:
+                rows = self._db.execute(
+                    f"SELECT key, score FROM rr WHERE key IN ({','.join('?' * len(part))})",
+                    part).fetchall()
             out.update(rows)
         return out
 
     def put_many(self, items: dict[str, float]) -> None:
-        with self._db:
+        with self._lock, self._db:
             self._db.executemany("INSERT OR REPLACE INTO rr VALUES (?, ?)", list(items.items()))
 
 

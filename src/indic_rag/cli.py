@@ -419,6 +419,20 @@ def eval_answers(
     typer.echo("\n" + table)
 
 
+@app.command()
+def serve(
+    host: str = typer.Option("", help="Bind address (default INDIC_RAG_API_HOST)."),
+    port: int = typer.Option(0, help="Port (default INDIC_RAG_API_PORT)."),
+) -> None:
+    """Run the HTTP API and web UI (the index loads in the background after startup)."""
+    import uvicorn
+
+    settings = get_settings()
+    uvicorn.run("indic_rag.api.app:app_from_env", factory=True,
+                host=host or settings.api_host, port=port or settings.api_port,
+                log_config=None, timeout_graceful_shutdown=10)
+
+
 @app.command("llm-check")
 def llm_check(prompt: str = typer.Argument("Reply with exactly: OK")) -> None:
     """Send one tiny prompt through the cached LLM client (verifies key, model, cache)."""

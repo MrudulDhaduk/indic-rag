@@ -71,6 +71,26 @@ shipped default is the baseline. The ablation explains why:
 - **Three arms are not judged** (bm25, hybrid, dense → reranker): the free tier allows 500
   requests a day, so they carry label metrics only.
 
+## Run it
+
+```bash
+indic-rag serve            # http://127.0.0.1:8000  (UI at /, API docs at /docs)
+```
+
+| Endpoint | What it does |
+|---|---|
+| `GET /` | single-page UI: ask in English or Hindi, sources appear while the model runs, `[n]` markers jump to the cited passage, each citation links to the PDF page |
+| `POST /ask` | `{"question": "...", "regulator": "RBI"?, "language": "en"?}` → answer with page-level citations, or a refusal with a reason (`?debug=true` adds retrieval internals) |
+| `POST /ask/stream` | the same as server-sent events: `start`, `sources`, `status`, `final` |
+| `GET /search?q=&k=&mode=&regulator=&language=` | retrieval only, no LLM call |
+| `GET /healthz` | `loading` / `ok` / `error`, chunk count, whether an LLM key is set |
+| `GET /traces`, `/traces/{id}` | per-request traces; disabled unless `INDIC_RAG_API_ADMIN_TOKEN` is set, then needs `Authorization: Bearer <token>` |
+
+Every response carries `X-Request-ID` (send your own to correlate), which is also in the logs and the trace.
+Limits (all `INDIC_RAG_API_*`): 1,000-character questions, 10 requests per minute per client,
+4 answers in flight. Behind a reverse proxy set `INDIC_RAG_API_TRUST_PROXY=true` so the limit
+applies per visitor and not to the proxy.
+
 ## Quick start (so far)
 
 ```bash
@@ -86,6 +106,7 @@ indic-rag index-bm25    # sparse index -> data/index/
 indic-rag index-dense   # bge-m3 embeddings (CPU, ~27 min once, resumable) -> data/index/dense/
 indic-rag search "Is Aadhaar mandatory for KYC?" --k 3
 indic-rag ask "क्या केवाईसी के लिए आधार संख्या अनिवार्य है?"   # cited answer, or a refusal
+indic-rag serve         # web UI + API on :8000
 pytest
 ```
 

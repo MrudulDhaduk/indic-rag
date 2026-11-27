@@ -65,6 +65,18 @@ class Settings(BaseSettings):
     answer_mode: str = "dense"
     golden_set: Path = Path("eval/golden.jsonl")  # the 100-question labelled set
 
+    # --- API (M14) -----------------------------------------------------------
+    api_host: str = "127.0.0.1"
+    api_port: int = 8000
+    api_max_question_chars: int = 1000
+    # per client IP; the Gemini free tier is shared by every visitor, so this protects it
+    api_rate_limit_per_minute: int = 10
+    api_max_concurrent_answers: int = 4  # in-flight /ask requests; the rest wait, then 503
+    api_queue_timeout_s: float = 30.0  # how long a request waits for a free slot
+    api_trust_proxy: bool = False  # True behind a reverse proxy: client = X-Forwarded-For
+    api_admin_token: SecretStr | None = None  # /traces needs it; unset = endpoint disabled
+    api_cors_origins: str = ""  # comma-separated; empty = same-origin only
+
     # --- logging -----------------------------------------------------------
     log_level: str = "INFO"
     log_json: bool = False

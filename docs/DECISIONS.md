@@ -337,3 +337,44 @@ Format: **choice** — alternatives considered — why. Newest last.
 - **Known limits.** Judge and generator are the same model, so shared blind spots are
   invisible; three arms are unjudged because of the daily quota; 11 multi-hop and 5
   false-premise questions are too few to rank fixes for those categories.
+
+## D20. FastAPI + a no-build single-page UI; streaming by stage; the shared-quota problem (M14)
+- **Choice.** `indic_rag/api/app.py` (FastAPI) and three static files (`index.html`,
+  `style.css`, `app.js`), no framework, no bundler, no node in the image. Endpoints: `/ask`,
+  `/ask/stream`, `/search`, `/healthz`, `/traces`, `/`.
+- **Streaming is by stage, not by token.** The model returns JSON `{"answerable","answer"}`
+  and the answer is only shown after citation validation (a draft with no valid `[n]` is
+  refused). Streaming raw tokens would display text we might then retract, and a JSON
+  envelope cannot be streamed sensibly anyway. So the SSE stream sends the retrieved
+  passages the moment retrieval ends (the user can start reading sources during the 1-9 s the
+  model takes) and the validated answer at the end. `AnswerPipeline.answer(on_stage=...)` is
+  the hook; a failing callback is logged and ignored.
+- **Pipeline loads in the background.** The embedding model and indexes take seconds locally
+  and longer on a cold Space; a health check must not time out. `/healthz` reports
+  `loading | ok | error`, `/ask` answers 503 + `Retry-After` until ready, and a load failure
+  is reported instead of crashing the server.
+- **The free-tier quota is the scarce resource, so the API defends it.** Per-client sliding
+  window (10/min), a cap on concurrent answers (4) with a queue timeout, a question length
+  limit, and 429/503 with `Retry-After`. A daily-quota failure from the LLM becomes
+  `503 + Retry-After: 60` and the UI says so instead of spinning. `X-Forwarded-For` is
+  trusted only if `INDIC_RAG_API_TRUST_PROXY=true`: otherwise any client could dodge the limit
+  by inventing the header.
+- **Traces hold questions, so they are closed by default.** `/traces` returns 403 unless an
+  admin token is configured (D34's privacy switch still applies on top), compares the bearer
+  token in constant time and never reveals which part was wrong beyond 401.
+- **UI security.** All model output and scraped snippets are inserted with `textContent` and DOM
+  nodes (a test greps for `innerHTML`), and a CSP (`script-src 'self'`, no inline script or
+  style) is sent with the page, so an injected `<script>` in a PDF would not execute.
+- **Concurrency details.** Retrieval is serialised by a lock (torch on a few cores gains
+  nothing from parallel queries and the cross-encoder path is simpler unshared); the reranker's
+  SQLite score cache now allows cross-thread use under its own lock (it raised
+  `ProgrammingError` from the API's thread pool before). `/search` can load `bm25`, `dense` or
+  `hybrid` on demand and cache them, but never the cross-encoder modes unless one is the
+  configured default.
+- **Alternatives rejected.** React/Vite (a build step and node for ~200 lines of UI); websockets
+  (SSE is one-way, works through proxies, needs no library); token streaming with a
+  post-hoc retraction (confusing UX, and it hides the validation step that is the point);
+  Redis-backed rate limiting (one worker on free hosting; the limit is per process and the
+  docs say so).
+- **Known limits.** In-memory limits reset on restart and are per worker; the SSE endpoint holds
+  a worker thread for the length of the answer; no authentication on `/ask` (a public demo).

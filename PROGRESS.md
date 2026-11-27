@@ -3,6 +3,30 @@
 Newest entries first. (When the project is finished, the first line of this
 file becomes `DONE`.)
 
+## 2026-11-27 — Session 7
+- **M14 done.** `indic-rag serve` runs a FastAPI app (`src/indic_rag/api/`): `POST /ask`,
+  `POST /ask/stream` (SSE: `start`, `sources`, `status`, `final`), `GET /search`, `GET /healthz`
+  (`loading|ok|error`), `GET /traces[/id]` (admin token, off by default), and the single-page UI
+  at `/` (no build step; sources show while the model runs, `[n]` markers jump to the passage,
+  citations link to `source_url#page=N`). Request id in, in the logs and trace, out in
+  `X-Request-ID`. Per-client sliding-window limit, concurrency cap, question length limit,
+  `Retry-After` on 429/503. `AnswerPipeline.answer(on_stage=...)` is the new hook.
+- **Verified for real, not only with stubs:** server started on the real index (2,417 chunks,
+  ready in ~6 s), `/search`, `/ask` and `/ask/stream` answered English and Hindi questions with
+  correct page citations, and a Chromium run drove the UI at desktop and phone width (answer,
+  citations, highlight on `[n]` click, refusal path) with no console errors; screenshots read.
+- **Bugs found on the way:** the reranker's SQLite score cache would have raised
+  `ProgrammingError` from the API thread pool (now `check_same_thread=False` + a lock);
+  adjacent citations `[1][3]` rendered as "13" (now separated); the access log lost the request
+  id (logged after the context was reset).
+- **Tests:** 252 pass (`tests/test_api.py` is new: readiness, answers, refusals, 503/429 paths,
+  SSE order, slot release, rate limits and `X-Forwarded-For`, search, trace auth, CSP, no `innerHTML`).
+- **Next:** M15 — Dockerfile (CPU, non-root), docker-compose, Hugging Face Spaces config. The
+  default pipeline needs only bge-m3 (no reranker), which shrinks the image; decide whether to
+  commit `data/parsed/*.jsonl` so the image builds indexes without PDFs or Tesseract (parked
+  idea in Session 1), and bake the model or download at start. Needs the user: a Hugging Face
+  login to deploy (write exact steps in `docs/TODO_FOR_ME.md`).
+
 ## 2026-11-13 — Session 6, continued
 - **M13 done.** All six arms ran on the golden set (`eval/results/*.jsonl`, `RESULTS.md`,
   `summary.json`); dense, rerank and rerank_nogate are judged, the other three carry label
