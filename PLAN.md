@@ -38,7 +38,7 @@ work is committed and pushed to `build`.
       vs final; ablation table; cached judge calls.
 - [x] **M14 — API + UI.** FastAPI (`/ask`, `/search`, `/healthz`, `/traces`),
       streaming answer, simple single-page UI with clickable page citations.
-- [ ] **M15 — Docker + deploy.** Dockerfile (CPU, non-root, models baked or
+- [x] **M15 — Docker + deploy.** Dockerfile (CPU, non-root, models baked or
       cached), docker-compose, Hugging Face Spaces config, index build at
       image build time; smoke test in CI.
 - [ ] **M16 — Final review.** README with Mermaid diagram + real eval numbers

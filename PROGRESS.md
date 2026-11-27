@@ -21,11 +21,26 @@ file becomes `DONE`.)
   id (logged after the context was reset).
 - **Tests:** 252 pass (`tests/test_api.py` is new: readiness, answers, refusals, 503/429 paths,
   SSE order, slot release, rate limits and `X-Forwarded-For`, search, trace auth, CSP, no `innerHTML`).
-- **Next:** M15 — Dockerfile (CPU, non-root), docker-compose, Hugging Face Spaces config. The
-  default pipeline needs only bge-m3 (no reranker), which shrinks the image; decide whether to
-  commit `data/parsed/*.jsonl` so the image builds indexes without PDFs or Tesseract (parked
-  idea in Session 1), and bake the model or download at start. Needs the user: a Hugging Face
-  login to deploy (write exact steps in `docs/TODO_FOR_ME.md`).
+- **M15 done (one step left to you: the Hugging Face login).** `Dockerfile` (multi-stage, CPU torch,
+  uid 1000, port 7860, health check, `BAKE_MODEL` switch), `docker-compose.yml`, `.dockerignore`,
+  `deploy/hf_space/README.md` (Space front matter), `scripts/deploy_hf_space.sh`,
+  `scripts/smoke_test.sh`, and a `docker-smoke` CI job. The runtime bundle (chunks + indexes,
+  14 MB) is now committed (D21); `indic-rag verify-bundle` ties it to the model weights, and the
+  embedding revision is pinned. The app starts without an LLM key (`/ask` -> 503).
+- **Verified here, with a real image:** built it (1.9 GB), ran it as uid 1000, `smoke_test.sh`
+  passed (health, UI, English and Hindi search, `/ask` shape, `/traces` closed), the container
+  reported healthy, `verify-bundle` inside it re-embedded 5 chunks with min cosine 1.00000, and a
+  real question was answered with page citations through it.
+- **Not verified, said plainly:** (1) the build with `BAKE_MODEL=1` (the default): this container's
+  Docker uses the `vfs` storage driver and ran out of disk, so I built with `BAKE_MODEL=0` and
+  mounted the local model read-only; the command that runs at build time is the same one I ran
+  inside the container. (2) The `docker-smoke` CI job and (3) `deploy_hf_space.sh` have never
+  run: the first needs a push to GitHub, the second your token (`docs/TODO_FOR_ME.md` item 3).
+- **Disk incident:** the nested Docker daemon filled the volume; I deleted only the images,
+  build cache and layers I had created, then confirmed free space. Nothing of yours was removed.
+- **Carry into M16:** the answer cites the same page twice when two chunks of one page are used
+  (dedupe citations by page in the UI); plus the earlier list (number check in the validator,
+  false-premise prompt, trim INTERVIEW_QA to 30, README banner and Mermaid diagram).
 
 ## 2026-11-13 — Session 6, continued
 - **M13 done.** All six arms ran on the golden set (`eval/results/*.jsonl`, `RESULTS.md`,
