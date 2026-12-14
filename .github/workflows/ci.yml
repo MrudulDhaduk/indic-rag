@@ -24,14 +24,16 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          load: true
-          tags: indic-rag:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      # the image is ~5 GB unpacked (CPU torch + 2.2 GB of baked weights); the runner's 14 GB
+      # disk ran out exporting a buildx cache next to it, so free the preinstalled toolchains
+      # and build with the plain docker driver (no cache export, no second copy on load)
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker system prune -af
+          df -h /
+      - name: Build image (bakes bge-m3, verify-bundle fails the build on a mismatch)
+        run: docker build -t indic-rag:ci .
       - run: docker run -d --name app -p 8000:7860 indic-rag:ci
       - run: scripts/smoke_test.sh http://127.0.0.1:8000 300
       - if: failure()
