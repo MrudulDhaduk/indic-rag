@@ -103,7 +103,8 @@ second of CPU per query out of production.
   escapes, which garbled the check and the UI — now decoded before validation.
 - **The judge is the same small model as the generator.** Two hand audits: 15 verdicts checked
   during the evaluation, and a 14-answer review sheet (`eval/judge_audit.jsonl`) graded by a second
-  reviewer and the project owner. All correctness verdicts were upheld (14/14 on the sheet), but the
+  reviewer and the project owner, then a blind check by the owner (verdict given before seeing the
+  judge's): 11/11 agreed. All correctness verdicts were upheld, but the
   faithfulness check wrongly flagged a supported claim (`mh-08`), one near-identical answer was
   graded differently in two arms, and a generator slip ("e₃" for "e₹") passed every check.
   0.99 means "no error this judge can see".
