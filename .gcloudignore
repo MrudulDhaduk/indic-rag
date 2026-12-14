@@ -1,0 +1,14 @@
+# what `gcloud builds submit` uploads (the Dockerfile then copies only what it needs)
+.git
+.github
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.env
+.env.*
+data/raw/
+data/parsed/
+data/cache/
+data/traces/
+models/

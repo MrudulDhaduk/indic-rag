@@ -445,3 +445,20 @@ Format: **choice** — alternatives considered — why. Newest last.
 - **Found on the way.** The model sometimes writes literal `\u20b9` escapes inside its JSON, so the
   decoded answer contained the text `\u20b9` instead of "₹": it showed in the UI and made the
   number check misread amounts. Now decoded before validation (`pipeline._unescape`), with a test.
+
+## D23. Live demo on Google Cloud Run instead of Hugging Face Spaces
+- **Why.** Hugging Face began requiring a PRO subscription for Docker Spaces on free CPU
+  (`402 Payment Required` on create), and free tiers of most container hosts offer ~512 MB of
+  memory, below what bge-m3 needs (~2.5 GB).
+- **Choice.** Cloud Run, one revision from `deploy/cloudrun/service.yaml`: 2 vCPU / 4 GiB,
+  scale 0-1, concurrency 4, the Gemini key from Secret Manager, `INDIC_RAG_API_TRUST_PROXY=true`.
+  `deploy/cloudrun/deploy.sh` enables the APIs, grants the build/runtime service account what it
+  needs, builds the same Dockerfile in Cloud Build and applies the service.
+- **A platform detail that changed the code.** Cloud Run only guarantees CPU while a container
+  starts and while it serves a request. The app loaded the index in a background thread after
+  the port opened, so on Cloud Run that load would crawl once the container counted as started.
+  New `GET /readyz` returns 503 until the index is loaded and is the startup probe, so the
+  container is not "started" before it can answer. JSON logs also carry `severity`, the key Cloud
+  Logging reads.
+- **Known limits.** Cold start 1-2 minutes after idle; max one instance (by design); the image is
+  stored in Artifact Registry above the free 0.5 GB.
