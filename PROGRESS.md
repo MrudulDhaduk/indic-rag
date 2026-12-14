@@ -23,7 +23,7 @@ file becomes `DONE`.)
     retrieval p50 160 ms.
 - **Tests:** 266 passed, ruff clean. UI re-checked in Chromium (citation grouping).
 - **Still needs the user** (`docs/TODO_FOR_ME.md`): Hugging Face login to deploy; optional
-  re-check of a sample of judge verdicts. The CI Docker job runs on the next push to GitHub.
+  re-check of a sample of judge verdicts. GitHub CI (tests + Docker build with baked model + smoke test) passes on `main`, after fixing two tests that assumed local files and the job's runner disk usage.
 
 ## 2026-11-27 — Session 7
 - **M14 done.** `indic-rag serve` runs a FastAPI app (`src/indic_rag/api/`): `POST /ask`,
