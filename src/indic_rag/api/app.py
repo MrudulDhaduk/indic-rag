@@ -5,8 +5,10 @@
     POST /ask/stream       the same as server-sent events: `sources` as soon as retrieval
                            is done, `final` when the answer has been validated
     GET  /search           retrieval only, no LLM call (cheap; shows what the model would see)
-    GET  /healthz          liveness + status (index loaded, LLM key present); always 200
-    GET  /readyz           200 once the index is loaded, 503 before (startup probes)
+    GET  /health           liveness + status (index loaded, LLM key present); always 200
+    GET  /ready            200 once the index is loaded, 503 before (startup probes)
+                           (also at /healthz and /readyz, except behind Cloud Run, which
+                           reserves paths ending in "z")
     GET  /traces[/{id}]    request traces; needs the admin bearer token (they hold questions)
 
 Design notes (docs/DECISIONS.md D20):
@@ -273,7 +275,10 @@ def create_app(settings: Settings | None = None, *, pipeline: AnswerPipeline | N
         return 200 if ans.status != "error" else 503
 
     # ------------------------------------------------------------- endpoints
-    @app.get("/healthz")
+    # Cloud Run's front end reserves paths ending in "z" (/healthz answers Google's own 404
+    # there), so both names exist; probes inside the container can use either.
+    @app.get("/health")
+    @app.get("/healthz", include_in_schema=False)
     def healthz() -> dict:
         body = {"status": "ok" if state.ready else ("error" if state.load_error else "loading"),
                 "ready": state.ready, "mode": settings.answer_mode,
@@ -285,7 +290,8 @@ def create_app(settings: Settings | None = None, *, pipeline: AnswerPipeline | N
             body["error"] = state.load_error
         return body
 
-    @app.get("/readyz")
+    @app.get("/ready")
+    @app.get("/readyz", include_in_schema=False)
     def readyz() -> JSONResponse:
         """200 only once the index is loaded: for platforms whose startup probe needs a failing
         status until then (Cloud Run), and which throttle CPU once a container counts as up."""

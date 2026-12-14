@@ -32,10 +32,10 @@ spec:
                   name: llm-api-key
                   key: latest
           # CPU is only guaranteed while starting and while serving a request, so the container
-          # must not count as started until the index has loaded: /readyz is 503 until then.
+          # must not count as started until the index has loaded: /ready is 503 until then.
           startupProbe:
             httpGet:
-              path: /readyz
+              path: /ready
               port: 7860
             periodSeconds: 10
             timeoutSeconds: 5

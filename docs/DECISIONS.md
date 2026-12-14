@@ -462,3 +462,7 @@ Format: **choice** — alternatives considered — why. Newest last.
   Logging reads.
 - **Known limits.** Cold start 1-2 minutes after idle; max one instance (by design); the image is
   stored in Artifact Registry above the free 0.5 GB.
+- **Found on the first deploy.** Cloud Run's front end reserves URL paths ending in `z`: `/healthz`
+  returned Google's own 404 from outside (the startup probe, which runs inside, was fine). The
+  endpoints now also answer at `/health` and `/ready`, which the probe, the Docker health check,
+  the smoke test and the UI use.
