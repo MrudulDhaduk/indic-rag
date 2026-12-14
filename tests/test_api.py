@@ -107,6 +107,9 @@ def test_server_is_up_while_the_index_loads_and_asks_are_told_to_retry(tmp_path)
             time.sleep(0.02)
         assert client.post("/ask", json={"question": "Is Aadhaar mandatory?"}).status_code == 200
         assert client.get("/readyz").json() == {"ready": True}
+        assert client.get("/ready").json() == {"ready": True}
+        assert client.get("/health").json() == client.get("/healthz").json() | {
+            "uptime_s": client.get("/health").json()["uptime_s"]}
 
 
 def test_a_failed_load_is_reported_not_raised(tmp_path):

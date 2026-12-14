@@ -53,6 +53,6 @@ RUN if [ "$BAKE_MODEL" = "1" ]; then indic-rag verify-bundle; else indic-rag ver
 EXPOSE 7860
 HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
   CMD python -c "import json,urllib.request as u; \
-d=json.load(u.urlopen('http://127.0.0.1:7860/healthz', timeout=4)); \
+d=json.load(u.urlopen('http://127.0.0.1:7860/health', timeout=4)); \
 raise SystemExit(0 if d['status'] in ('ok','loading') else 1)"
 CMD ["indic-rag", "serve"]

@@ -6,15 +6,15 @@ set -euo pipefail
 BASE="${1:-http://127.0.0.1:8000}"
 WAIT="${2:-300}"
 
-echo "waiting for $BASE/healthz (up to ${WAIT}s)"
+echo "waiting for $BASE/health (up to ${WAIT}s)"
 deadline=$((SECONDS + WAIT))
-until status=$(curl -fsS "$BASE/healthz" 2>/dev/null | python3 -c "import sys,json; print(json.load(sys.stdin)['status'])" 2>/dev/null) \
+until status=$(curl -fsS "$BASE/health" 2>/dev/null | python3 -c "import sys,json; print(json.load(sys.stdin)['status'])" 2>/dev/null) \
       && [ "$status" = "ok" ]; do
-  if [ "$status" = "error" ]; then curl -s "$BASE/healthz"; echo; echo "FAIL: index failed to load"; exit 1; fi
+  if [ "$status" = "error" ]; then curl -s "$BASE/health"; echo; echo "FAIL: index failed to load"; exit 1; fi
   [ $SECONDS -ge $deadline ] && { echo "FAIL: not ready after ${WAIT}s"; exit 1; }
   sleep 3
 done
-echo "healthz ok"
+echo "health ok"
 
 curl -fsS "$BASE/" | grep -q "<title>indic-rag" && echo "ui ok"
 curl -fsS "$BASE/static/app.js" -o /dev/null && echo "static ok"

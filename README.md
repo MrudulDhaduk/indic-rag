@@ -1,5 +1,8 @@
 # indic-rag
 
+**Live demo:** https://indic-rag-2hxz52xk2a-uc.a.run.app (Google Cloud Run; the first request
+after it has been idle takes 1–2 minutes while the model loads)
+
 Grounded question answering over **37 public RBI and SEBI documents** (1,180 pages, English and
 Hindi). Ask in either language; every answer cites the document **page** it came from, links to
 that page of the official PDF, and the system **refuses** when the documents do not contain the
@@ -134,7 +137,7 @@ Other commands: `indic-rag ask "…"`, `indic-rag search "…" --mode bm25`, `in
 | `POST /ask` | `{"question": "...", "regulator": "RBI"?, "language": "en"?}` → answer with page-level citations, or a refusal with a reason |
 | `POST /ask/stream` | the same as server-sent events: `start`, `sources`, `status`, `final` |
 | `GET /search?q=&k=&mode=&regulator=&language=` | retrieval only, no LLM call |
-| `GET /healthz` | `loading` / `ok` / `error`, chunk count, whether an LLM key is set |
+| `GET /health` | `loading` / `ok` / `error`, chunk count, whether an LLM key is set (`/ready`: 503 until loaded) |
 | `GET /traces`, `/traces/{id}` | per-request traces; off unless `INDIC_RAG_API_ADMIN_TOKEN` is set |
 
 Every response carries `X-Request-ID`, which is also in the logs and the trace. Limits: 1,000-character
