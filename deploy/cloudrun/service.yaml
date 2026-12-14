@@ -1,0 +1,42 @@
+# Cloud Run service for indic-rag. deploy.sh fills in IMAGE_PLACEHOLDER and applies it with
+# `gcloud run services replace`. Sized for the free tier: scales to zero, at most one instance.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: indic-rag
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"     # no cost while nobody uses it
+        autoscaling.knative.dev/maxScale: "1"     # caps cost and protects the shared LLM quota
+        run.googleapis.com/startup-cpu-boost: "true"
+        run.googleapis.com/execution-environment: gen2
+    spec:
+      containerConcurrency: 4                    # matches INDIC_RAG_API_MAX_CONCURRENT_ANSWERS
+      timeoutSeconds: 300
+      containers:
+        - image: IMAGE_PLACEHOLDER
+          ports:
+            - containerPort: 7860
+          resources:
+            limits:
+              cpu: "2"
+              memory: 4Gi                         # bge-m3 needs ~2.5 GB in memory
+          env:
+            - name: INDIC_RAG_API_TRUST_PROXY     # Cloud Run's front end sets X-Forwarded-For
+              value: "true"
+            - name: LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: llm-api-key
+                  key: latest
+          # CPU is only guaranteed while starting and while serving a request, so the container
+          # must not count as started until the index has loaded: /readyz is 503 until then.
+          startupProbe:
+            httpGet:
+              path: /readyz
+              port: 7860
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 24                  # up to 4 minutes

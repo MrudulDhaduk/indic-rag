@@ -5,6 +5,13 @@ DONE
 Newest entries first. (When the project is finished, the first line of this
 file becomes `DONE`.)
 
+## 2026-12-14 — Post-completion: deployment
+- Hugging Face Docker Spaces now need a paid PRO plan, so the demo moves to Google Cloud Run:
+  `deploy/cloudrun/{service.yaml,deploy.sh}`, `.gcloudignore`, `GET /readyz` (startup probe;
+  CPU is throttled once a Cloud Run container counts as started), `severity` in JSON logs, D23,
+  steps in `docs/TODO_FOR_ME.md`. Also `scripts/deploy_hf_space.py` (works from Windows) and
+  two CI fixes; GitHub CI (tests + Docker build + smoke test) is green.
+
 ## 2026-11-27 — Session 8: final review (M16)
 - **M16 done; project complete.** Reviewed the repository as a skeptical interviewer and fixed
   what that found:

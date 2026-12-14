@@ -145,12 +145,13 @@ questions, 10 requests per minute per client, 4 answers in flight, `Retry-After`
 ```bash
 docker compose up --build                                 # http://localhost:8000
 scripts/smoke_test.sh http://localhost:8000
-HF_TOKEN=... scripts/deploy_hf_space.sh <user>/indic-rag    # Hugging Face Docker Space
+deploy/cloudrun/deploy.sh <gcp-project-id>                   # Google Cloud Run (from Cloud Shell)
+HF_TOKEN=... scripts/deploy_hf_space.sh <user>/indic-rag    # Hugging Face Docker Space (needs PRO)
 ```
 
 The image (CPU, non-root, port 7860) bakes the pinned bge-m3 weights and refuses to build if they
 do not reproduce the committed vectors. GitHub CI runs the tests, builds this image and smoke-tests
-the running container on every push; deploying the Space needs an account ([docs/TODO_FOR_ME.md](docs/TODO_FOR_ME.md)).
+the running container on every push; deploying needs an account ([docs/TODO_FOR_ME.md](docs/TODO_FOR_ME.md)).
 
 ## Repository map
 

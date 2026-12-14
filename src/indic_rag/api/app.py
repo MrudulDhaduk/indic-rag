@@ -5,7 +5,8 @@
     POST /ask/stream       the same as server-sent events: `sources` as soon as retrieval
                            is done, `final` when the answer has been validated
     GET  /search           retrieval only, no LLM call (cheap; shows what the model would see)
-    GET  /healthz          liveness + readiness (index loaded, LLM key present)
+    GET  /healthz          liveness + status (index loaded, LLM key present); always 200
+    GET  /readyz           200 once the index is loaded, 503 before (startup probes)
     GET  /traces[/{id}]    request traces; needs the admin bearer token (they hold questions)
 
 Design notes (docs/DECISIONS.md D20):
@@ -283,6 +284,14 @@ def create_app(settings: Settings | None = None, *, pipeline: AnswerPipeline | N
         if state.load_error:
             body["error"] = state.load_error
         return body
+
+    @app.get("/readyz")
+    def readyz() -> JSONResponse:
+        """200 only once the index is loaded: for platforms whose startup probe needs a failing
+        status until then (Cloud Run), and which throttle CPU once a container counts as up."""
+        if state.ready:
+            return JSONResponse({"ready": True})
+        return JSONResponse({"ready": False, "error": state.load_error}, status_code=503)
 
     @app.post("/ask")
     def ask(req: AskRequest, request: Request, debug: bool = False) -> JSONResponse:

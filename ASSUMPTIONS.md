@@ -62,3 +62,4 @@ Architecture-level trade-offs get a fuller write-up in `docs/DECISIONS.md`.
 | 55 | 2026-11-27 | With no LLM key the app starts and `/ask` returns 503. | A misconfigured secret must not take the whole service (and `/search`) down. |
 | 56 | 2026-11-27 | Query decomposition ships opt-in (`INDIC_RAG_DECOMPOSE_QUERIES`), off by default. | +0.013 correctness inside the noise, at 2× LLM calls on a shared free tier (D22). |
 | 57 | 2026-11-27 | The final system is the baseline (dense-only); the README reports the planned final and the decomposition arm against it. | The evaluation, not the plan, chose the default. |
+| 58 | 2026-12-14 | The live demo runs on Google Cloud Run (us-central1, scale 0-1, 2 vCPU / 4 GiB), not Hugging Face Spaces. | Spaces now needs PRO for Docker; Cloud Run's free tier covers a demo (D23). |

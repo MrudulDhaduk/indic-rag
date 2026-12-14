@@ -97,6 +97,7 @@ def test_server_is_up_while_the_index_loads_and_asks_are_told_to_retry(tmp_path)
 
     with TestClient(create_app(st, loader=slow_loader)) as client:
         assert client.get("/healthz").json()["status"] == "loading"
+        assert client.get("/readyz").status_code == 503
         r = client.post("/ask", json={"question": "Is Aadhaar mandatory?"})
         assert r.status_code == 503 and r.headers["Retry-After"] == "5"
         gate.set()
@@ -105,6 +106,7 @@ def test_server_is_up_while_the_index_loads_and_asks_are_told_to_retry(tmp_path)
                 break
             time.sleep(0.02)
         assert client.post("/ask", json={"question": "Is Aadhaar mandatory?"}).status_code == 200
+        assert client.get("/readyz").json() == {"ready": True}
 
 
 def test_a_failed_load_is_reported_not_raised(tmp_path):
