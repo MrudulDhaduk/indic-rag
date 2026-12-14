@@ -338,6 +338,8 @@ Format: **choice** — alternatives considered — why. Newest last.
   one-line reason each, then checked by the project owner: 14/14 correctness verdicts upheld, no
   disagreement flagged (`eval/judge_audit.jsonl`). The owner saw the judge's and the second
   reviewer's verdicts while grading, so this is a confirmation, not a blind second annotation.
+  A blind check followed (`scripts/review_judge.py`, judge's verdict hidden until the owner had
+  decided): 11 answers, 11/11 agreement; the owner's rows in `eval/judge_audit.jsonl` carry `yours`.
   Problems it surfaced sit outside the correctness verdict: an over-strict faithfulness flag
   (`mh-08`), inconsistent grading of near-identical answers across arms (`hi-cbdc-03`), and a
   generator symbol slip ("e₃" for "e₹", `en-cbdc-05`) that no check catches.
