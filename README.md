@@ -149,8 +149,8 @@ HF_TOKEN=... scripts/deploy_hf_space.sh <user>/indic-rag    # Hugging Face Docke
 ```
 
 The image (CPU, non-root, port 7860) bakes the pinned bge-m3 weights and refuses to build if they
-do not reproduce the committed vectors. Built and smoke-tested locally; the CI job and the Space
-deployment are set up but need a push and an account to run ([docs/TODO_FOR_ME.md](docs/TODO_FOR_ME.md)).
+do not reproduce the committed vectors. GitHub CI runs the tests, builds this image and smoke-tests
+the running container on every push; deploying the Space needs an account ([docs/TODO_FOR_ME.md](docs/TODO_FOR_ME.md)).
 
 ## Repository map
 
