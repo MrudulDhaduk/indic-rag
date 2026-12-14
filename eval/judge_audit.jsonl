@@ -1,0 +1,14 @@
+{"id": "mh-08", "arm": "dense", "category": "multi_hop", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
+{"id": "hi-cbdc-03", "arm": "dense", "category": "answerable_hi", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
+{"id": "mh-04", "arm": "dense", "category": "multi_hop", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
+{"id": "mh-03", "arm": "dense", "category": "multi_hop", "judge": "partial", "second_reviewer": "partial", "owner": "partial", "owner_flagged_disagreement": false}
+{"id": "en-ppi-01", "arm": "dense", "category": "answerable_en", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
+{"id": "en-cbdc-05", "arm": "dense", "category": "answerable_en", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
+{"id": "en-omb-03", "arm": "dense", "category": "answerable_en", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
+{"id": "hi-cbdc-01", "arm": "dense", "category": "answerable_hi", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
+{"id": "hi-atm-04", "arm": "dense", "category": "answerable_hi", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
+{"id": "xl-hi2en-01", "arm": "dense", "category": "cross_lingual", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
+{"id": "xl-hi2en-05", "arm": "dense", "category": "cross_lingual", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
+{"id": "xl-en2hi-02", "arm": "dense", "category": "cross_lingual", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
+{"id": "mh-06", "arm": "dense", "category": "multi_hop", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
+{"id": "xl-en2hi-01", "arm": "rerank", "category": "cross_lingual", "judge": "partial", "second_reviewer": "partial", "owner": "partial", "owner_flagged_disagreement": false}
