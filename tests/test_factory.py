@@ -6,6 +6,7 @@ from indic_rag.retrieval import (
     BM25Index,
     DenseIndex,
     HashingEmbedder,
+    OverlapReranker,
     StaleDenseIndexError,
     StaleIndexError,
 )
@@ -28,6 +29,9 @@ def settings(tmp_path, monkeypatch):
     BM25Index(CHUNKS).save(s.index_dir)
     DenseIndex.build(CHUNKS, HashingEmbedder(64)).save(s.index_dir / "dense")
     monkeypatch.setattr("indic_rag.retrieval.factory.make_embedder", lambda _s: HashingEmbedder(64))
+    # offline: no model download, no sentence-transformers needed (CI installs only `.[dev]`)
+    monkeypatch.setattr("indic_rag.retrieval.factory.CrossEncoderReranker",
+                        lambda *a, **k: OverlapReranker())
     return s
 
 
