@@ -334,6 +334,13 @@ Format: **choice** — alternatives considered — why. Newest last.
   prompts I could not explain line by line); a stronger judge model (not on the free tier;
   the hand audit is the mitigation); tuning the gate threshold on the golden set (it was
   calibrated on a separate dev set, D14 — the sweep on the golden set is reported, not used).
+- **Judge audit.** 14 judged answers (13 dense, 1 rerank) re-graded on a review sheet with a
+  one-line reason each, then checked by the project owner: 14/14 correctness verdicts upheld, no
+  disagreement flagged (`eval/judge_audit.jsonl`). The owner saw the judge's and the second
+  reviewer's verdicts while grading, so this is a confirmation, not a blind second annotation.
+  Problems it surfaced sit outside the correctness verdict: an over-strict faithfulness flag
+  (`mh-08`), inconsistent grading of near-identical answers across arms (`hi-cbdc-03`), and a
+  generator symbol slip ("e₃" for "e₹", `en-cbdc-05`) that no check catches.
 - **Known limits.** Judge and generator are the same model, so shared blind spots are
   invisible; three arms are unjudged because of the daily quota; 11 multi-hop and 5
   false-premise questions are too few to rank fixes for those categories.

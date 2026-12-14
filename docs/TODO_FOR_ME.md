@@ -15,7 +15,7 @@ faster:
 
 Check current usage at https://ai.dev/rate-limit.
 
-## 2. Re-check a sample of judge verdicts yourself (30 minutes)
+## 2. Re-check a sample of judge verdicts yourself — DONE 2026-12-14 (14/14 upheld, eval/judge_audit.jsonl)
 
 The LLM judge is the same model as the generator. I hand-checked 15 verdicts of the `dense`
 arm and agreed with all 15 correctness calls; an interviewer may ask whether *you* checked.

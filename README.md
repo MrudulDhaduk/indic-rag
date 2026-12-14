@@ -101,9 +101,12 @@ second of CPU per query out of production.
   ₹5,000,000. The validator flags amounts absent from the cited passages, but only as a warning
   (strict mode refuses); the same review found the model sometimes emits literal `\u20b9`
   escapes, which garbled the check and the UI — now decoded before validation.
-- **The judge is the same small model as the generator.** I checked 15 verdicts by hand: all 15
-  correctness calls were right, one faithfulness flag was over-strict, one near-identical answer
-  was graded differently in two arms. 0.99 means "no error this judge can see".
+- **The judge is the same small model as the generator.** Two hand audits: 15 verdicts checked
+  during the evaluation, and a 14-answer review sheet (`eval/judge_audit.jsonl`) graded by a second
+  reviewer and the project owner. All correctness verdicts were upheld (14/14 on the sheet), but the
+  faithfulness check wrongly flagged a supported claim (`mh-08`), one near-identical answer was
+  graded differently in two arms, and a generator slip ("e₃" for "e₹") passed every check.
+  0.99 means "no error this judge can see".
 - **Small set.** 100 questions give about ±0.06 on correctness; 11 multi-hop and 5 false-premise
   questions are too few to rank fixes for those categories.
 
