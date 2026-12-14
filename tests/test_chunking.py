@@ -203,6 +203,10 @@ def test_real_corpus_invariants_if_chunks_are_built():
     chunks = load_chunks(s.chunks_dir)
     if not chunks:
         pytest.skip("run `indic-rag chunk` first")
+    # the chunks are committed (runtime bundle) but parsed pages are not: a fresh clone has
+    # chunks without the pages they were cut from
+    if not all((s.parsed_dir / f"{d}.jsonl").exists() for d in {c.doc_id for c in chunks}):
+        pytest.skip("parsed pages not present; run `indic-rag download && indic-rag parse`")
     max_page: dict[str, int] = {}
     for c in chunks:
         if c.doc_id not in max_page:
