@@ -43,6 +43,11 @@ built and smoke-tested locally; `scripts/deploy_hf_space.sh` stages and uploads 
    export HF_TOKEN=hf_xxxxxxxx          # never commit this
    scripts/deploy_hf_space.sh <your-username>/indic-rag
    ```
+   On Windows (PowerShell) use the Python version instead:
+   ```powershell
+   $env:HF_TOKEN = "hf_xxxxxxxx"
+   python scripts/deploy_hf_space.py <your-username>/indic-rag
+   ```
 3. Open https://huggingface.co/spaces/<your-username>/indic-rag -> Settings -> Variables and secrets:
    - secret `LLM_API_KEY` = your Google AI Studio key
    - variable `INDIC_RAG_API_TRUST_PROXY` = `true` (otherwise every visitor shares one rate limit)
