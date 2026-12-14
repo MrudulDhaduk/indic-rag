@@ -12,3 +12,14 @@
 {"id": "xl-en2hi-02", "arm": "dense", "category": "cross_lingual", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
 {"id": "mh-06", "arm": "dense", "category": "multi_hop", "judge": "correct", "second_reviewer": "correct", "owner": "correct", "owner_flagged_disagreement": false}
 {"id": "xl-en2hi-01", "arm": "rerank", "category": "cross_lingual", "judge": "partial", "second_reviewer": "partial", "owner": "partial", "owner_flagged_disagreement": false}
+{"id": "mh-08", "arm": "dense", "yours": "correct", "judge": "correct", "note": ""}
+{"id": "en-sebi-ra-01", "arm": "dense", "yours": "correct", "judge": "correct", "note": ""}
+{"id": "mh-03", "arm": "dense", "yours": "partial", "judge": "partial", "note": ""}
+{"id": "hi-msme-01", "arm": "dense", "yours": "correct", "judge": "correct", "note": ""}
+{"id": "mh-06", "arm": "dense", "yours": "correct", "judge": "correct", "note": ""}
+{"id": "en-cbdc-01", "arm": "dense", "yours": "correct", "judge": "correct", "note": ""}
+{"id": "mh-05", "arm": "dense", "yours": "correct", "judge": "correct", "note": ""}
+{"id": "en-kyc-04", "arm": "dense", "yours": "correct", "judge": "correct", "note": ""}
+{"id": "en-cbdc-04", "arm": "dense", "yours": "correct", "judge": "correct", "note": ""}
+{"id": "xl-hi2en-06", "arm": "dense", "yours": "correct", "judge": "correct", "note": ""}
+{"id": "xl-hi2en-08", "arm": "dense", "yours": "correct", "judge": "correct", "note": ""}
